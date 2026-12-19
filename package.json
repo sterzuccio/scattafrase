@@ -1,0 +1,100 @@
+{
+  "name": "spinphrase",
+  "version": "2.0.0-rc.1",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0 <25",
+    "npm": ">=11"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=24.15.0 <25",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11",
+      "onFail": "error"
+    }
+  },
+  "scripts": {
+    "content:validate": "node scripts/content/catalog.mjs validate",
+    "content:stats": "node scripts/content/catalog.mjs stats",
+    "content:bundle": "node scripts/content/catalog.mjs bundle",
+    "setup": "node bootstrap/scripts/setup.mjs",
+    "postinstall": "nuxt prepare",
+    "dev": "nuxt dev --host 0.0.0.0",
+    "build": "nuxt build",
+    "start": "node --env-file-if-exists=.env .output/server/index.mjs",
+    "preview": "nuxt preview --host 0.0.0.0",
+    "verify": "node bootstrap/scripts/verify-env.mjs && node bootstrap/scripts/validate-data.mjs",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:dataset": "vitest run tests/unit/content-validation.test.ts tests/unit/evening-plan.test.ts tests/unit/shipped-wheels.test.ts tests/unit/timed-rules.test.ts",
+    "test:production": "vitest run --config vitest.production.config.ts",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:gate": "node bootstrap/scripts/test-gate.mjs",
+    "db:migrate": "node bootstrap/scripts/db.mjs migrate",
+    "db:status": "node bootstrap/scripts/db.mjs status",
+    "backup": "node bootstrap/scripts/spinphrase.mjs backup",
+    "backup:list": "node bootstrap/scripts/spinphrase.mjs backups",
+    "backup:verify": "node bootstrap/scripts/spinphrase.mjs verify",
+    "restore": "node bootstrap/scripts/spinphrase.mjs restore",
+    "check": "node bootstrap/scripts/spinphrase.mjs check",
+    "release:pack": "node packaging/release.mjs pack",
+    "release:verify": "node packaging/release.mjs verify",
+    "release:drill": "node scripts/release/drill.mjs",
+    "sbom": "node scripts/sbom/sbom.mjs",
+    "sbom:check": "node scripts/sbom/sbom.mjs --check"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/rajdhani": "5.3.0",
+    "@iconify-json/lucide": "1.2.140",
+    "@lucide/vue": "1.52.0",
+    "@nuxt/ui": "4.11.3",
+    "@nuxtjs/i18n": "10.8.0",
+    "better-sqlite3": "13.0.3",
+    "engine.io": "6.6.13",
+    "nuxt": "4.7.1",
+    "qrcode.vue": "3.11.0",
+    "socket.io": "4.8.4",
+    "socket.io-client": "4.8.4",
+    "spin-wheel": "5.0.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "^24.0.0",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3",
+    "vue-tsc": "3.3.12"
+  },
+  "allowScripts": {
+    "better-sqlite3": false,
+    "canvas": false,
+    "esbuild": false,
+    "fsevents": false,
+    "vue-demi": false
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp": {
+      "tar": "8.1.10"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sterzuccio/caccia-alla-frase.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sterzuccio/caccia-alla-frase/issues"
+  },
+  "homepage": "https://github.com/sterzuccio/caccia-alla-frase#readme"
+}

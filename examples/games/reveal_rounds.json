@@ -1,0 +1,13 @@
+{
+  "id": "reveal_rounds",
+  "name": "Scopri e indovina",
+  "rules": {
+    "wheel": false,
+    "host_controls_reveals": true,
+    "host_sets_timer_each_cycle": true,
+    "initial_turn_seconds": 20,
+    "rotate_starting_player": true,
+    "wrong_answer": "next_player",
+    "timeout": "next_player"
+  }
+}

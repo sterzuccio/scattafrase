@@ -1,0 +1,262 @@
+name: CI
+
+# Pull requests into main, pushes to main and manual runs. A branch push only
+# runs through its pull request, so a commit is not tested twice.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CI: 'true'
+  NPM_CONFIG_FUND: 'false'
+  NPM_CONFIG_AUDIT: 'false'
+
+jobs:
+  changes:
+    name: Select jobs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # pull-requests: read is only for the changed-files API fallback (used when the git history has no merge-base).
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      app: ${{ steps.classify.outputs.app }}
+      browser: ${{ steps.classify.outputs.browser }}
+      platform: ${{ steps.classify.outputs.platform }}
+      package: ${{ steps.classify.outputs.package }}
+      dataset: ${{ steps.classify.outputs.dataset }}
+      sbom: ${{ steps.classify.outputs.sbom }}
+    steps:
+      # Full history (fetch-depth 0): the merge-base of a pull request is then available locally and no
+      # later authenticated fetch is needed, so persist-credentials can stay false in private and public repositories.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # Values reach the script through the environment only. A change set that cannot be determined
+      # (first push, force-push, shallow history, no merge-base) selects the full path.
+      - id: classify
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/ci-changes.mjs
+
+  quick:
+    name: Quick checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Lint workflows
+        run: docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+      - name: Install from the lockfile
+        run: npm ci
+      - name: Public hygiene scan
+        run: node scripts/release/public-hygiene.mjs
+      - name: Documentation links
+        run: node scripts/release/check-doc-links.mjs
+      - name: Metadata and release helper tests
+        run: npx vitest run tests/unit/release-metadata.test.ts tests/unit/package-policy.test.ts tests/unit/sbom.test.ts tests/unit/release-scripts.test.ts tests/unit/ci-scripts.test.ts tests/unit/i18n.test.ts
+
+  app:
+    name: Application (verify, tests, build, package)
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VITEST_MAX_WORKERS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the release drill clones this commit (a shallow clone cannot be pushed)
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      - run: npm run typecheck
+      - name: Unit and integration tests
+        run: npm test
+      - run: npm run build
+      - name: Production tooling tests
+        run: npm run test:production
+      - name: Dataset validation
+        run: npm run content:validate
+      - name: SBOM consistency
+        run: npm run sbom:check
+      - name: Release package (build and verify)
+        run: |
+          npm run release:pack
+          npm run release:verify -- "dist/spinphrase-$(node -p "require('./package.json').version").tar.gz"
+      - name: Release drill (local, no network)
+        run: npm run release:drill
+
+  browser:
+    name: Browser tests (Chromium)
+    needs: changes
+    if: needs.changes.outputs.browser == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      E2E_WORKERS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Keep traces of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-traces
+          path: test-results/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  platform:
+    name: Smoke (${{ matrix.os }})
+    needs: changes
+    # Only for manual runs (always a full plan) and for changes that touch platform-sensitive code. Never in a private
+    # repository unless started by hand: macOS and Windows minutes are metered there.
+    # (ci-status knows this policy through ALLOWED_SKIPS and accepts the skip only in that case.)
+    if: ${{ needs.changes.outputs.platform == 'true' && (!github.event.repository.private || github.event_name == 'workflow_dispatch') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      - run: npm run build
+      - name: Short unit subset
+        shell: bash
+        run: npx vitest run tests/unit/config.test.ts tests/unit/safe-path.test.ts tests/unit/ops-data-root.test.ts tests/unit/ops-server-lock.test.ts tests/unit/ops-tar.test.ts
+
+  dataset:
+    name: Dataset (validate, dataset tests, SBOM)
+    needs: changes
+    if: needs.changes.outputs.dataset == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Dataset validation
+        run: npm run content:validate
+      - name: Dataset unit tests
+        run: npm run test:dataset
+      - name: SBOM consistency
+        run: npm run sbom:check
+
+  sbom:
+    name: SBOM consistency
+    needs: changes
+    if: needs.changes.outputs.sbom == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run sbom:check
+      - run: npx vitest run tests/unit/sbom.test.ts
+
+  package:
+    name: Release package (pack, verify, drill)
+    needs: changes
+    if: needs.changes.outputs.package == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the release drill clones this commit (a shallow clone cannot be pushed)
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run sbom:check
+      - name: Release package (build and verify)
+        run: |
+          npm run release:pack
+          npm run release:verify -- "dist/spinphrase-$(node -p "require('./package.json').version").tar.gz"
+      - name: Release drill (local, no network)
+        run: npm run release:drill
+
+  ci-status:
+    name: ci-status
+    # The only check to require in branch protection: it always runs and fails when a job the change set
+    # required did not succeed (skipped, cancelled or failed), using the same classification as `changes`.
+    needs: [changes, quick, app, browser, platform, package, dataset, sbom]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # A job the classification required must be `success`. `platform` may be skipped only by the
+      # private-repository quota policy (see the platform job condition).
+      - env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+          ALLOWED_SKIPS: ${{ (github.event.repository.private && github.event_name != 'workflow_dispatch') && 'platform' || '' }}
+        run: node scripts/release/ci-status.mjs

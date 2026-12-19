@@ -1,0 +1,119 @@
+{
+  "id": "e2e-dense",
+  "name": "E2E 24",
+  "segments": [
+    {
+      "id": "s1",
+      "type": "money",
+      "value": 300
+    },
+    {
+      "id": "s2",
+      "type": "money",
+      "value": 500
+    },
+    {
+      "id": "s3",
+      "type": "joker"
+    },
+    {
+      "id": "s4",
+      "type": "money",
+      "value": 700
+    },
+    {
+      "id": "s5",
+      "type": "money",
+      "value": 1000
+    },
+    {
+      "id": "s6",
+      "type": "bankrupt_round"
+    },
+    {
+      "id": "s7",
+      "type": "money",
+      "value": 300
+    },
+    {
+      "id": "s8",
+      "type": "money",
+      "value": 500
+    },
+    {
+      "id": "s9",
+      "type": "free_vowel"
+    },
+    {
+      "id": "s10",
+      "type": "money",
+      "value": 700
+    },
+    {
+      "id": "s11",
+      "type": "money",
+      "value": 200
+    },
+    {
+      "id": "s12",
+      "type": "shield"
+    },
+    {
+      "id": "s13",
+      "type": "money",
+      "value": 500
+    },
+    {
+      "id": "s14",
+      "type": "lose_turn"
+    },
+    {
+      "id": "s15",
+      "type": "money",
+      "value": 700
+    },
+    {
+      "id": "s16",
+      "type": "money",
+      "value": 1000
+    },
+    {
+      "id": "s17",
+      "type": "double"
+    },
+    {
+      "id": "s18",
+      "type": "money",
+      "value": 200
+    },
+    {
+      "id": "s19",
+      "type": "bankrupt_total"
+    },
+    {
+      "id": "s20",
+      "type": "money",
+      "value": 300
+    },
+    {
+      "id": "s21",
+      "type": "money",
+      "value": 500
+    },
+    {
+      "id": "s22",
+      "type": "jackpot",
+      "value": 2000
+    },
+    {
+      "id": "s23",
+      "type": "money",
+      "value": 200
+    },
+    {
+      "id": "s24",
+      "type": "money",
+      "value": 400
+    }
+  ]
+}

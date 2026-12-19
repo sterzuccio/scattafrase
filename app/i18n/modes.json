@@ -1,0 +1,8 @@
+{
+  "classic": ["Classic", "Classic", "Classique", "Clásico", "Klassisch"],
+  "hidden_used_letters": ["Lettere nascoste", "Hidden used letters", "Lettres jouées masquées", "Letras usadas ocultas", "Verdeckte Buchstaben"],
+  "flash": ["Flash", "Flash", "Flash", "Flash", "Blitz"],
+  "flash_progressive": ["Flash Progressive", "Progressive flash", "Flash progressif", "Flash progresivo", "Stufenblitz"],
+  "reveal_rounds": ["Scopri e indovina", "Reveal and guess", "Révélez et devinez", "Descubre y adivina", "Aufdecken und raten"],
+  "timed": ["A tempo", "Timed", "Contre la montre", "Contrarreloj", "Zeitspiel"]
+}

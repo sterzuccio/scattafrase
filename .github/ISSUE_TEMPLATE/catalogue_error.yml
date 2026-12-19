@@ -1,0 +1,65 @@
+name: "Catalogue error / Errore nel catalogo"
+description: "A wrong, ambiguous or questionable phrase or hint / Una frase o un suggerimento errato, ambiguo o discutibile"
+title: "[Catalogue] "
+labels:
+  - dataset
+  - triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report problems in the bundled Italian phrase catalogue. / Segnala problemi nel catalogo italiano di frasi incluso.
+  - type: input
+    id: version
+    attributes:
+      label: Version / Versione
+      description: The `version` field of `/api/health`. / Il campo `version` di `/api/health`.
+    validations:
+      required: true
+  - type: input
+    id: content_id
+    attributes:
+      label: Content id / Identificativo del contenuto
+      description: "The phrase id shown in the Content editor, for example `it-easy-000001`. / L'identificativo della frase mostrato nell'editor Contenuti."
+      placeholder: it-easy-000001
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem / Tipo di problema
+      options:
+        - Wrong or misspelled phrase / Frase errata o con errori
+        - Hint reveals the answer or is misleading / Suggerimento che rivela la risposta o fuorviante
+        - Ambiguous answer or accepted variant / Risposta ambigua o variante da accettare
+        - Wrong category or difficulty / Categoria o difficoltà non adatta
+        - Possible duplicate or near-duplicate / Possibile duplicato
+        - Inappropriate or sensitive content / Contenuto inappropriato o sensibile
+        - Other / Altro
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: What is wrong / Che cosa non va
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Suggested correction (optional) / Correzione suggerita (facoltativo)
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot or screen recording (optional) / Screenshot o registrazione (facoltativo)
+      description: Drag and drop here. Make sure it shows no personal data, codes of real games you want to keep private, or private addresses. / Trascina qui. Verifica che non mostri dati personali o indirizzi privati.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Riservatezza
+      description: This issue is public. / Questa segnalazione è pubblica.
+      options:
+        - label: "I have NOT included passwords, tokens, cookies, databases, backups, my real `config.env` or private network addresses (use 192.168.1.50 in examples). / NON ho incluso password, token, cookie, database, backup, il mio `config.env` reale o indirizzi di rete privati (negli esempi usa 192.168.1.50)."
+          required: true
+        - label: "I searched existing issues, including closed ones. / Ho cercato tra le segnalazioni esistenti, anche chiuse."
+          required: true

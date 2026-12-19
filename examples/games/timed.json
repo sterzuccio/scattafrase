@@ -1,0 +1,16 @@
+{
+  "id": "timed",
+  "name": "A tempo",
+  "rules": {
+    "wheel": false,
+    "runner": "solo",
+    "duration_seconds": 90,
+    "phrase_limit": 5,
+    "reveal_seconds": 5,
+    "points": 1000,
+    "bonus_seconds": 0,
+    "wrong_penalty_seconds": 5,
+    "skip_allowed": true,
+    "skip_penalty_seconds": 5
+  }
+}

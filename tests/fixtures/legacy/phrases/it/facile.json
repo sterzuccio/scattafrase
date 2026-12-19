@@ -1,0 +1,45 @@
+[
+  {
+    "id": "it-easy-000001",
+    "text": "CHI DORME NON PIGLIA PESCI",
+    "tags": [
+      "proverbi",
+      "modi-di-dire"
+    ],
+    "hints": [
+      {
+        "id": "h1",
+        "text": "È un proverbio che invita a non essere pigri.",
+        "enabled": true
+      },
+      {
+        "id": "h2",
+        "text": "Per ottenere qualcosa bisogna darsi da fare.",
+        "enabled": true
+      },
+      {
+        "id": "h3",
+        "text": "Parla di sonno e di ciò che si rischia di non prendere.",
+        "enabled": true
+      }
+    ],
+    "enabled": true,
+    "notes": null
+  },
+  {
+    "id": "it-easy-000002",
+    "text": "IL TEMPO VOLA",
+    "tags": [
+      "modi-di-dire"
+    ],
+    "hints": [
+      {
+        "id": "h1",
+        "text": "Si dice quando le ore sembrano passare molto velocemente.",
+        "enabled": true
+      }
+    ],
+    "enabled": true,
+    "notes": null
+  }
+]

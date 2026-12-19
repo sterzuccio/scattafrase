@@ -1,0 +1,42 @@
+{
+  "id": "standard8",
+  "name": "Ruota classica da 8",
+  "segments": [
+    {
+      "id": "s1",
+      "type": "money",
+      "value": 300
+    },
+    {
+      "id": "s2",
+      "type": "money",
+      "value": 500
+    },
+    {
+      "id": "s3",
+      "type": "bankrupt_round"
+    },
+    {
+      "id": "s4",
+      "type": "money",
+      "value": 700
+    },
+    {
+      "id": "s5",
+      "type": "joker"
+    },
+    {
+      "id": "s6",
+      "type": "lose_turn"
+    },
+    {
+      "id": "s7",
+      "type": "money",
+      "value": 1000
+    },
+    {
+      "id": "s8",
+      "type": "free_vowel"
+    }
+  ]
+}

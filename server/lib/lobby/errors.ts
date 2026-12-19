@@ -1,0 +1,79 @@
+import { LOBBY_ERROR_MESSAGES, type LobbyErrorCode } from '../../../shared/lobby/contract.ts'
+
+/** Domain error with a stable code; messages are user-facing and never include internals. */
+export class LobbyError extends Error {
+  readonly code: LobbyErrorCode
+  constructor(code: LobbyErrorCode, message?: string) {
+    super(message ?? LOBBY_ERROR_MESSAGES[code])
+    this.name = 'LobbyError'
+    this.code = code
+  }
+}
+
+export function isLobbyError(error: unknown): error is LobbyError {
+  return error instanceof LobbyError
+}
+
+/** HTTP status for bootstrap endpoints. */
+export const LOBBY_ERROR_HTTP_STATUS: Record<LobbyErrorCode, number> = {
+  INVALID_PAYLOAD: 400,
+  INVALID_CODE: 400,
+  GAME_NOT_FOUND: 404,
+  USERNAME_INVALID: 400,
+  USERNAME_TAKEN: 409,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  FORBIDDEN_ORIGIN: 403,
+  STALE_REVISION: 409,
+  PLAYER_NOT_FOUND: 404,
+  PLAYER_ELIMINATED: 403,
+  INVALID_STATE: 409,
+  RATE_LIMITED: 429,
+  NOT_READY: 503,
+  INTERNAL_ERROR: 500,
+  GAME_STARTED: 409,
+  NO_PHRASES: 409,
+  PHRASES_EXHAUSTED: 409,
+  NO_ACTIVE_PLAYERS: 409,
+  ROUND_ACTIVE: 409,
+  NO_ACTIVE_ROUND: 409,
+  HINTS_DISABLED: 409,
+  HINT_NOT_FOUND: 404,
+  HINT_ALREADY_USED: 409,
+  HINTS_EXHAUSTED: 409,
+  NOTHING_TO_UNDO: 409,
+  UNDO_NOT_APPLICABLE: 409,
+  PLAYER_DISABLED: 403,
+  NOT_YOUR_TURN: 403,
+  ACTION_NOT_IN_MODE: 409,
+  SPIN_REQUIRED: 409,
+  LETTER_ALREADY_USED: 409,
+  INSUFFICIENT_CREDIT: 409,
+  NO_FREE_VOWEL: 409,
+  ENGINE_PENDING: 501,
+  CONSONANT_REQUIRED: 409,
+  AWAITING_JUDGEMENT: 409,
+  JOKER_SELECTION_PENDING: 409,
+  NO_JOKER_SELECTION: 409,
+  DOUBLE_ARMED: 409,
+  DOUBLE_ALREADY_ARMED: 409,
+  NO_CONSONANTS_LEFT: 409,
+  NO_HIDDEN_LETTERS: 409,
+  NO_JOKER: 409,
+  NO_DOUBLE: 409,
+  INVALID_TILE: 400,
+  NO_PENDING_SOLUTION: 409,
+  WHEEL_UNAVAILABLE: 409,
+  WHEEL_NOT_FOUND: 404,
+  BONUS_NOT_ON_WHEEL: 400,
+  CYCLE_ACTIVE: 409,
+  NO_ACTIVE_CYCLE: 409,
+  TIME_EXPIRED: 409,
+  REVEAL_NOTHING: 409,
+  FLASH_ACTIVE: 409,
+  NO_MORE_STEPS: 409,
+  LOCKED_OUT: 409,
+  RUN_NOT_STARTED: 409,
+  RUN_ACTIVE: 409,
+  SKIP_NOT_ALLOWED: 409
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability / Vulnerabilità di sicurezza
+    url: https://github.com/sterzuccio/caccia-alla-frase/security/advisories/new
+    about: Report vulnerabilities privately. Do NOT open a public issue. / Segnala le vulnerabilità in privato, senza aprire una segnalazione pubblica.
+  - name: Documentation / Documentazione
+    url: https://github.com/sterzuccio/caccia-alla-frase#documentazione
+    about: Installation, user guide and operations in Italian, English, French, Spanish and German. / Installazione, guida utente e gestione in cinque lingue.

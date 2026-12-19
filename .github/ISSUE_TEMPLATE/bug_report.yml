@@ -1,0 +1,110 @@
+name: "Bug report / Segnalazione di malfunzionamento"
+description: "Something does not work as expected / Qualcosa non funziona come previsto"
+title: "[Bug] "
+labels:
+  - bug
+  - triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please fill in as much as you can. English or Italian are both fine. / Grazie. Compila quanto più possibile, in italiano o in inglese. Security problems: use the private reporting link instead. / Per problemi di sicurezza usa la segnalazione privata.
+  - type: input
+    id: version
+    attributes:
+      label: Version / Versione
+      description: "The `version` field of `http://localhost:3000/api/health` on the server computer. / Il campo `version` di `/api/health` sul computer del server."
+      placeholder: "2.0.0-rc.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Server operating system / Sistema operativo del server
+      options:
+        - Linux
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Windows
+        - Raspberry Pi OS
+        - Other / Altro
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version / Browser e versione
+      placeholder: "Safari 19 on iPhone, Chrome 140 on the TV computer"
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device type / Tipo di dispositivo
+      description: Where the problem appears. / Dove si manifesta il problema.
+      options:
+        - Board (TV or monitor / TV o monitor)
+        - Host (phone, tablet or computer / telefono, tablet o computer)
+        - Player (smartphone or tablet / smartphone o tablet)
+        - Content editor / Editor dei contenuti
+        - Server / installation / Server o installazione
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Game mode / Modalità di gioco
+      options:
+        - Not applicable / Non applicabile
+        - Classic
+        - Hidden used letters / Lettere nascoste
+        - Reveal and guess / Scopri e indovina
+        - Flash
+        - Progressive Flash / Flash Progressive
+        - Timed / A tempo
+  - type: dropdown
+    id: language
+    attributes:
+      label: Interface language / Lingua dell'interfaccia
+      options:
+        - Italiano
+        - English
+        - Français
+        - Español
+        - Deutsch
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Passi per riprodurre
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour / Comportamento atteso
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour / Comportamento osservato
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot or screen recording (optional) / Screenshot o registrazione (facoltativo)
+      description: Drag and drop here. Make sure it shows no personal data, codes of real games you want to keep private, or private addresses. / Trascina qui. Verifica che non mostri dati personali o indirizzi privati.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Riservatezza
+      description: This issue is public. / Questa segnalazione è pubblica.
+      options:
+        - label: "I have NOT included passwords, tokens, cookies, databases, backups, my real `config.env` or private network addresses (use 192.168.1.50 in examples). / NON ho incluso password, token, cookie, database, backup, il mio `config.env` reale o indirizzi di rete privati (negli esempi usa 192.168.1.50)."
+          required: true
+        - label: "I searched existing issues, including closed ones. / Ho cercato tra le segnalazioni esistenti, anche chiuse."
+          required: true

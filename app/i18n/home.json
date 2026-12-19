@@ -1,0 +1,72 @@
+{
+  "ui": [
+    "Lingua dell’interfaccia",
+    "Interface language",
+    "Langue de l’interface",
+    "Idioma de la interfaz",
+    "Sprache der Oberfläche"
+  ],
+  "pool": [
+    "Lingue delle frasi",
+    "Phrase languages",
+    "Langues des phrases",
+    "Idiomas de las frases",
+    "Sprachen der Rätsel"
+  ],
+  "more": [
+    "Aggiungi lingua",
+    "Add language",
+    "Ajouter une langue",
+    "Añadir idioma",
+    "Sprache hinzufügen"
+  ],
+  "count": [
+    "Una frase nuova | {count} frasi nuove",
+    "One new phrase | {count} new phrases",
+    "Une nouvelle phrase | {count} nouvelles phrases",
+    "Una frase nueva | {count} frases nuevas",
+    "Ein neues Rätsel | {count} neue Rätsel"
+  ],
+  "roles": [
+    "Ruoli",
+    "Roles",
+    "Rôles",
+    "Roles",
+    "Rollen"
+  ],
+  "intro": [
+    "Lobby locale: l'Host crea la partita, il Board mostra il QR, i giocatori entrano dal telefono.",
+    "The host creates a game, the board displays the QR code and players join from their phones.",
+    "L’animateur crée la partie, le tableau affiche le QR code et les joueurs participent sur leur téléphone.",
+    "El presentador crea la partida, el tablero muestra el código QR y los jugadores entran desde el móvil.",
+    "Die Spielleitung erstellt das Spiel. Auf der Tafel erscheint der QR-Code für die Teilnahme per Smartphone."
+  ],
+  "content": [
+    "Contenuti",
+    "Content",
+    "Contenus",
+    "Contenidos",
+    "Inhalte"
+  ],
+  "join": [
+    "Join",
+    "Join",
+    "Rejoindre",
+    "Entrar",
+    "Mitspielen"
+  ],
+  "homeHost": [
+    "Host",
+    "Host",
+    "Animateur",
+    "Presentador",
+    "Spielleitung"
+  ],
+  "board": [
+    "Board",
+    "Board",
+    "Tableau",
+    "Tablero",
+    "Tafel"
+  ]
+}

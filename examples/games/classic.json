@@ -1,0 +1,11 @@
+{
+  "id": "classic",
+  "name": "Classico",
+  "rules": {
+    "wheel": true,
+    "allow_consonants": true,
+    "allow_vowels": true,
+    "allow_solve": true,
+    "default_vowel_cost": 500
+  }
+}

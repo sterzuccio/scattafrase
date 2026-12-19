@@ -1,0 +1,76 @@
+# Dependencies
+node_modules/
+
+# Nuxt / Vue / build output
+.nuxt/
+.output/
+dist/
+.nitro/
+.data/
+.cache/
+
+# TypeScript
+*.tsbuildinfo
+
+# Coverage / tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.nyc_output/
+*.lcov
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# SQLite runtime databases
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-wal
+*.sqlite-shm
+*.db-wal
+*.db-shm
+
+# Temporary/runtime data
+tmp/
+temp/
+.cache/
+# Runtime/user data of a development checkout: database,
+# editor content, metadata and backups are never committed; only the README stays.
+/data/*
+!/data/README.md
+
+# OS
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# IDE / editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# Misc generated artifacts
+*.tgz
+*.zip
+
+# Local-only files
+*.local
+*.local.*

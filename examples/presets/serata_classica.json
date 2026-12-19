@@ -1,0 +1,30 @@
+{
+  "id": "serata_classica",
+  "name": "Serata classica",
+  "settings": {
+    "vowel_cost": 500,
+    "show_hints": false
+  },
+  "rounds": [
+    {
+      "game": "classic",
+      "difficulty": "easy",
+      "wheel": "standard"
+    },
+    {
+      "game": "hidden_used_letters",
+      "difficulty": "medium",
+      "wheel": "standard"
+    },
+    {
+      "game": "flash",
+      "difficulty": "medium",
+      "wheel": null
+    },
+    {
+      "game": "reveal_rounds",
+      "difficulty": "hard",
+      "wheel": null
+    }
+  ]
+}

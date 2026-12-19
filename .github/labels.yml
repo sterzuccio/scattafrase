@@ -1,0 +1,80 @@
+# Label definitions for sterzuccio/caccia-alla-frase.
+# GitHub default labels reused where compatible: bug, documentation, duplicate, wontfix, question.
+# "enhancement" replaces the default colour only if the label already exists with another one.
+
+# --- Type ---
+- name: bug
+  color: 'd73a4a'
+  description: Something does not work as expected
+- name: enhancement
+  color: 'a2eeef'
+  description: New feature or improvement request
+- name: suggestion
+  color: 'c5def5'
+  description: General idea or feedback, not a concrete request
+- name: dataset
+  color: '0e8a16'
+  description: Phrase or hint catalogue content
+- name: documentation
+  color: '0075ca'
+  description: Improvements or corrections to the documentation
+- name: question
+  color: 'd876e3'
+  description: Further information is requested
+
+# --- State ---
+- name: triage
+  color: 'fbca04'
+  description: New report waiting for maintainer review
+- name: needs-info
+  color: 'fef2c0'
+  description: More information from the reporter is required
+- name: confirmed
+  color: '5319e7'
+  description: Reproduced or accepted by the maintainers
+- name: in-progress
+  color: '1d76db'
+  description: A maintainer is working on it
+- name: duplicate
+  color: 'cfd3d7'
+  description: This issue or pull request already exists
+- name: wontfix
+  color: 'ffffff'
+  description: Will not be worked on
+
+# --- Priority (assigned by maintainers only) ---
+- name: priority:critical
+  color: 'b60205'
+  description: Data loss, security-relevant or blocks playing
+- name: priority:high
+  color: 'd93f0b'
+  description: Important, should be fixed in the next release
+- name: priority:normal
+  color: 'fbca04'
+  description: Standard priority
+- name: priority:low
+  color: 'c2e0c6'
+  description: Minor or cosmetic
+
+# --- Area ---
+- name: area:host
+  color: '006b75'
+  description: Host control panel
+- name: area:board
+  color: '006b75'
+  description: Board (TV display)
+- name: area:player
+  color: '006b75'
+  description: Player (smartphone) interface
+- name: area:editor
+  color: '006b75'
+  description: Content editor
+- name: area:installation
+  color: '006b75'
+  description: Installation, operations, packaging
+- name: area:localization
+  color: '006b75'
+  description: Languages, translations, localisation
+- name: dependencies
+  color: '0366d6'
+  description: Dependency updates proposed by the update bot

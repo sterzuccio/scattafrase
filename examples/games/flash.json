@@ -1,0 +1,13 @@
+{
+  "id": "flash",
+  "name": "Flash",
+  "rules": {
+    "wheel": false,
+    "answer": "buzz_in",
+    "flash_tiles": 5,
+    "flash_seconds": 3,
+    "flash_pacing": "host_replays_same_tiles",
+    "prize": 1000,
+    "wrong_answer": "locked_out_until_next_flash"
+  }
+}

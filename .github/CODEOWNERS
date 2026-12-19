@@ -1,0 +1,9 @@
+# Release machinery and workflows: changes need the owner's review (see docs/RELEASING.md).
+/.github/ @sterzuccio
+/scripts/release/ @sterzuccio
+/packaging/ @sterzuccio
+/package.json @sterzuccio
+/package-lock.json @sterzuccio
+/SECURITY.md @sterzuccio
+/NOTICE.md @sterzuccio
+/LICENSE @sterzuccio

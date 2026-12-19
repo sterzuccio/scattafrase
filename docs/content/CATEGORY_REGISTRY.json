@@ -1,0 +1,304 @@
+{
+  "categories": [
+    {
+      "id": "a-scuola",
+      "names": {
+        "it": "A scuola"
+      },
+      "description": "Lezioni e vita di classe",
+      "include": "compiti e intervalli",
+      "exclude": "ricerca scientifica",
+      "aliases": []
+    },
+    {
+      "id": "al-ristorante",
+      "names": {
+        "it": "Al ristorante"
+      },
+      "description": "Esperienza del cliente",
+      "include": "ordinazioni e servizio",
+      "exclude": "preparazione dei piatti",
+      "aliases": []
+    },
+    {
+      "id": "animali",
+      "names": {
+        "it": "Animali"
+      },
+      "description": "Fauna domestica e selvatica",
+      "include": "comportamento e habitat",
+      "exclude": "animali solo metaforici",
+      "aliases": []
+    },
+    {
+      "id": "arte",
+      "names": {
+        "it": "Arte"
+      },
+      "description": "Arti visive",
+      "include": "opere e tecniche",
+      "exclude": "arti performative",
+      "aliases": []
+    },
+    {
+      "id": "cinema",
+      "names": {
+        "it": "Cinema"
+      },
+      "description": "Film e linguaggio cinematografico",
+      "include": "titoli e riprese",
+      "exclude": "programmi televisivi",
+      "aliases": []
+    },
+    {
+      "id": "cucina",
+      "names": {
+        "it": "Cucina"
+      },
+      "description": "Gastronomia salata e preparazioni",
+      "include": "ingredienti e ricette",
+      "exclude": "dessert",
+      "aliases": []
+    },
+    {
+      "id": "dolci-e-dessert",
+      "names": {
+        "it": "Dolci e dessert"
+      },
+      "description": "Pasticceria",
+      "include": "dolci e gelati",
+      "exclude": "portate salate",
+      "aliases": []
+    },
+    {
+      "id": "emozioni",
+      "names": {
+        "it": "Emozioni"
+      },
+      "description": "Sentimenti",
+      "include": "reazioni affettive",
+      "exclude": "gesti privi di valenza emotiva",
+      "aliases": []
+    },
+    {
+      "id": "espressioni-comuni",
+      "names": {
+        "it": "Espressioni comuni"
+      },
+      "description": "Formule del parlato",
+      "include": "domande ed esclamazioni",
+      "exclude": "massime tradizionali",
+      "aliases": []
+    },
+    {
+      "id": "giochi-e-passatempi",
+      "names": {
+        "it": "Giochi e passatempi"
+      },
+      "description": "Svago",
+      "include": "hobby e giochi da tavolo",
+      "exclude": "agonismo sportivo",
+      "aliases": []
+    },
+    {
+      "id": "giorni-di-festa",
+      "names": {
+        "it": "Giorni di festa"
+      },
+      "description": "Ricorrenze",
+      "include": "riti e celebrazioni",
+      "exclude": "routine feriale",
+      "aliases": []
+    },
+    {
+      "id": "giro-del-mondo",
+      "names": {
+        "it": "Giro del mondo"
+      },
+      "description": "Geografia internazionale",
+      "include": "luoghi fuori Italia",
+      "exclude": "destinazioni italiane",
+      "aliases": []
+    },
+    {
+      "id": "in-famiglia",
+      "names": {
+        "it": "In famiglia"
+      },
+      "description": "Rapporti familiari",
+      "include": "parenti e vita condivisa",
+      "exclude": "incombenze impersonali",
+      "aliases": []
+    },
+    {
+      "id": "in-prima-persona",
+      "names": {
+        "it": "In prima persona"
+      },
+      "description": "Scene narrate da chi agisce",
+      "include": "frasi in prima persona",
+      "exclude": "descrizioni esterne",
+      "aliases": []
+    },
+    {
+      "id": "in-scena",
+      "names": {
+        "it": "In scena"
+      },
+      "description": "Spettacolo dal vivo",
+      "include": "teatro e danza",
+      "exclude": "film e trasmissioni",
+      "aliases": []
+    },
+    {
+      "id": "in-viaggio",
+      "names": {
+        "it": "In viaggio"
+      },
+      "description": "Spostamenti e vacanze",
+      "include": "mezzi e soggiorni",
+      "exclude": "solo toponimi",
+      "aliases": []
+    },
+    {
+      "id": "letteratura",
+      "names": {
+        "it": "Letteratura"
+      },
+      "description": "Libri e racconti",
+      "include": "autori e opere",
+      "exclude": "soli adattamenti cinematografici",
+      "aliases": []
+    },
+    {
+      "id": "luoghi-italiani",
+      "names": {
+        "it": "Luoghi italiani"
+      },
+      "description": "Territorio italiano",
+      "include": "città e monumenti",
+      "exclude": "località estere",
+      "aliases": []
+    },
+    {
+      "id": "modi-di-dire",
+      "names": {
+        "it": "Modi di dire"
+      },
+      "description": "Fraseologia figurata",
+      "include": "locuzioni idiomatiche",
+      "exclude": "proverbi completi",
+      "aliases": []
+    },
+    {
+      "id": "musica",
+      "names": {
+        "it": "Musica"
+      },
+      "description": "Ascolto ed esecuzione",
+      "include": "strumenti e titoli",
+      "exclude": "versi di canzoni",
+      "aliases": []
+    },
+    {
+      "id": "natura",
+      "names": {
+        "it": "Natura"
+      },
+      "description": "Paesaggi e fenomeni naturali",
+      "include": "flora e clima",
+      "exclude": "fauna come tema centrale",
+      "aliases": []
+    },
+    {
+      "id": "oggetti",
+      "names": {
+        "it": "Oggetti"
+      },
+      "description": "Cose di uso comune",
+      "include": "utensili e accessori",
+      "exclude": "azioni come fulcro",
+      "aliases": []
+    },
+    {
+      "id": "piccoli-imprevisti",
+      "names": {
+        "it": "Piccoli imprevisti"
+      },
+      "description": "Contrattempi",
+      "include": "incidenti quotidiani lievi",
+      "exclude": "eventi tragici",
+      "aliases": []
+    },
+    {
+      "id": "professioni",
+      "names": {
+        "it": "Professioni"
+      },
+      "description": "Mestieri",
+      "include": "ruoli e gesti del lavoro",
+      "exclude": "hobby senza mestiere",
+      "aliases": []
+    },
+    {
+      "id": "proverbi",
+      "names": {
+        "it": "Proverbi"
+      },
+      "description": "Saggezza popolare",
+      "include": "massime autonome",
+      "exclude": "frammenti di detti",
+      "aliases": []
+    },
+    {
+      "id": "scienza-e-tecnologia",
+      "names": {
+        "it": "Scienza e tecnologia"
+      },
+      "description": "Conoscenze e invenzioni",
+      "include": "principi e dispositivi",
+      "exclude": "affermazioni speculative",
+      "aliases": []
+    },
+    {
+      "id": "sport",
+      "names": {
+        "it": "Sport"
+      },
+      "description": "Attività sportive",
+      "include": "gesti e gare",
+      "exclude": "giochi da tavolo",
+      "aliases": []
+    },
+    {
+      "id": "storia",
+      "names": {
+        "it": "Storia"
+      },
+      "description": "Avvenimenti del passato",
+      "include": "eventi e protagonisti",
+      "exclude": "finzione storica",
+      "aliases": []
+    },
+    {
+      "id": "televisione",
+      "names": {
+        "it": "Televisione"
+      },
+      "description": "Programmi e studio televisivo",
+      "include": "format e conduzione",
+      "exclude": "film per il cinema",
+      "aliases": []
+    },
+    {
+      "id": "vita-quotidiana",
+      "names": {
+        "it": "Vita quotidiana"
+      },
+      "description": "Abitudini comuni",
+      "include": "routine e commissioni",
+      "exclude": "eventi eccezionali",
+      "aliases": []
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "flash_progressive",
+  "name": "Flash Progressive",
+  "rules": {
+    "wheel": false,
+    "answer": "buzz_in",
+    "flash_seconds": 3,
+    "steps": [
+      { "tiles": 3, "prize": 5000 },
+      { "tiles": 2, "prize": 3000 },
+      { "tiles": 1, "prize": 1500 }
+    ],
+    "step_pacing": "host_paced",
+    "wrong_answer": "locked_out_until_next_step"
+  }
+}

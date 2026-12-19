@@ -1,0 +1,29 @@
+{
+  "datasets": {
+    "it": {
+      "language": "it",
+      "revision": "V4-r3",
+      "schema": 1,
+      "status": "integrated",
+      "updated": "2026-12-19",
+      "hintsPerPhrase": 4,
+      "minimumPool": 20,
+      "statistics": {
+        "files": {
+          "examples/phrases/it/difficile.json": "b4dc5f3e2f39a434dc105a72bc46a9d02719326509164409528f0c22a6fdd8b2",
+          "examples/phrases/it/facile.json": "1e805efb6efd41bc73336f7aedfcb8b70cc3cfdac0ac128bb2566a13ffba8454",
+          "examples/phrases/it/media.json": "82bab7a563e236c65a000800575e6b4db472fc8d7e207ddfc98832111ac45872"
+        },
+        "counts": {
+          "difficile": 600,
+          "facile": 1050,
+          "media": 1350
+        },
+        "active": 3000,
+        "disabled": 0,
+        "hints": 12000,
+        "categories": 30
+      }
+    }
+  }
+}

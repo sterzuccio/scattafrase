@@ -1,0 +1,6 @@
+# Normalize text to LF in the repository; Windows launchers keep CRLF on checkout.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.woff2 binary

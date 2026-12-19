@@ -1,0 +1,94 @@
+# Operating Caccia alla Frase
+
+[Italiano](../OPERATIONS.md) · **English** · [Français](../fr/OPERATIONS.md) · [Español](../es/OPERATIONS.md) · [Deutsch](../de/OPERATIONS.md)
+
+[Overview](README.md) · [Installing](INSTALL.md) · [Playing](USER_GUIDE.md)
+
+Run commands in the installed application folder. Use `npm.cmd` in PowerShell. For a custom data folder set `SPINPHRASE_DATA_DIR` or add `--data-dir` with its absolute path to every command. With npm put options after `--`, as in `npm run backup -- --data-dir "/srv/spinphrase-data"`.
+
+## 1. Start, status and shutdown
+
+- Linux / macOS / Raspberry Pi OS — `./bootstrap/start.sh`
+- Windows — `.\bootstrap\start.cmd`
+- `npm run check` — `/api/health`
+- Ctrl+C / SIGTERM
+
+The check verifies the application version, schema and database. If stopped, it starts a temporary server on `127.0.0.1`, tests it and shuts it down. **This may migrate the database.** During rollback use the old folder for this check. Normal shutdown checkpoints the SQLite WAL and releases the lock. Terminal and systemd logs follow `SPINPHRASE_LOG_LEVEL`.
+
+One server per data directory. After a crash, startup normally reclaims `.server.lock`. Only remove a persistent lock after confirming that no server, installer, migration or restore is running. If recovery itself was interrupted, apply the same checks and run `rmdir .server.lock.reclaim` in the data directory. Stop and investigate if it is not empty.
+
+## 2. Full backup
+
+Replace `BACKUP_ID` with a listed ID or the path to the archive.
+
+```bash
+npm run backup
+npm run backup:list
+npm run backup:verify -- BACKUP_ID
+```
+
+A live backup takes a consistent SQLite snapshot, checks integrity and includes saved plans from schema 11, managed content, editor metadata and content backups. A manifest records versions and file hashes. It excludes `config.env`, locks, temporary files and prior full backups. Keep the secret file separately. If an editor save is pending after retries, restart the server before retrying.
+
+Copy important archives from `backups/data/` to secure external storage **with the matching `.sha256`**. Filenames start with `spinphrase-data-` and include a UTC identifier and reason. Retention covers the last ten `manual` and `pre-restore` backups. `pre-migration` backups are never pruned automatically. An unsuccessful mandatory backup blocks migration.
+
+## 3. Restore with the server stopped
+
+Stop with Ctrl+C or `sudo systemctl stop spinphrase`. First preview without writing. Review the reported changes before confirming separately.
+
+```bash
+npm run restore -- BACKUP_ID
+```
+
+```bash
+npm run restore -- BACKUP_ID --yes
+```
+
+The tool verifies checksums, safe paths, absence of links, manifest, database and schema. Move any unrelated files it flags out of managed folders. A newer schema needs a newer application. An older one migrates at next startup. A `pre-restore` backup saves the current state before replacement. The tool preserves `config.env`. On a new machine install first, transfer the archive and checksum, restore by path and start.
+
+The restore moves files in stages. If you see `rolled back, the data is unchanged`, fix space or permissions and retry. After a power cut or `could not be fully rolled back`, `.restore-in-progress` blocks startup, backups, installation and migration. Leave the marker in place, keep the server stopped and restore again from the original archive or the specific `pre-restore` named in the message. Success clears the marker.
+
+## 4. Upgrade
+
+Back up first and copy the archive and hash off the machine. Stop the server. Extract the new version alongside the old one. Follow [Installation](INSTALL.md) with **the same data directory**. Save the automatic `pre-migration` backup externally. Start the new version, run `npm run check` and regenerate any service unit.
+
+## 5. Rollback
+
+Stop the new server. From its folder run `npm run backup:list` and restore the matching `pre-migration` backup using section 3. **Switch to the old application folder before starting or running `npm run check`**. Regenerate the old service if needed. Later changes survive only in the `pre-restore` backup, which requires the newer version.
+
+## 6. Optional Linux and Pi startup
+
+Install normally first. Stop the foreground server. As the regular data owner, generate the unit in the app folder. Optional arguments are `--user` and `--data-dir` before the redirection.
+
+```bash
+node bootstrap/scripts/spinphrase.mjs service > spinphrase.service
+```
+
+Review the absolute Node path and user. Secrets come from `config.env`. The unit restricts writes to the data folder, stops with SIGTERM and restarts only after failures. To enable it explicitly, run the following.
+
+```bash
+sudo install -m 0644 spinphrase.service /etc/systemd/system/spinphrase.service
+sudo systemctl daemon-reload
+sudo systemctl enable spinphrase
+sudo systemctl start spinphrase
+systemctl status spinphrase
+```
+
+View logs with `journalctl -u spinphrase -f`. After five failures in ten minutes, fix the cause, run `sudo systemctl reset-failed spinphrase` and start again. Regenerate the unit after changing application, Node or data paths. To remove just the service, run these commands.
+
+```bash
+sudo systemctl disable --now spinphrase
+sudo rm /etc/systemd/system/spinphrase.service
+sudo systemctl daemon-reload
+```
+
+## 7. Pi over HDMI
+
+The service starts only the server. Create a game on the host phone. On the Pi desktop open `http://localhost:3000/board`, enter the code and toggle full screen with F11. Disable screen blanking in display settings. Closing this read-only screen leaves the game running.
+
+## 8. Moving data and keeping access private
+
+Stop the server and move the entire folder including `config.env` and `backups/`. Use the new path for every command and regenerate systemd if applicable. Keep the server on a trusted LAN and protect the configuration file. Without an editor password, avoid a local reverse proxy. If startup lists only local addresses, check the network and `SPINPHRASE_PUBLIC_URL`. On a phone, `localhost` refers to the phone itself.
+
+## Updating with a personal catalogue
+
+Back up and export before updating a personal catalog. Import the level files from `examples/phrases/it` separately. Preview conflicts and keep existing records to preserve local edits.

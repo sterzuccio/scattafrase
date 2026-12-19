@@ -1,0 +1,55 @@
+name: "Suggestion / Suggerimento"
+description: "A general idea or improvement / Un'idea o un miglioramento generico"
+title: "[Suggestion] "
+labels:
+  - suggestion
+  - triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For loose ideas and feedback. For a concrete need use the feature request form. / Per idee e commenti generici. Per un'esigenza precisa usa la proposta di funzionalità.
+  - type: input
+    id: version
+    attributes:
+      label: Version / Versione
+      description: The `version` field of `/api/health`. / Il campo `version` di `/api/health`.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Gameplay / Gioco
+        - Board (TV)
+        - Host
+        - Player / Giocatore
+        - Content editor / Editor dei contenuti
+        - Installation / Installazione
+        - Languages and translations / Lingue e traduzioni
+        - Other / Altro
+  - type: dropdown
+    id: language
+    attributes:
+      label: Interface language / Lingua dell'interfaccia
+      options:
+        - Italiano
+        - English
+        - Français
+        - Español
+        - Deutsch
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Your suggestion / Il tuo suggerimento
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Riservatezza
+      description: This issue is public. / Questa segnalazione è pubblica.
+      options:
+        - label: "I have NOT included passwords, tokens, cookies, databases, backups, my real `config.env` or private network addresses (use 192.168.1.50 in examples). / NON ho incluso password, token, cookie, database, backup, il mio `config.env` reale o indirizzi di rete privati (negli esempi usa 192.168.1.50)."
+          required: true
+        - label: "I searched existing issues, including closed ones. / Ho cercato tra le segnalazioni esistenti, anche chiuse."
+          required: true

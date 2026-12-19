@@ -1,0 +1,5 @@
+{
+  "id": "e2e-bankrupt",
+  "name": "E2E Bancarotta totale",
+  "segments": [{ "id": "k1", "type": "bankrupt_total" }]
+}

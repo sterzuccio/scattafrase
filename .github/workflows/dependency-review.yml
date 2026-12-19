@@ -1,0 +1,39 @@
+name: Dependency review
+
+# Blocks pull requests that add dependencies with known high-severity advisories or
+# with a licence outside the policy. The project's own licence (PolyForm Noncommercial)
+# is not part of this policy: it applies to the project, not to its dependencies.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Dependency review
+    # Needs the dependency graph: free for public repositories only.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: never
+          # See docs/THIRD_PARTY_LICENSES.md. Three packages ship a licence file without an SPDX field
+          # (tosource, vaul-vue, xmlhttprequest-ssl); they are reviewed by hand and listed below.
+          allow-licenses: >-
+            MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, OFL-1.1, CC-BY-4.0, MPL-2.0, Zlib,
+            BlueOak-1.0.0, Python-2.0, CC0-1.0, Unlicense, MIT OR Apache-2.0, MIT OR CC0-1.0,
+            BSD-3-Clause OR GPL-2.0
+          allow-dependencies-licenses: >-
+            pkg:npm/tosource, pkg:npm/vaul-vue, pkg:npm/xmlhttprequest-ssl

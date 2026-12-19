@@ -1,0 +1,94 @@
+# Administrer Caccia alla Frase
+
+[Italiano](../OPERATIONS.md) · [English](../en/OPERATIONS.md) · **Français** · [Español](../es/OPERATIONS.md) · [Deutsch](../de/OPERATIONS.md)
+
+[Présentation](README.md) · [Installation](INSTALL.md) · [Jouer](USER_GUIDE.md)
+
+Lancez les commandes depuis le dossier de l’application installée. Utilisez `npm.cmd` dans PowerShell. Pour un emplacement personnalisé, définissez `SPINPHRASE_DATA_DIR` ou ajoutez `--data-dir` avec le chemin absolu à chaque commande. Avec npm, placez les options après `--`, par exemple `npm run backup -- --data-dir "/srv/spinphrase-data"`.
+
+## 1. Démarrage, état et arrêt
+
+- Linux / macOS / Raspberry Pi OS — `./bootstrap/start.sh`
+- Windows — `.\bootstrap\start.cmd`
+- `npm run check` — `/api/health`
+- Ctrl+C / SIGTERM
+
+Le contrôle vérifie la version, le schéma et la base. À l’arrêt, il lance un serveur temporaire sur `127.0.0.1`, le teste et l’arrête. **Cela peut migrer la base.** Lors d’un retour arrière, lancez le contrôle depuis l’ancien dossier. L’arrêt normal intègre le journal WAL à SQLite et libère le verrou. `SPINPHRASE_LOG_LEVEL` règle les journaux du terminal et de systemd.
+
+Un seul serveur par dossier de données. Le démarrage reprend normalement `.server.lock` après un incident. Avant de retirer un verrou persistant, vérifiez l’absence de serveur, d’installation, de migration et de restauration en cours. Si la récupération a été interrompue, faites les mêmes contrôles puis lancez `rmdir .server.lock.reclaim` dans le dossier de données. Si ce dossier n’est pas vide, arrêtez et examinez-le.
+
+## 2. Sauvegarde complète
+
+Remplacez `BACKUP_ID` par un identifiant de la liste ou le chemin de l’archive.
+
+```bash
+npm run backup
+npm run backup:list
+npm run backup:verify -- BACKUP_ID
+```
+
+Même en cours de jeu, la sauvegarde prend un instantané cohérent de SQLite, vérifie son intégrité et inclut les programmes dès le schéma 11, les contenus gérés, les métadonnées et les sauvegardes de l’éditeur. Un manifeste contient les versions et empreintes. Les verrous, fichiers temporaires, anciennes sauvegardes complètes et `config.env` sont exclus. Gardez les secrets à part. Si un enregistrement reste en attente malgré les tentatives, redémarrez avant de réessayer.
+
+Copiez les archives importantes de `backups/data/` vers un stockage externe protégé **avec le `.sha256` associé**. Les noms commencent par `spinphrase-data-` et portent un identifiant UTC et le motif. Les dix dernières sauvegardes `manual` et `pre-restore` sont conservées. Les sauvegardes `pre-migration` ne sont jamais purgées automatiquement. Un échec de sauvegarde obligatoire bloque la migration.
+
+## 3. Restaurer à l’arrêt
+
+Arrêtez avec Ctrl+C ou `sudo systemctl stop spinphrase`. Faites d’abord une simulation sans écriture. Vérifiez les changements annoncés avant de confirmer séparément.
+
+```bash
+npm run restore -- BACKUP_ID
+```
+
+```bash
+npm run restore -- BACKUP_ID --yes
+```
+
+L’outil contrôle les empreintes, les chemins, l’absence de liens, le manifeste, la base et le schéma. Sortez les fichiers étrangers signalés des dossiers gérés. Un schéma plus récent exige une application plus récente. Un ancien schéma migre au prochain démarrage. Une sauvegarde `pre-restore` protège l’état actuel avant remplacement. `config.env` reste intact. Sur une nouvelle machine, installez, transférez l’archive et son empreinte, restaurez par chemin puis démarrez.
+
+La restauration déplace les fichiers par étapes. Si `rolled back, the data is unchanged` apparaît, corrigez l’espace libre ou les droits et recommencez. Après une coupure ou `could not be fully rolled back`, `.restore-in-progress` bloque démarrage, sauvegarde, installation et migration. Laissez ce marqueur en place. Serveur arrêté, restaurez à nouveau l’archive initiale ou la sauvegarde `pre-restore` citée dans le message. Une restauration réussie enlève le marqueur.
+
+## 4. Mise à jour
+
+Sauvegardez puis copiez l’archive et l’empreinte hors du serveur. Arrêtez le jeu. Extrayez la nouvelle version à côté de l’ancienne. Suivez [Installation](INSTALL.md) avec **le même dossier de données**. Copiez également la sauvegarde `pre-migration` sur un support externe. Démarrez la nouvelle version, lancez `npm run check` et régénérez l’unité de service éventuelle.
+
+## 5. Retour à la version précédente
+
+Arrêtez le nouveau serveur. Dans son dossier, lancez `npm run backup:list` et restaurez la sauvegarde `pre-migration` correspondante comme en section 3. **Revenez dans l’ancien dossier avant de démarrer ou de lancer `npm run check`**. Régénérez l’ancien service si nécessaire. Les changements ultérieurs restent seulement dans la sauvegarde `pre-restore` qui exige la nouvelle version.
+
+## 6. Démarrage automatique facultatif sous Linux et Pi
+
+Installez d’abord normalement puis arrêtez le serveur au premier plan. Depuis le dossier de l’application, générez l’unité avec le compte ordinaire propriétaire des données. Placez les options `--user` et `--data-dir` avant la redirection si nécessaire.
+
+```bash
+node bootstrap/scripts/spinphrase.mjs service > spinphrase.service
+```
+
+Vérifiez le chemin absolu de Node et le compte. Les secrets viennent de `config.env`. L’unité limite les écritures au dossier de données, s’arrête avec SIGTERM et redémarre seulement après échec. Pour l’activer volontairement, lancez les commandes suivantes.
+
+```bash
+sudo install -m 0644 spinphrase.service /etc/systemd/system/spinphrase.service
+sudo systemctl daemon-reload
+sudo systemctl enable spinphrase
+sudo systemctl start spinphrase
+systemctl status spinphrase
+```
+
+Consultez `journalctl -u spinphrase -f`. Après cinq échecs en dix minutes, corrigez la cause, lancez `sudo systemctl reset-failed spinphrase` et redémarrez. Régénérez l’unité si les chemins de l’application, de Node ou des données changent. Pour retirer uniquement le service, lancez ces commandes.
+
+```bash
+sudo systemctl disable --now spinphrase
+sudo rm /etc/systemd/system/spinphrase.service
+sudo systemctl daemon-reload
+```
+
+## 7. Téléviseur via HDMI sur Pi
+
+Le service ne lance que le serveur. Créez une partie depuis le téléphone de l’animateur. Sur le bureau du Pi, ouvrez `http://localhost:3000/board`, entrez le code et basculez en plein écran avec F11. Désactivez la veille de l’écran dans les réglages. Fermer ce plateau en lecture seule laisse la partie en cours.
+
+## 8. Déplacement des données et accès privé
+
+Arrêtez le serveur et déplacez tout le dossier avec `config.env` et `backups/`. Utilisez le nouveau chemin partout et régénérez l’unité systemd si nécessaire. Restez sur un réseau local de confiance et protégez la configuration. Sans mot de passe de l’éditeur, évitez un proxy inverse local. Si seules des adresses locales apparaissent, vérifiez le réseau et `SPINPHRASE_PUBLIC_URL`. Sur un téléphone, `localhost` désigne le téléphone lui-même.
+
+## Mise à jour avec un catalogue personnel
+
+Sauvegardez et exportez votre catalogue avant toute mise à jour. Importez séparément les fichiers par niveau depuis `examples/phrases/it`. Vérifiez les conflits et conservez les fiches existantes pour préserver vos modifications.

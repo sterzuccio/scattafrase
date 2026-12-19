@@ -1,0 +1,18 @@
+{
+  "extends": "../.nuxt/tsconfig.server.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "exactOptionalPropertyTypes": true,
+    "types": ["node"],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"]
+  },
+  "include": [
+    "./**/*.ts",
+    "../vitest.config.ts",
+    "../vitest.production.config.ts",
+    "../playwright.config.ts",
+    "../shared/**/*.ts",
+    "../server/lib/**/*.ts",
+    "../packaging/**/*.ts"
+  ]
+}

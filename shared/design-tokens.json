@@ -1,0 +1,97 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "color": {
+    "background": {
+      "value": "#080B16"
+    },
+    "surface1": {
+      "value": "#11162A"
+    },
+    "surface2": {
+      "value": "#171E36"
+    },
+    "border": {
+      "value": "#2C3558"
+    },
+    "textPrimary": {
+      "value": "#F7F8FC"
+    },
+    "textSecondary": {
+      "value": "#AEB7D0"
+    },
+    "gold": {
+      "value": "#F5C451"
+    },
+    "cyan": {
+      "value": "#35D4FF"
+    },
+    "violet": {
+      "value": "#A875FF"
+    },
+    "success": {
+      "value": "#49D17D"
+    },
+    "danger": {
+      "value": "#FF5C6C"
+    },
+    "warning": {
+      "value": "#FF9F43"
+    }
+  },
+  "font": {
+    "display": {
+      "value": "Rajdhani, Arial Narrow, sans-serif"
+    },
+    "ui": {
+      "value": "Inter, system-ui, sans-serif"
+    }
+  },
+  "radius": {
+    "sm": {
+      "value": "8px"
+    },
+    "md": {
+      "value": "14px"
+    },
+    "lg": {
+      "value": "20px"
+    }
+  },
+  "spacing": {
+    "xs": {
+      "value": "4px"
+    },
+    "sm": {
+      "value": "8px"
+    },
+    "md": {
+      "value": "16px"
+    },
+    "lg": {
+      "value": "24px"
+    },
+    "xl": {
+      "value": "32px"
+    },
+    "2xl": {
+      "value": "48px"
+    }
+  },
+  "motion": {
+    "micro": {
+      "value": "180ms"
+    },
+    "reveal": {
+      "value": "400ms"
+    },
+    "state": {
+      "value": "280ms"
+    },
+    "wheelMin": {
+      "value": "4000ms"
+    },
+    "wheelMax": {
+      "value": "8000ms"
+    }
+  }
+}

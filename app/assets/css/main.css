@@ -1,0 +1,107 @@
+/*
+ * Caccia alla Frase UI foundation.
+ * Values come from the generated --wg-* token variables
+ * (shared/design-tokens.json via modules/design-tokens.ts).
+ * tests/unit/design-tokens.test.ts fails if this file references an unknown token.
+ */
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme inline {
+  --font-sans: var(--wg-font-ui);
+  --font-display: var(--wg-font-display);
+
+  --color-wg-background: var(--wg-color-background);
+  --color-wg-surface-1: var(--wg-color-surface1);
+  --color-wg-surface-2: var(--wg-color-surface2);
+  --color-wg-border: var(--wg-color-border);
+  --color-wg-text-primary: var(--wg-color-text-primary);
+  --color-wg-text-secondary: var(--wg-color-text-secondary);
+  --color-wg-gold: var(--wg-color-gold);
+  --color-wg-cyan: var(--wg-color-cyan);
+  --color-wg-violet: var(--wg-color-violet);
+  --color-wg-success: var(--wg-color-success);
+  --color-wg-danger: var(--wg-color-danger);
+  --color-wg-warning: var(--wg-color-warning);
+}
+
+/* Nuxt UI semantic variables mapped onto the canonical dark palette. */
+:root,
+.dark {
+  --ui-bg: var(--wg-color-background);
+  --ui-bg-muted: var(--wg-color-surface1);
+  --ui-bg-elevated: var(--wg-color-surface2);
+  --ui-bg-accented: var(--wg-color-surface2);
+  --ui-bg-inverted: var(--wg-color-text-primary);
+  --ui-text: var(--wg-color-text-primary);
+  --ui-text-highlighted: var(--wg-color-text-primary);
+  --ui-text-toned: var(--wg-color-text-secondary);
+  --ui-text-muted: var(--wg-color-text-secondary);
+  --ui-text-dimmed: var(--wg-color-text-secondary);
+  --ui-text-inverted: var(--wg-color-background);
+  --ui-border: var(--wg-color-border);
+  --ui-border-muted: var(--wg-color-border);
+  --ui-border-accented: var(--wg-color-border);
+  --ui-border-inverted: var(--wg-color-text-primary);
+  --ui-primary: var(--wg-color-cyan);
+  --ui-success: var(--wg-color-success);
+  --ui-warning: var(--wg-color-warning);
+  --ui-error: var(--wg-color-danger);
+
+  /* Minimum touch target for interactive controls (style guide: 44px). */
+  --wg-touch-target-min: 44px;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--wg-color-background);
+  }
+
+  body {
+    min-height: 100dvh;
+    margin: 0;
+    background-color: var(--wg-color-background);
+    color: var(--wg-color-text-primary);
+    font-family: var(--wg-font-ui);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--wg-color-cyan);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .wg-display {
+    font-family: var(--wg-font-display);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .wg-touch-target {
+    min-width: var(--wg-touch-target-min);
+    min-height: var(--wg-touch-target-min);
+  }
+
+  .wg-surface {
+    background-color: var(--wg-color-surface1);
+    border: 1px solid var(--wg-color-border);
+    border-radius: var(--wg-radius-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "e2e-bonus",
+  "name": "E2E Scudo e 500",
+  "segments": [
+    { "id": "b1", "type": "shield" },
+    { "id": "b2", "type": "money", "value": 500 }
+  ]
+}

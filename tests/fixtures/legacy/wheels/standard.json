@@ -1,0 +1,117 @@
+{
+  "id": "standard",
+  "name": "Ruota standard",
+  "segments": [
+    {
+      "id": "s1",
+      "type": "money",
+      "value": 300
+    },
+    {
+      "id": "s2",
+      "type": "money",
+      "value": 500
+    },
+    {
+      "id": "s3",
+      "type": "bankrupt_round"
+    },
+    {
+      "id": "s4",
+      "type": "money",
+      "value": 700
+    },
+    {
+      "id": "s5",
+      "type": "joker"
+    },
+    {
+      "id": "s6",
+      "type": "money",
+      "value": 200
+    },
+    {
+      "id": "s7",
+      "type": "lose_turn"
+    },
+    {
+      "id": "s8",
+      "type": "money",
+      "value": 1000
+    },
+    {
+      "id": "s9",
+      "type": "free_vowel"
+    },
+    {
+      "id": "s10",
+      "type": "money",
+      "value": 400
+    },
+    {
+      "id": "s11",
+      "type": "money",
+      "value": 300
+    },
+    {
+      "id": "s12",
+      "type": "bankrupt_total"
+    },
+    {
+      "id": "s13",
+      "type": "money",
+      "value": 500
+    },
+    {
+      "id": "s14",
+      "type": "shield"
+    },
+    {
+      "id": "s15",
+      "type": "money",
+      "value": 700
+    },
+    {
+      "id": "s16",
+      "type": "money",
+      "value": 200
+    },
+    {
+      "id": "s17",
+      "type": "bankrupt_round"
+    },
+    {
+      "id": "s18",
+      "type": "money",
+      "value": 1500
+    },
+    {
+      "id": "s19",
+      "type": "double"
+    },
+    {
+      "id": "s20",
+      "type": "money",
+      "value": 300
+    },
+    {
+      "id": "s21",
+      "type": "lose_turn"
+    },
+    {
+      "id": "s22",
+      "type": "money",
+      "value": 400
+    },
+    {
+      "id": "s23",
+      "type": "jackpot",
+      "value": 2000
+    },
+    {
+      "id": "s24",
+      "type": "money",
+      "value": 500
+    }
+  ]
+}

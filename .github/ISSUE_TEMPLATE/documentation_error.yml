@@ -1,0 +1,60 @@
+name: "Documentation error / Errore nella documentazione"
+description: "Something unclear, wrong or missing in the documentation / Qualcosa di poco chiaro, errato o mancante"
+title: "[Docs] "
+labels:
+  - documentation
+  - triage
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version / Versione
+      description: The `version` field of `/api/health`. / Il campo `version` di `/api/health`.
+  - type: input
+    id: page
+    attributes:
+      label: Document and section / Documento e sezione
+      description: "For example `docs/INSTALL.md`, section 4. / Per esempio `docs/INSTALL.md`, sezione 4."
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Documentation language / Lingua della documentazione
+      options:
+        - Italiano
+        - English
+        - Français
+        - Español
+        - Deutsch
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem / Tipo di problema
+      options:
+        - Incorrect information / Informazione errata
+        - Unclear or confusing / Poco chiaro
+        - Missing information / Informazione mancante
+        - Translation inconsistency between languages / Incoerenza tra le lingue
+        - Broken link or image / Link o immagine non funzionante
+        - Typo / Refuso
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: What should change / Cosa andrebbe cambiato
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Riservatezza
+      description: This issue is public. / Questa segnalazione è pubblica.
+      options:
+        - label: "I have NOT included passwords, tokens, cookies, databases, backups, my real `config.env` or private network addresses (use 192.168.1.50 in examples). / NON ho incluso password, token, cookie, database, backup, il mio `config.env` reale o indirizzi di rete privati (negli esempi usa 192.168.1.50)."
+          required: true
+        - label: "I searched existing issues, including closed ones. / Ho cercato tra le segnalazioni esistenti, anche chiuse."
+          required: true
