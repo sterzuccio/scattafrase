@@ -35,7 +35,7 @@ it('round trips the six editable templates with all runtime options', () => {
   expect(plans[2]!.rows.every(r => r.sourceKey === 'it/facile')).toBe(true)
   expect(plans[3]!.rows.every(r => r.sourceKey === 'it/difficile')).toBe(true)
   for (const plan of plans) {
-    const data = { format: 'wheel-game-plan', version: 1, plan }
+    const data = { format: 'scattafrase-plan', version: 1, plan }
     expect(readPlanFile(JSON.parse(JSON.stringify(data)))).toEqual(plan)
     expect(() => readPlanFile({ ...data, version: 2 })).toThrow()
     for (const row of plan.rows) expect(asRound(row,false).mode).toBe(row.mode)
@@ -49,7 +49,7 @@ it('applies shared sources to all six templates, retaining independent row overr
     expect(plan.rows.every(row => !planProblem(row,catalog2))).toBe(true)
     plan.rows[0]!.additionalSources = []
     expect(planAvailability(plan.rows[1]!,catalog2)).toEqual([{key:'en/easy',total:7,unused:6},{key:'it/facile',total:2,unused:1}])
-    const parsed = readPlanFile(JSON.parse(JSON.stringify({format:'wheel-game-plan',version:1,plan})))
+    const parsed = readPlanFile(JSON.parse(JSON.stringify({format:'scattafrase-plan',version:1,plan})))
     expect(parsed.rows.map(row => asRound(row,false))).toEqual(plan.rows.map(row => asRound(row,false)))
     expect(planProblem(plan.rows[0]!,catalog)).toContain('assente')
   }

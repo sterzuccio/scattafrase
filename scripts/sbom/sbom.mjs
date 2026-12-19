@@ -1,12 +1,12 @@
 // Usage: npm run sbom [-- --check] [-- --runtime]
-//   (default)   write docs/sbom/spinphrase.cdx.json from package-lock.json
+//   (default)   write docs/sbom/scattafrase.cdx.json from package-lock.json
 //   --check     verify the committed file is current and consistent with the lockfile
 //   --runtime   print name@version of the packages in .output/server/node_modules (after `npm run build`)
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { buildSbom, checkSbom } from './lib.mjs'
 
-const target = 'docs/sbom/spinphrase.cdx.json'
+const target = 'docs/sbom/scattafrase.cdx.json'
 const lockText = readFileSync('package-lock.json', 'utf8')
 const lock = JSON.parse(lockText)
 

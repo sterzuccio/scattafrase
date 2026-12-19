@@ -4,7 +4,7 @@ import type { NetworkInterfaceInfo } from 'node:os'
  * Public join URL resolution.
  *
  * Priority:
- * 1. SPINPHRASE_PUBLIC_URL when configured (validated at startup);
+ * 1. SCATTAFRASE_PUBLIC_URL when configured (validated at startup);
  * 2. the viewer's request host when it is not loopback (already reachable);
  * 3. the first non-internal LAN IPv4 of this machine, chosen deterministically
  *    (192.168/16, then 10/8, then 172.16/12, then other addresses; numeric order
@@ -28,7 +28,7 @@ export class PublicUrlError extends Error {
   }
 }
 
-/** Validates SPINPHRASE_PUBLIC_URL and returns its origin (no trailing slash). */
+/** Validates SCATTAFRASE_PUBLIC_URL and returns its origin (no trailing slash). */
 export function parsePublicBaseUrl(raw: string): string {
   let url: URL
   try {

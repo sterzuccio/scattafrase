@@ -1,10 +1,10 @@
-# Gestione di un'installazione di Caccia alla Frase
+# Gestione di un'installazione di ScattaFrase
 
 **Italiano** · [English](en/OPERATIONS.md) · [Français](fr/OPERATIONS.md) · [Español](es/OPERATIONS.md) · [Deutsch](de/OPERATIONS.md)
 
-Operazioni su un'installazione da pacchetto di release (vedi [`INSTALL.md`](INSTALL.md)). Tutti i comandi si danno dalla cartella dell'applicazione, per esempio `~/spinphrase/spinphrase-2.0.0-rc.1`. Per l'uso del gioco (partite, modalità, Contenuti) vedi [`USER_GUIDE.md`](USER_GUIDE.md).
+Operazioni su un'installazione da pacchetto di release (vedi [`INSTALL.md`](INSTALL.md)). Tutti i comandi si danno dalla cartella dell'applicazione, per esempio `~/scattafrase/scattafrase-2.0.0-rc.1`. Per l'uso del gioco (partite, modalità, Contenuti) vedi [`USER_GUIDE.md`](USER_GUIDE.md).
 
-Se la directory dati non è quella predefinita, aggiungere `--data-dir <percorso>` a ogni comando (con `npm run`, dopo `--`: `npm run backup -- --data-dir <percorso>`), oppure impostare `SPINPHRASE_DATA_DIR`.
+Se la directory dati non è quella predefinita, aggiungere `--data-dir <percorso>` a ogni comando (con `npm run`, dopo `--`: `npm run backup -- --data-dir <percorso>`), oppure impostare `SCATTAFRASE_DATA_DIR`.
 
 ## 1. Avvio, arresto, stato
 
@@ -18,9 +18,9 @@ Se la directory dati non è quella predefinita, aggiungere `--data-dir <percorso
 
 L'arresto con Ctrl+C o SIGTERM è ordinato: il server chiude il database (il file `-wal` viene riassorbito) e libera la directory dati.
 
-Un solo server per directory dati: mentre il server gira, la directory contiene il file `.server.lock` e un secondo avvio, un'installazione o un ripristino sulla stessa directory vengono rifiutati. Dopo un arresto improvviso (crash, mancanza di corrente) il file resta, ma viene riconosciuto e sostituito al successivo avvio. Se il rifiuto persiste e si è sicuri che nessun server Caccia alla Frase sia in esecuzione (per esempio perché il nome del computer è cambiato), verificare anche che non siano attivi installazione, migrazione o ripristino prima di rimuovere manualmente il lock. Il ramo post-1.0 usa una directory temporanea `.server.lock.reclaim` per serializzare il recupero. Se un arresto la lascia sul disco, solo dopo questi controlli a server fermo rimuoverla con `rmdir .server.lock.reclaim` dalla directory dati. Se non è vuota, fermarsi e verificare il contenuto.
+Un solo server per directory dati: mentre il server gira, la directory contiene il file `.server.lock` e un secondo avvio, un'installazione o un ripristino sulla stessa directory vengono rifiutati. Dopo un arresto improvviso (crash, mancanza di corrente) il file resta, ma viene riconosciuto e sostituito al successivo avvio. Se il rifiuto persiste e si è sicuri che nessun server ScattaFrase sia in esecuzione (per esempio perché il nome del computer è cambiato), verificare anche che non siano attivi installazione, migrazione o ripristino prima di rimuovere manualmente il lock. Il ramo post-1.0 usa una directory temporanea `.server.lock.reclaim` per serializzare il recupero. Se un arresto la lascia sul disco, solo dopo questi controlli a server fermo rimuoverla con `rmdir .server.lock.reclaim` dalla directory dati. Se non è vuota, fermarsi e verificare il contenuto.
 
-I log vanno sul terminale (o nel journal con systemd). Livello con `SPINPHRASE_LOG_LEVEL` in `config.env`. I log non contengono segreti né le soluzioni delle frasi.
+I log vanno sul terminale (o nel journal con systemd). Livello con `SCATTAFRASE_LOG_LEVEL` in `config.env`. I log non contengono segreti né le soluzioni delle frasi.
 
 ## 2. Backup completo dei dati
 
@@ -28,7 +28,7 @@ I log vanno sul terminale (o nel journal con systemd). Livello con `SPINPHRASE_L
 npm run backup
 ```
 
-Crea in `<directory dati>/backups/data/` un archivio `spinphrase-data-<id>-<motivo>.tar.gz` (motivo `manual`, `pre-migration` o `pre-restore`; l'id inizia con data e ora UTC) e il suo `.sha256`. Contiene:
+Crea in `<directory dati>/backups/data/` un archivio `scattafrase-data-<id>-<motivo>.tar.gz` (motivo `manual`, `pre-migration` o `pre-restore`; l'id inizia con data e ora UTC) e il suo `.sha256`. Contiene:
 
 - una copia consistente del database, incluse le scalette Host salvate dallo schema 11 (presa con una sola transazione di lettura, anche a server avviato, e verificata con `PRAGMA integrity_check`);
 - tutti i contenuti gestiti: frasi, ruote, partite, preset, metadati dell'editor e backup dell'editor;
@@ -57,7 +57,7 @@ Copiare i backup importanti fuori dal computer, **sempre insieme al loro `.sha25
 
 ## 3. Ripristino (a server fermo)
 
-1. Fermare il server (Ctrl+C, oppure `sudo systemctl stop spinphrase`).
+1. Fermare il server (Ctrl+C, oppure `sudo systemctl stop scattafrase`).
 2. Controllare il backup senza modificare nulla:
 
    ```bash
@@ -76,7 +76,7 @@ Il ripristino:
 
 - è rifiutato se un server sta usando la directory dati e, per tutta la sua durata, impedisce a un server di partire sulla stessa directory;
 - prima di toccare qualcosa verifica checksum, archivio (nessun percorso esterno, nessun collegamento simbolico), manifest, impronte dei file, integrità del database e compatibilità dello schema;
-- è rifiutato se nelle cartelle dei contenuti (`phrases/`, `wheels/`, `games/`, `presets/`, `backups/content/`) ci sono file che non sono contenuti di Caccia alla Frase: il messaggio li elenca, vanno spostati fuori dalla directory dati;
+- è rifiutato se nelle cartelle dei contenuti (`phrases/`, `wheels/`, `games/`, `presets/`, `backups/content/`) ci sono file che non sono contenuti di ScattaFrase: il messaggio li elenca, vanno spostati fuori dalla directory dati;
 - rifiuta i backup di una versione dello schema **più recente** di quella dell'applicazione (usare la stessa versione dell'applicazione o una più recente); un backup **più vecchio** viene migrato al successivo avvio, con un nuovo backup automatico;
 - salva lo stato corrente in un backup `pre-restore` e lo indica a fine operazione;
 - sostituisce solo database e contenuti gestiti; **non** tocca mai `config.env`. Tra i backup dei dati aggiunge solo il `pre-restore` (che può far uscire dalla conservazione il backup `manual`/`pre-restore` più vecchio, mai quello ripristinato né un `pre-migration`).
@@ -96,12 +96,12 @@ Il ripristino non è un'unica operazione atomica: sposta più file uno dopo l'al
 La directory dati resta; si sostituisce solo l'applicazione.
 
 1. (Consigliato) `npm run backup` dalla versione in uso, e copia dell'archivio fuori dal computer. Dopo l'installazione conviene copiare fuori dal computer anche il nuovo backup `pre-migration`.
-2. Fermare il server (Ctrl+C, oppure `sudo systemctl stop spinphrase`).
+2. Fermare il server (Ctrl+C, oppure `sudo systemctl stop scattafrase`).
 3. Estrarre la nuova versione **accanto** alla precedente, senza cancellarla:
 
    ```bash
-   tar -xzf spinphrase-<nuova>.tar.gz -C ~/spinphrase
-   cd ~/spinphrase/spinphrase-<nuova>
+   tar -xzf scattafrase-<nuova>.tar.gz -C ~/scattafrase
+   cd ~/scattafrase/scattafrase-<nuova>
    ```
 
 4. Installare con la **stessa directory dati**: `./bootstrap/install.sh` (con `--data-dir` se non è quella predefinita). Se il database va migrato, l'installazione crea prima il backup completo `pre-migration`, poi migra e verifica la salute del server.
@@ -138,31 +138,31 @@ Gli script **non** installano, abilitano o avviano mai servizi: ogni passo è un
 2. Generare l'unità dalla cartella dell'applicazione, per l'utente normale (non root) che possiede la directory dati:
 
    ```bash
-   node bootstrap/scripts/spinphrase.mjs service > spinphrase.service
+   node bootstrap/scripts/scattafrase.mjs service > scattafrase.service
    ```
 
    Opzioni: `--user <utente>`, `--data-dir <percorso>`. L'unità usa il percorso assoluto del Node.js con cui si dà il comando.
-3. Leggere il file. Non contiene segreti: li carica da `config.env` con `EnvironmentFile=`. Imposta `SPINPHRASE_DATA_DIR`, utente non privilegiato, `NoNewPrivileges`, `ProtectSystem=strict` con scrittura consentita solo alla directory dati, arresto con SIGTERM (`TimeoutStopSec=20`), riavvio solo in caso di errore.
+3. Leggere il file. Non contiene segreti: li carica da `config.env` con `EnvironmentFile=`. Imposta `SCATTAFRASE_DATA_DIR`, utente non privilegiato, `NoNewPrivileges`, `ProtectSystem=strict` con scrittura consentita solo alla directory dati, arresto con SIGTERM (`TimeoutStopSec=20`), riavvio solo in caso di errore.
 4. Installare, abilitare, avviare:
 
    ```bash
-   sudo install -m 0644 spinphrase.service /etc/systemd/system/spinphrase.service
+   sudo install -m 0644 scattafrase.service /etc/systemd/system/scattafrase.service
    sudo systemctl daemon-reload
-   sudo systemctl enable spinphrase      # avvio all'accensione
-   sudo systemctl start spinphrase
+   sudo systemctl enable scattafrase      # avvio all'accensione
+   sudo systemctl start scattafrase
    ```
 
 | Operazione | Comando |
 |---|---|
-| Stato | `systemctl status spinphrase` e `npm run check` |
-| Log | `journalctl -u spinphrase -f` |
-| Arresto | `sudo systemctl stop spinphrase` |
-| Disattivare l'avvio all'accensione | `sudo systemctl disable spinphrase` |
-| Rimozione | `sudo systemctl disable --now spinphrase`, poi `sudo rm /etc/systemd/system/spinphrase.service` e `sudo systemctl daemon-reload` |
+| Stato | `systemctl status scattafrase` e `npm run check` |
+| Log | `journalctl -u scattafrase -f` |
+| Arresto | `sudo systemctl stop scattafrase` |
+| Disattivare l'avvio all'accensione | `sudo systemctl disable scattafrase` |
+| Rimozione | `sudo systemctl disable --now scattafrase`, poi `sudo rm /etc/systemd/system/scattafrase.service` e `sudo systemctl daemon-reload` |
 
 Prima di un ripristino o di un aggiornamento fermare il servizio. Dopo un aggiornamento, un cambio della directory dati o di Node.js, rigenerare e reinstallare l'unità.
 
-Se il server continua a fallire all'avvio (per esempio per un errore di migrazione), systemd smette di riprovare dopo 5 tentativi in 10 minuti (`StartLimitBurst=5`, `StartLimitIntervalSec=600`): `systemctl status spinphrase` e `journalctl -u spinphrase` mostrano il motivo; dopo la correzione, `sudo systemctl reset-failed spinphrase` e `sudo systemctl start spinphrase`. Il servizio legge `config.env` come l'avvio in primo piano: per questo i valori non possono contenere virgolette, spazi, `#` o `\` (`INSTALL.md`, sezione 5).
+Se il server continua a fallire all'avvio (per esempio per un errore di migrazione), systemd smette di riprovare dopo 5 tentativi in 10 minuti (`StartLimitBurst=5`, `StartLimitIntervalSec=600`): `systemctl status scattafrase` e `journalctl -u scattafrase` mostrano il motivo; dopo la correzione, `sudo systemctl reset-failed scattafrase` e `sudo systemctl start scattafrase`. Il servizio legge `config.env` come l'avvio in primo piano: per questo i valori non possono contenere virgolette, spazi, `#` o `\` (`INSTALL.md`, sezione 5).
 
 ## 7. Board a schermo intero sull'HDMI del Raspberry Pi
 
@@ -180,22 +180,22 @@ Il servizio systemd avvia solo il server, non il browser: dopo l'accensione, l'o
 
 1. Fermare il server.
 2. Spostare l'intera cartella (con `config.env` e `backups/`).
-3. Usare il nuovo percorso con `--data-dir` (o `SPINPHRASE_DATA_DIR`) per tutti i comandi; rigenerare l'unità systemd.
+3. Usare il nuovo percorso con `--data-dir` (o `SCATTAFRASE_DATA_DIR`) per tutti i comandi; rigenerare l'unità systemd.
 
 ## 9. Sicurezza
 
 - Il gioco è pensato per una **rete locale fidata**: non esporlo su Internet, non configurare l'inoltro delle porte sul router e non usare tunnel o servizi di accesso remoto.
 - `config.env` è leggibile solo dal proprio utente: non condividerlo e non metterlo nei backup copiati altrove.
-- La password dell'editor (`SPINPHRASE_EDITOR_PASSWORD`) serve se l'editor deve aprirsi dalla LAN; senza password si apre solo dal computer del gioco.
+- La password dell'editor (`SCATTAFRASE_EDITOR_PASSWORD`) serve se l'editor deve aprirsi dalla LAN; senza password si apre solo dal computer del gioco.
 - **Proxy inverso**: senza password dell'editor evita un proxy locale, perché le richieste sembrerebbero arrivare dal computer del server; se ne usi uno, imposta prima la password.
 - **Backup**: i backup contengono dati di gioco e contenuti: non pubblicarli e non allegarli a segnalazioni.
 
 ### Se compaiono solo indirizzi locali
 
-Se il sistema operativo impedisce di elencare le interfacce di rete, l’avvio può comunque mostrare gli indirizzi locali. Aprili sul computer che ospita il gioco. Per collegare i telefoni verifica la rete, gli indirizzi e la configurazione di SPINPHRASE_PUBLIC_URL descritta nella guida di installazione. Un indirizzo di loopback sul telefono punta al telefono stesso.
+Se il sistema operativo impedisce di elencare le interfacce di rete, l’avvio può comunque mostrare gli indirizzi locali. Aprili sul computer che ospita il gioco. Per collegare i telefoni verifica la rete, gli indirizzi e la configurazione di SCATTAFRASE_PUBLIC_URL descritta nella guida di installazione. Un indirizzo di loopback sul telefono punta al telefono stesso.
 
 ## Catalogo italiano V4
 
 La 2.0.0-rc.1 distribuisce tre file in `examples/phrases/it`. L’archivio personale in data ha precedenza. Anche un archivio gestito e svuotato intenzionalmente può restare vuoto. Aggiornare i sorgenti non aggiorna automaticamente le frasi personali. Dopo il backup puoi anche importare i singoli file JSON per livello. Controlla ogni anteprima e mantieni le frasi personalizzate.
 
-A server fermo conserva una copia completa dei dati e prova su una copia separata. Esporta da Contenuti. Dal checkout di sviluppo con dipendenze installate esegui `npm run content:bundle` e porta `dist/content/spinphrase-content.it.json` in Import/Export. Usa l’anteprima: su un'installazione vuota il catalogo integra 3.000 frasi, su un archivio con frasi proprie compaiono i conflitti con gli ID del catalogo. Mantieni i record esistenti in presenza di modifiche locali. Sostituisci solo se tutti i conflitti sono stati verificati. Non forzare gli ID ritirati. Dopo il riavvio confronta export, ruote, note e ordine degli indizi. Il bundle contiene solo frasi.
+A server fermo conserva una copia completa dei dati e prova su una copia separata. Esporta da Contenuti. Dal checkout di sviluppo con dipendenze installate esegui `npm run content:bundle` e porta `dist/content/scattafrase-content.it.json` in Import/Export. Usa l’anteprima: su un'installazione vuota il catalogo integra 3.000 frasi, su un archivio con frasi proprie compaiono i conflitti con gli ID del catalogo. Mantieni i record esistenti in presenza di modifiche locali. Sostituisci solo se tutti i conflitti sono stati verificati. Non forzare gli ID ritirati. Dopo il riavvio confronta export, ruote, note e ordine degli indizi. Il bundle contiene solo frasi.

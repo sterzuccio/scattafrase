@@ -10,11 +10,11 @@ const baseURL = `http://127.0.0.1:${port}`
 // Temporary data directory of the E2E server, created once by the runner and
 // inherited by the workers through the environment, so flows can seed game
 // state in the server's SQLite file. start-server.mjs deletes it on exit.
-process.env.E2E_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'spinphrase-e2e-'))
+process.env.E2E_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'scattafrase-e2e-'))
 // A second server with an editor password (its own data directory),
 // for the editor login flow; the main server has no password (server-machine access).
 const lockedPort = configuredLockedPort()
-process.env.E2E_LOCKED_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'spinphrase-e2e-'))
+process.env.E2E_LOCKED_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'scattafrase-e2e-'))
 
 /**
  * E2E runs against the production build (`npm run build` first), started by

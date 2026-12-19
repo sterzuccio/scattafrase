@@ -72,7 +72,7 @@ describe('atomic content commits', () => {
     writeFileSync(
       join(data, JOURNAL_FILE),
       JSON.stringify({
-        format: 'wheel-game-editor-journal',
+        format: 'scattafrase-editor-journal',
         version: 1,
         operations: [
           { target: 'wheels/a.json', temp: 'wheels/.a.json.fedcba9876543210.tmp' },
@@ -97,7 +97,7 @@ describe('atomic content commits', () => {
     expect(listAll(data)).toEqual(['phrases/it/facile.json'])
 
     mkdirSync(join(data, '.editor'), { recursive: true })
-    writeFileSync(join(data, JOURNAL_FILE), JSON.stringify({ format: 'wheel-game-editor-journal', version: 1, operations: [{ target: '../outside.json', temp: null }] }))
+    writeFileSync(join(data, JOURNAL_FILE), JSON.stringify({ format: 'scattafrase-editor-journal', version: 1, operations: [{ target: '../outside.json', temp: null }] }))
     expect(() => recoverPendingCommit(data)).toThrow()
   })
 

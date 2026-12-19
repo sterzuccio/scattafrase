@@ -1,4 +1,4 @@
-# Caccia alla Frase · How to play
+# ScattaFrase · How to play
 
 [Italiano](../USER_GUIDE.md) · **English** · [Français](../fr/USER_GUIDE.md) · [Español](../es/USER_GUIDE.md) · [Deutsch](../de/USER_GUIDE.md)
 
@@ -116,14 +116,14 @@ Pause for everyone when allowed. Finish any pending consonant, Joker choice, jud
 
 ## Manage content and stop safely
 
-Open `/contenuti` on the server computer. With `SPINPHRASE_EDITOR_PASSWORD` configured in the data folder's `config.env`, every device needs a separate editor login. Restart after setting the password. Keep the editor away from players because it contains answers.
+Open `/contenuti` on the server computer. With `SCATTAFRASE_EDITOR_PASSWORD` configured in the data folder's `config.env`, every device needs a separate editor login. Restart after setting the password. Keep the editor away from players because it contains answers.
 
 1. Choose a language and difficulty, enter a solution (up to 200 characters, four rows of 20 tiles without splitting words), at least one tag and up to ten hints in increasing order of help. Disable a phrase to keep it out of draws. Moving it retains its ID.
 2. Add or edit wheels of up to 64 sectors. The standard wheel and last usable wheel are protected.
 3. Export your current library first. Preview a versioned bundle, a single phrase file or a wheel. For a phrase file specify the target language and level. If any record fails, fix the file and preview again. Keep existing IDs to preserve personal edits. Replace only after reviewing conflicts. Confirm to write. A running puzzle stays unchanged. Later draws can use the edits.
 4. The editor keeps the last 20 content backups. Restoring one first saves the current library. For games and scores, use a full data backup and stop the server before restoring it.
 
-The file `spinphrase-content.json` includes puzzles, hints and wheels. It excludes games and passwords. The import strategy applies to every conflict in the file. Deleting content requires confirmation and retires the ID. Disable a phrase instead if you want to use it later.
+The file `scattafrase-content.json` includes puzzles, hints and wheels. It excludes games and passwords. The import strategy applies to every conflict in the file. Deleting content requires confirmation and retires the ID. Disable a phrase instead if you want to use it later.
 
 When finished, press Ctrl+C in the server terminal. See [Operations](OPERATIONS.md) for service installations and recovery.
 
@@ -143,4 +143,4 @@ For installation, start-up, busy port and data folder problems see [INSTALL.md](
 
 ## Glossary
 
-**Host**: whoever runs the game; sees the solution and judges answers. **Board**: the read-only TV display. **Player**: someone playing from their phone. **Server**: the computer or Raspberry Pi running Caccia alla Frase. **Lobby**: the phase before the start where players join. **Game code**: the 6 characters shown with the QR. **Round**: one phrase in one mode. **Data folder**: the server folder holding games, content, settings and backups.
+**Host**: whoever runs the game; sees the solution and judges answers. **Board**: the read-only TV display. **Player**: someone playing from their phone. **Server**: the computer or Raspberry Pi running ScattaFrase. **Lobby**: the phase before the start where players join. **Game code**: the 6 characters shown with the QR. **Round**: one phrase in one mode. **Data folder**: the server folder holding games, content, settings and backups.

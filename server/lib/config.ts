@@ -15,10 +15,10 @@ export type ServerConfig = {
   /** Absolute SQLite file path, or `:memory:` outside production. */
   databasePath: string
   logLevel: LogLevel
-  /** Origin from SPINPHRASE_PUBLIC_URL (join links/QR), or null for LAN autodetect. */
+  /** Origin from SCATTAFRASE_PUBLIC_URL (join links/QR), or null for LAN autodetect. */
   publicUrl: string | null
   /**
-   * SHA-256 (hex) of SPINPHRASE_EDITOR_PASSWORD (content editor), or
+   * SHA-256 (hex) of SCATTAFRASE_EDITOR_PASSWORD (content editor), or
    * null when unset: the editor then opens only from the server machine. The
    * password itself is never kept in the configuration.
    */
@@ -29,7 +29,7 @@ export type LoadedConfig = { config: ServerConfig; warnings: string[] }
 
 export const SESSION_SECRET_MIN_LENGTH = 32
 export const DEFAULT_DATA_DIR = './data'
-export const DEFAULT_DATABASE_FILE = 'spinphrase.sqlite'
+export const DEFAULT_DATABASE_FILE = 'scattafrase.sqlite'
 export const MEMORY_DATABASE = ':memory:'
 export const EDITOR_PASSWORD_MIN_LENGTH = 10
 
@@ -60,12 +60,12 @@ const optionalText = z.preprocess(
 
 const envSchema = z.object({
   NUXT_SESSION_SECRET: optionalText,
-  SPINPHRASE_DATA_DIR: optionalText,
-  SPINPHRASE_DB: optionalText,
-  SPINPHRASE_PUBLIC_URL: optionalText,
+  SCATTAFRASE_DATA_DIR: optionalText,
+  SCATTAFRASE_DB: optionalText,
+  SCATTAFRASE_PUBLIC_URL: optionalText,
   // Not trimmed: a password is used exactly as typed.
-  SPINPHRASE_EDITOR_PASSWORD: z.preprocess((value) => (typeof value === 'string' && value === '' ? undefined : value), z.string().optional()),
-  SPINPHRASE_LOG_LEVEL: z.preprocess(
+  SCATTAFRASE_EDITOR_PASSWORD: z.preprocess((value) => (typeof value === 'string' && value === '' ? undefined : value), z.string().optional()),
+  SCATTAFRASE_LOG_LEVEL: z.preprocess(
     (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
     z.enum(LOG_LEVELS, { error: `must be one of: ${LOG_LEVELS.join(', ')}` }).optional()
   )
@@ -106,33 +106,33 @@ export function loadServerConfig(
     }
   }
 
-  const dataDir = resolve(options.cwd, values.SPINPHRASE_DATA_DIR ?? DEFAULT_DATA_DIR)
+  const dataDir = resolve(options.cwd, values.SCATTAFRASE_DATA_DIR ?? DEFAULT_DATA_DIR)
   let databasePath = resolve(dataDir, DEFAULT_DATABASE_FILE)
-  if (values.SPINPHRASE_DB === MEMORY_DATABASE) {
-    if (isProduction) issues.push('SPINPHRASE_DB: in-memory database is not allowed in production')
+  if (values.SCATTAFRASE_DB === MEMORY_DATABASE) {
+    if (isProduction) issues.push('SCATTAFRASE_DB: in-memory database is not allowed in production')
     else databasePath = MEMORY_DATABASE
-  } else if (values.SPINPHRASE_DB) {
-    databasePath = resolve(options.cwd, values.SPINPHRASE_DB)
+  } else if (values.SCATTAFRASE_DB) {
+    databasePath = resolve(options.cwd, values.SCATTAFRASE_DB)
   }
 
   let publicUrl: string | null = null
-  if (values.SPINPHRASE_PUBLIC_URL) {
+  if (values.SCATTAFRASE_PUBLIC_URL) {
     try {
-      publicUrl = parsePublicBaseUrl(values.SPINPHRASE_PUBLIC_URL)
+      publicUrl = parsePublicBaseUrl(values.SCATTAFRASE_PUBLIC_URL)
     } catch (error) {
       const reason = error instanceof PublicUrlError ? error.message : 'is invalid'
-      if (isProduction) issues.push(`SPINPHRASE_PUBLIC_URL: ${reason}`)
-      else warnings.push(`SPINPHRASE_PUBLIC_URL ${reason}: ignored, using LAN autodetection`)
+      if (isProduction) issues.push(`SCATTAFRASE_PUBLIC_URL: ${reason}`)
+      else warnings.push(`SCATTAFRASE_PUBLIC_URL ${reason}: ignored, using LAN autodetection`)
     }
   }
 
   let editorPasswordDigest: string | null = null
-  const editorPassword = values.SPINPHRASE_EDITOR_PASSWORD
+  const editorPassword = values.SCATTAFRASE_EDITOR_PASSWORD
   if (editorPassword !== undefined) {
     const problem = describeEditorPasswordProblem(editorPassword)
     if (!problem) editorPasswordDigest = createHash('sha256').update(editorPassword, 'utf8').digest('hex')
-    else if (isProduction) issues.push(`SPINPHRASE_EDITOR_PASSWORD: ${problem}`)
-    else warnings.push(`SPINPHRASE_EDITOR_PASSWORD ${problem}: ignored, the content editor opens only from this machine`)
+    else if (isProduction) issues.push(`SCATTAFRASE_EDITOR_PASSWORD: ${problem}`)
+    else warnings.push(`SCATTAFRASE_EDITOR_PASSWORD ${problem}: ignored, the content editor opens only from this machine`)
   }
 
   if (issues.length > 0) throw new ConfigError(issues)
@@ -144,7 +144,7 @@ export function loadServerConfig(
       sessionSecretSource,
       dataDir,
       databasePath,
-      logLevel: values.SPINPHRASE_LOG_LEVEL ?? 'info',
+      logLevel: values.SCATTAFRASE_LOG_LEVEL ?? 'info',
       publicUrl,
       editorPasswordDigest
     },

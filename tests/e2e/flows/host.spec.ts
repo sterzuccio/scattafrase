@@ -147,12 +147,12 @@ test('Host control-plane intents are refused for a Player session (server-side)'
   const player = await openRole(browser, PHONE)
   const lobby = await createLobby(host.page)
   await joinAs(player.page, localPath(lobby.joinUrl), 'Toad')
-  const playerCookie = (await player.context.cookies()).find((cookie) => cookie.name === 'wg_player_session')
+  const playerCookie = (await player.context.cookies()).find((cookie) => cookie.name === 'sf_player_session')
   const socket = io(baseURL as string, {
     transports: ['websocket'],
     reconnection: false,
     auth: { view: 'player' },
-    extraHeaders: { cookie: `wg_player_session=${playerCookie?.value}` }
+    extraHeaders: { cookie: `sf_player_session=${playerCookie?.value}` }
   })
   try {
     const snapshot = await new Promise<{ gameId: string; revision: number }>((resolve, reject) => {

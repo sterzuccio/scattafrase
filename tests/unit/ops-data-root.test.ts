@@ -8,16 +8,16 @@ const temp = useTempDirs()
 
 describe('production data root', () => {
   it('defaults outside any application folder, per operating system', () => {
-    expect(defaultDataRoot('linux', {}, '/home/pi')).toBe('/home/pi/.local/share/spinphrase')
-    expect(defaultDataRoot('linux', { XDG_DATA_HOME: '/srv/xdg' }, '/home/pi')).toBe('/srv/xdg/spinphrase')
-    expect(defaultDataRoot('linux', { XDG_DATA_HOME: 'relative' }, '/home/pi')).toBe('/home/pi/.local/share/spinphrase')
-    expect(defaultDataRoot('darwin', {}, '/Users/ana')).toBe('/Users/ana/Library/Application Support/spinphrase')
-    expect(defaultDataRoot('win32', { APPDATA: 'C:\\Users\\ana\\AppData\\Roaming' }, 'C:\\Users\\ana')).toMatch(/spinphrase$/)
+    expect(defaultDataRoot('linux', {}, '/home/pi')).toBe('/home/pi/.local/share/scattafrase')
+    expect(defaultDataRoot('linux', { XDG_DATA_HOME: '/srv/xdg' }, '/home/pi')).toBe('/srv/xdg/scattafrase')
+    expect(defaultDataRoot('linux', { XDG_DATA_HOME: 'relative' }, '/home/pi')).toBe('/home/pi/.local/share/scattafrase')
+    expect(defaultDataRoot('darwin', {}, '/Users/ana')).toBe('/Users/ana/Library/Application Support/scattafrase')
+    expect(defaultDataRoot('win32', { APPDATA: 'C:\\Users\\ana\\AppData\\Roaming' }, 'C:\\Users\\ana')).toMatch(/scattafrase$/)
   })
 
   it('accepts an absolute directory outside the application', () => {
     const app = temp.create()
-    const data = join(temp.create(), 'nested', 'spinphrase')
+    const data = join(temp.create(), 'nested', 'scattafrase')
     expect(validateDataRoot(data, app)).toBe(data)
     ensureDataRoot(data)
     expect(statSync(data).isDirectory()).toBe(true)
@@ -45,7 +45,7 @@ describe('production data root', () => {
     expect(validateDataRoot(join(links, 'ok-link'), app)).toBe(join(links, 'ok-link'))
   })
 
-  it('a release adopts only an empty folder or one that already holds Caccia alla Frase data', () => {
+  it('a release adopts only an empty folder or one that already holds ScattaFrase data', () => {
     const empty = temp.create()
     writeFileSync(join(empty, '.DS_Store'), '')
     expect(() => checkDedicatedDataRoot(empty)).not.toThrow()
@@ -56,7 +56,7 @@ describe('production data root', () => {
     writeFileSync(join(documents, 'tax-2025.pdf'), 'x')
     mkdirSync(join(documents, 'Photos'))
     expect(() => checkDedicatedDataRoot(documents)).toThrow(DataRootError)
-    // Generic names alone do not make a folder a Caccia alla Frase data directory.
+    // Generic names alone do not make a folder a ScattaFrase data directory.
     mkdirSync(join(documents, 'games'))
     mkdirSync(join(documents, 'backups'))
     expect(() => checkDedicatedDataRoot(documents)).toThrow(DataRootError)

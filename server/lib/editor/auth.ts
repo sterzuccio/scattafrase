@@ -9,7 +9,7 @@ import { isLoopbackHostname, type NetworkInterfaces } from '../lobby/public-url.
  *
  * Independent of the game sessions: Host, Player and Board credentials are
  * never read here.
- * - `SPINPHRASE_EDITOR_PASSWORD` configured: every access needs a dedicated
+ * - `SCATTAFRASE_EDITOR_PASSWORD` configured: every access needs a dedicated
  *   editor session, obtained with the password (timing-safe comparison of
  *   SHA-256 digests; the password is never stored, logged or echoed).
  *   Sessions are opaque 256-bit tokens in an HttpOnly cookie; only their
@@ -21,7 +21,7 @@ import { isLoopbackHostname, type NetworkInterfaces } from '../lobby/public-url.
  * Anything unexpected fails closed.
  */
 
-export const EDITOR_SESSION_COOKIE = 'wg_editor_session'
+export const EDITOR_SESSION_COOKIE = 'sf_editor_session'
 export const EDITOR_SESSION_IDLE_MS = 2 * 60 * 60 * 1000
 export const EDITOR_SESSION_MAX_MS = 12 * 60 * 60 * 1000
 export const MAX_EDITOR_SESSIONS = 32

@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('../..', import.meta.url))
 const temp = useTempDirs()
 
 const MANIFEST = {
-  format: 'spinphrase-release-manifest',
+  format: 'scattafrase-release-manifest',
   version: 1,
   description: 'test',
   include: ['app/', 'bootstrap/', 'server/', 'package.json', 'README.md'],
@@ -34,7 +34,7 @@ function fixtureRepo(manifest: object = MANIFEST): string {
   const repo = temp.create()
   git(repo, 'init', '-q', '-b', 'main')
   write(repo, '.gitattributes', '* text=auto eol=lf\n*.cmd text eol=crlf\n')
-  write(repo, 'package.json', '{"name":"spinphrase","version":"1.2.3-rc.1"}\n')
+  write(repo, 'package.json', '{"name":"scattafrase","version":"1.2.3-rc.1"}\n')
   write(repo, 'packaging/release-manifest.json', JSON.stringify(manifest))
   write(repo, 'README.md', '# readme\n')
   write(repo, 'app/a.ts', 'export const a = 1\n')
@@ -63,33 +63,33 @@ describe('release package', () => {
     const repo = fixtureRepo()
     const first = pack(repo)
     expect(first.status, first.out).toBe(0)
-    const archive = readFileSync(join(first.dir, 'spinphrase-1.2.3-rc.1.tar.gz'))
-    expect(readFileSync(join(first.dir, 'SHA256SUMS'), 'utf8')).toBe(checksumLine(archive, 'spinphrase-1.2.3-rc.1.tar.gz'))
+    const archive = readFileSync(join(first.dir, 'scattafrase-1.2.3-rc.1.tar.gz'))
+    expect(readFileSync(join(first.dir, 'SHA256SUMS'), 'utf8')).toBe(checksumLine(archive, 'scattafrase-1.2.3-rc.1.tar.gz'))
     const entries = readTarGz(archive)
     const paths = entries.map((entry) => entry.path)
     expect(paths).toEqual([
-      'spinphrase-1.2.3-rc.1/README.md',
-      'spinphrase-1.2.3-rc.1/app/a.ts',
-      'spinphrase-1.2.3-rc.1/bootstrap/run.cmd',
-      'spinphrase-1.2.3-rc.1/bootstrap/run.sh',
-      'spinphrase-1.2.3-rc.1/package.json',
-      'spinphrase-1.2.3-rc.1/server/api/editor/[...path].ts',
-      `spinphrase-1.2.3-rc.1/server/${'deep/'.repeat(25)}long.ts`,
-      'spinphrase-1.2.3-rc.1/RELEASE.json'
+      'scattafrase-1.2.3-rc.1/README.md',
+      'scattafrase-1.2.3-rc.1/app/a.ts',
+      'scattafrase-1.2.3-rc.1/bootstrap/run.cmd',
+      'scattafrase-1.2.3-rc.1/bootstrap/run.sh',
+      'scattafrase-1.2.3-rc.1/package.json',
+      'scattafrase-1.2.3-rc.1/server/api/editor/[...path].ts',
+      `scattafrase-1.2.3-rc.1/server/${'deep/'.repeat(25)}long.ts`,
+      'scattafrase-1.2.3-rc.1/RELEASE.json'
     ])
-    const byPath = new Map(entries.map((entry) => [entry.path.slice('spinphrase-1.2.3-rc.1/'.length), entry]))
+    const byPath = new Map(entries.map((entry) => [entry.path.slice('scattafrase-1.2.3-rc.1/'.length), entry]))
     expect(byPath.get('bootstrap/run.cmd')?.content.toString()).toBe('@echo off\r\necho run\r\n')
     expect(byPath.get('bootstrap/run.sh')?.mode).toBe(0o755)
     expect(byPath.get('app/a.ts')?.mode).toBe(0o644)
     const info = JSON.parse(byPath.get('RELEASE.json')!.content.toString())
-    expect(info).toMatchObject({ format: 'spinphrase-release', appVersion: '1.2.3-rc.1', commit: git(repo, 'rev-parse', 'HEAD').trim() })
+    expect(info).toMatchObject({ format: 'scattafrase-release', appVersion: '1.2.3-rc.1', commit: git(repo, 'rev-parse', 'HEAD').trim() })
     expect(JSON.stringify(info)).not.toContain(repo)
 
     // Same commit, touched files, another output directory: identical bytes.
     utimesSync(join(repo, 'app/a.ts'), new Date(), new Date())
     const second = pack(repo, join(temp.create(), 'out'))
     expect(second.status, second.out).toBe(0)
-    expect(readFileSync(join(second.dir, 'spinphrase-1.2.3-rc.1.tar.gz')).equals(archive)).toBe(true)
+    expect(readFileSync(join(second.dir, 'scattafrase-1.2.3-rc.1.tar.gz')).equals(archive)).toBe(true)
   })
 
   it('refuses uncommitted tracked changes, links and unsafe content', () => {
@@ -121,7 +121,7 @@ describe('release safety scan', () => {
   it('fails closed on forbidden files and content', () => {
     const findings = scanReleaseEntries([
       file('.env'),
-      file('server/spinphrase.sqlite-wal'),
+      file('server/scattafrase.sqlite-wal'),
       file('data/phrases/it/facile.json'),
       file('x/backups/content/a.json'),
       file('x/.editor/meta.json'),
@@ -167,10 +167,10 @@ describe('release safety scan', () => {
       scanReleaseEntries([
         file('.env.example'),
         file('server/lib/config.ts', 'NUXT_SESSION_SECRET: optionalText,\nconst x = `NUXT_SESSION_SECRET=${secret}`'),
-        file('docs/INSTALL.md', '# SPINPHRASE_EDITOR_PASSWORD=\nSPINPHRASE_EDITOR_PASSWORD=<la tua password>\ncd ~/spinphrase\n'),
+        file('docs/INSTALL.md', '# SCATTAFRASE_EDITOR_PASSWORD=\nSCATTAFRASE_EDITOR_PASSWORD=<la tua password>\ncd ~/scattafrase\n'),
         file('server/api/editor/[...path].ts', 'export default 1'),
         file('server/lib/session.ts', "sessionSecret = randomBytes(32).toString('base64url')\nconst sessionSecretSource = 'ephemeral-development'\npassword: z.string().min(10)"),
-        file('docs/OPERATIONS.md', 'SPINPHRASE_DATA_DIR=<directory dati> node --env-file=<directory dati>/config.env .output/server/index.mjs')
+        file('docs/OPERATIONS.md', 'SCATTAFRASE_DATA_DIR=<directory dati> node --env-file=<directory dati>/config.env .output/server/index.mjs')
       ])
     ).toEqual([])
   })
@@ -181,7 +181,7 @@ describe('release verification', () => {
     const repo = fixtureRepo()
     const packed = pack(repo)
     expect(packed.status, packed.out).toBe(0)
-    const name = 'spinphrase-1.2.3-rc.1.tar.gz'
+    const name = 'scattafrase-1.2.3-rc.1.tar.gz'
     const archive = readFileSync(join(packed.dir, name))
     const sums = readFileSync(join(packed.dir, 'SHA256SUMS'), 'utf8')
     const manifest = parseReleaseManifest(MANIFEST)
@@ -191,8 +191,8 @@ describe('release verification', () => {
     const entries = readTarGz(archive)
     const altered = createTarGz(entries.map((entry) => (entry.path.endsWith('app/a.ts') ? { ...entry, content: Buffer.from('export const a = 2\n') } : entry)), 0)
     expect(() => verifyReleaseArchive(altered, { name, sums: checksumLine(altered, name), manifest })).toThrow(/File missing or altered: app\/a\.ts/)
-    const extra = createTarGz([...entries, { path: 'spinphrase-1.2.3-rc.1/app/extra.ts', content: Buffer.from('x') }], 0)
+    const extra = createTarGz([...entries, { path: 'scattafrase-1.2.3-rc.1/app/extra.ts', content: Buffer.from('x') }], 0)
     expect(() => verifyReleaseArchive(extra, { name, sums: checksumLine(extra, name), manifest })).toThrow(/does not list exactly the archive files/)
-    expect(() => verifyReleaseArchive(archive, { name: 'spinphrase-9.9.9.tar.gz', sums: checksumLine(archive, 'spinphrase-9.9.9.tar.gz'), manifest })).toThrow(/disagree/)
+    expect(() => verifyReleaseArchive(archive, { name: 'scattafrase-9.9.9.tar.gz', sums: checksumLine(archive, 'scattafrase-9.9.9.tar.gz'), manifest })).toThrow(/disagree/)
   })
 })

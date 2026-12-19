@@ -61,7 +61,7 @@ export function buildSbom(lock, options = {}) {
     const scope = scopeOf(entry)
     const properties = [{ name: 'npm:scope', value: scope }, { name: 'npm:lockPath', value: path }]
     if (!entry.license && fallback) properties.push({ name: 'license:source', value: fallback.source })
-    if (runtime) properties.push({ name: 'spinphrase:server-bundle', value: String(runtime.has(`${name}@${entry.version}`)) })
+    if (runtime) properties.push({ name: 'scattafrase:server-bundle', value: String(runtime.has(`${name}@${entry.version}`)) })
     const component = {
       type: 'library',
       'bom-ref': ref(path),

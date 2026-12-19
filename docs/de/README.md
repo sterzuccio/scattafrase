@@ -1,14 +1,14 @@
-# Caccia alla Frase
+# ScattaFrase
 
 [Italiano](../../README.md) · [English](../en/README.md) · [Français](../fr/README.md) · [Español](../es/README.md) · **Deutsch**
 
-> Dreh das Rad. Deck die Buchstaben auf. Löse den Satz.
+> Dreh das Rad. Deck die Buchstaben auf. Errate den Satz.
 
 Ein Offline-Mehrspieler-Wortspiel für Fernseher, Computer und Smartphone, gespielt im lokalen Netzwerk.
 
 ![Das Board während einer Runde](../images/board-round.png)
 
-Caccia alla Frase ist ein unabhängiges Projekt mit eigenem Design. Es gibt keine Verbindung zu Fernsehsendungen, Sendern oder Markeninhabern und keine Förderung oder Billigung durch diese. Der Name bleibt in allen Sprachen Italienisch.
+ScattaFrase ist ein unabhängiges Projekt mit eigenem Design. Es gibt keine Verbindung zu Fernsehsendungen, Sendern oder Markeninhabern und keine Förderung oder Billigung durch diese. Der Name bleibt in allen Sprachen Italienisch.
 
 [Download](#download) · [Installation](#installation) · [So wird gespielt](#so-wird-gespielt) · [Dokumentation](#dokumentation) · [Meldungen](#meldungen-und-vorschläge) · [Lizenz](#lizenz)
 
@@ -56,7 +56,7 @@ Echte Screenshots mit Beispieldaten (italienische Oberfläche).
 
 ## Download
 
-Release-Archive (`spinphrase-<Version>.tar.gz` mit einer Datei `SHA256SUMS`) werden auf der Seite [Releases](https://github.com/sterzuccio/caccia-alla-frase/releases) aufgeführt, sobald sie verfügbar sind. Bis dahin lässt sich das Spiel aus dem Quellcode vorbereiten (siehe unten).
+Release-Archive (`scattafrase-<Version>.tar.gz` mit einer Datei `SHA256SUMS`) werden auf der Seite [Releases](https://github.com/sterzuccio/scattafrase/releases) aufgeführt, sobald sie verfügbar sind. Bis dahin lässt sich das Spiel aus dem Quellcode vorbereiten (siehe unten).
 
 ## Installation
 
@@ -74,9 +74,9 @@ Mit Archiv und `SHA256SUMS` im selben Ordner (Linux; unter macOS `shasum -a 256 
 
 ```bash
 sha256sum -c SHA256SUMS &&
-  mkdir -p "$HOME/spinphrase" &&
-  tar -xzf spinphrase-<Version>.tar.gz -C "$HOME/spinphrase" &&
-  cd "$HOME/spinphrase/spinphrase-<Version>" &&
+  mkdir -p "$HOME/scattafrase" &&
+  tar -xzf scattafrase-<Version>.tar.gz -C "$HOME/scattafrase" &&
+  cd "$HOME/scattafrase/scattafrase-<Version>" &&
   ./bootstrap/install.sh &&
   ./bootstrap/start.sh
 ```
@@ -86,11 +86,11 @@ Für spätere Starts genügt `./bootstrap/start.sh` im selben Ordner. Für Windo
 ### Aus dem Quellcode
 
 ```bash
-git clone https://github.com/sterzuccio/caccia-alla-frase.git
-cd caccia-alla-frase
+git clone https://github.com/sterzuccio/scattafrase.git
+cd scattafrase
 npm ci --omit=dev --no-audit --no-fund
 npm run release:pack
-npm run release:verify -- dist/spinphrase-<Version>.tar.gz
+npm run release:verify -- dist/scattafrase-<Version>.tar.gz
 cd dist
 ```
 
@@ -108,7 +108,7 @@ Auf dem Servercomputer funktioniert `localhost`; andere Geräte brauchen die bei
 
 ## Verfügbarer Katalog
 
-Der mitgelieferte Katalog ist **nur Italienisch**: 3.000 Sätze mit je vier Hinweisen in 30 Kategorien und drei Schwierigkeitsstufen. Auf der Seite **Inhalte** lassen sich eigene Sätze und Räder ergänzen, auch in anderen Sprachen; der italienische Katalog ist der einzige, der verteilt wird. Informationen und Umfang der Rechte: [Katalog](https://github.com/sterzuccio/caccia-alla-frase/blob/main/docs/content/README.md).
+Der mitgelieferte Katalog ist **nur Italienisch**: 3.000 Sätze mit je vier Hinweisen in 30 Kategorien und drei Schwierigkeitsstufen. Auf der Seite **Inhalte** lassen sich eigene Sätze und Räder ergänzen, auch in anderen Sprachen; der italienische Katalog ist der einzige, der verteilt wird. Informationen und Umfang der Rechte: [Katalog](https://github.com/sterzuccio/scattafrase/blob/main/docs/content/README.md).
 
 ## Dokumentation
 
@@ -139,20 +139,20 @@ Ein vollständiger Abend mit echtem Fernseher und echten Handys wurde noch nicht
 
 ## Meldungen und Vorschläge
 
-Für eine Störung, einen Vorschlag, einen Katalogfehler oder einen Dokumentationsfehler öffne ein [Issue](https://github.com/sterzuccio/caccia-alla-frase/issues/new/choose) mit dem passenden Formular. Gib Version (aus `/api/health`), System, Browser, Gerät und Spielmodus an. Hänge keine Passwörter, Tokens, Datenbanken, Sicherungen, `config.env` oder private Adressen an.
+Für eine Störung, einen Vorschlag, einen Katalogfehler oder einen Dokumentationsfehler öffne ein [Issue](https://github.com/sterzuccio/scattafrase/issues/new/choose) mit dem passenden Formular. Gib Version (aus `/api/health`), System, Browser, Gerät und Spielmodus an. Hänge keine Passwörter, Tokens, Datenbanken, Sicherungen, `config.env` oder private Adressen an.
 
 ## Sicherheit
 
-- Nutze Caccia alla Frase nur in einem **vertrauenswürdigen lokalen Netzwerk**. Es ist nicht dafür gedacht, im Internet erreichbar zu sein: keine Portweiterleitung am Router, keine Tunnel, kein Fernzugriff.
+- Nutze ScattaFrase nur in einem **vertrauenswürdigen lokalen Netzwerk**. Es ist nicht dafür gedacht, im Internet erreichbar zu sein: keine Portweiterleitung am Router, keine Tunnel, kein Fernzugriff.
 - Es gibt keine Konten: Wer im Netzwerk die Adresse kennt, kann Board und Lobby öffnen; die Identität von Spielleitung und Spielern bestimmt der Server über Browser-Sitzungen.
-- Ohne `SPINPHRASE_EDITOR_PASSWORD` öffnet sich der Inhaltseditor nur auf dem Servercomputer; mit dem Passwort (mindestens 10 Zeichen) verlangt jeder Zugriff es. Bei einem lokalen Reverse-Proxy zuerst das Passwort setzen.
+- Ohne `SCATTAFRASE_EDITOR_PASSWORD` öffnet sich der Inhaltseditor nur auf dem Servercomputer; mit dem Passwort (mindestens 10 Zeichen) verlangt jeder Zugriff es. Bei einem lokalen Reverse-Proxy zuerst das Passwort setzen.
 - `config.env` enthält das Sitzungsgeheimnis und Sicherungen enthalten Spieldaten: nicht veröffentlichen.
 
-Eine Sicherheitslücke melde über die private Meldung von GitHub (sobald aktiviert), niemals über ein öffentliches Issue: siehe [SECURITY.md](https://github.com/sterzuccio/caccia-alla-frase/blob/main/SECURITY.md).
+Eine Sicherheitslücke melde über die private Meldung von GitHub (sobald aktiviert), niemals über ein öffentliches Issue: siehe [SECURITY.md](https://github.com/sterzuccio/scattafrase/blob/main/SECURITY.md).
 
 ## Mitwirken
 
-In dieser ersten Phase sind Meldungen, Vorschläge und Anregungen willkommen. Externe Beiträge zu Code, Katalog und Übersetzungen werden üblicherweise nicht angenommen. Einzelheiten in [CONTRIBUTING.md](https://github.com/sterzuccio/caccia-alla-frase/blob/main/CONTRIBUTING.md).
+In dieser ersten Phase sind Meldungen, Vorschläge und Anregungen willkommen. Externe Beiträge zu Code, Katalog und Übersetzungen werden üblicherweise nicht angenommen. Einzelheiten in [CONTRIBUTING.md](https://github.com/sterzuccio/scattafrase/blob/main/CONTRIBUTING.md).
 
 ## Entwicklung
 
@@ -168,7 +168,7 @@ Den Entwicklungsserver nicht außerhalb des lokalen Netzwerks bereitstellen.
 
 ## Lizenz
 
-Caccia alla Frase ist **source-available für nichtkommerzielle Nutzung** unter der **PolyForm Noncommercial License 1.0.0** (keine von der OSI anerkannte Open-Source-Lizenz). Kommerzielle Nutzung erfordert eine gesonderte Erlaubnis des Rechteinhabers. Volltext: [`LICENSE`](../../LICENSE); Einzelheiten und Umfang: [`NOTICE.md`](../../NOTICE.md). Abhängigkeiten von Dritten behalten ihre eigenen Lizenzen: [Drittanbieter-Lizenzen](../THIRD_PARTY_LICENSES.md).
+ScattaFrase ist **source-available für nichtkommerzielle Nutzung** unter der **PolyForm Noncommercial License 1.0.0** (keine von der OSI anerkannte Open-Source-Lizenz). Kommerzielle Nutzung erfordert eine gesonderte Erlaubnis des Rechteinhabers. Volltext: [`LICENSE`](../../LICENSE); Einzelheiten und Umfang: [`NOTICE.md`](../../NOTICE.md). Abhängigkeiten von Dritten behalten ihre eigenen Lizenzen: [Drittanbieter-Lizenzen](../THIRD_PARTY_LICENSES.md).
 
 Der originale Katalog aus Sätzen und Hinweisen und die übrigen originalen Bestandteile werden unter derselben Lizenz angeboten, im Rahmen der tatsächlich vom Rechteinhaber gehaltenen Rechte; dieser kann gesonderte kommerzielle Lizenzen erteilen. Ausgenommen sind Fakten, gemeinfreies Material, traditionelle Sprichwörter, Titel und Eigennamen, Material Dritter, Schriften und Icons. Es wird keine Markenlizenz erteilt.
 

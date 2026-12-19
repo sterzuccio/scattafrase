@@ -25,7 +25,7 @@ const LAN: NetworkInterfaces = {
   awdl: [iface('169.254.10.2')]
 }
 
-describe('parsePublicBaseUrl (SPINPHRASE_PUBLIC_URL)', () => {
+describe('parsePublicBaseUrl (SCATTAFRASE_PUBLIC_URL)', () => {
   it.each([
     ['http://192.168.1.50:3000', 'http://192.168.1.50:3000'],
     ['https://wheel.party/', 'https://wheel.party'],

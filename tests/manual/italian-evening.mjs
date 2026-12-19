@@ -15,7 +15,7 @@ import { phraseFitsBoard } from '../../shared/game/phrase.ts'
 const scenario = process.argv[2] ?? 'fresh'
 assert(['fresh', 'reimport', 'legacy', 'custom', 'upgrade'].includes(scenario))
 const read = path => JSON.parse(readFileSync(path, 'utf8'))
-const source = read('dist/content/spinphrase-content.it.json')
+const source = read('dist/content/scattafrase-content.it.json')
 const levels = ['facile', 'media', 'difficile']
 assert.deepEqual(source.phrases.map(g => g.difficulty).sort(), [...levels].sort())
 assert.equal(source.wheels.length, 0)
@@ -86,8 +86,8 @@ for (const group of seed) {
 const server = spawn(process.execPath, ['.output/server/index.mjs'], {
   env: {
     PATH: process.env.PATH, NODE_ENV: 'production', HOST: '127.0.0.1', PORT: port,
-    SPINPHRASE_DATA_DIR: dir, SPINPHRASE_DB: join(dir, 'test.sqlite'),
-    SPINPHRASE_PUBLIC_URL: baseURL, SPINPHRASE_EDITOR_PASSWORD: password,
+    SCATTAFRASE_DATA_DIR: dir, SCATTAFRASE_DB: join(dir, 'test.sqlite'),
+    SCATTAFRASE_PUBLIC_URL: baseURL, SCATTAFRASE_EDITOR_PASSWORD: password,
     NUXT_SESSION_SECRET: randomBytes(32).toString('hex')
   }, stdio: ['ignore', 'pipe', 'pipe']
 })

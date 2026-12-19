@@ -24,7 +24,7 @@ describe('HTTP bootstrap: Host', () => {
     const created = await http<{ gameId: string; code: string }>(server, 'POST', '/api/games')
     expect(created.status).toBe(201)
     expect(Object.keys(created.body).sort()).toEqual(['code', 'gameId'])
-    expect(created.setCookie).toMatch(/^wg_host_session=[A-Za-z0-9_-]{43}; Max-Age=\d+; Path=\/; HttpOnly; SameSite=Lax$/)
+    expect(created.setCookie).toMatch(/^sf_host_session=[A-Za-z0-9_-]{43}; Max-Age=\d+; Path=\/; HttpOnly; SameSite=Lax$/)
 
     const cookie = cookiePair(created.setCookie)
     const token = cookie.split('=')[1] as string
@@ -55,7 +55,7 @@ describe('HTTP bootstrap: Player', () => {
     const first = await http<{ gameId: string; rejoined: boolean }>(server, 'POST', '/api/lobby/join', { body: { code: game.code, username: 'Mario' } })
     expect(first.status).toBe(200)
     expect(first.body).toEqual({ gameId: game.gameId, code: game.code, rejoined: false })
-    expect(first.setCookie).toMatch(/^wg_player_session=[A-Za-z0-9_-]{43}; .*HttpOnly; SameSite=Lax$/)
+    expect(first.setCookie).toMatch(/^sf_player_session=[A-Za-z0-9_-]{43}; .*HttpOnly; SameSite=Lax$/)
     const cookie = cookiePair(first.setCookie)
 
     expect((await http(server, 'GET', '/api/session/player', { cookie })).body).toEqual({ session: { gameId: game.gameId, code: game.code, status: 'active' } })
@@ -80,7 +80,7 @@ describe('HTTP bootstrap: Player', () => {
   it('a forged or foreign cookie never selects a player', async () => {
     const server = await start()
     const game = await createGame(server)
-    expect((await http(server, 'GET', '/api/session/player', { cookie: 'wg_player_session=forged' })).body).toEqual({ session: null })
+    expect((await http(server, 'GET', '/api/session/player', { cookie: 'sf_player_session=forged' })).body).toEqual({ session: null })
     expect((await http(server, 'GET', '/api/session/player', { cookie: game.hostCookie })).body).toEqual({ session: null })
   })
 })

@@ -1,10 +1,10 @@
 # Changelog
 
-Tutte le modifiche rilevanti di Caccia alla Frase. Il formato segue le sezioni per versione; la versione dell'applicazione ha un'unica sorgente in `package.json` ed è esposta anche da `/api/health`.
+Tutte le modifiche rilevanti di ScattaFrase. Il formato segue le sezioni per versione; la versione dell'applicazione ha un'unica sorgente in `package.json` ed è esposta anche da `/api/health`.
 
 ## [2.0.0-rc.1]
 
-Primo candidato per la distribuzione pubblica dei sorgenti di Caccia alla Frase.
+Primo candidato per la distribuzione pubblica dei sorgenti di ScattaFrase.
 
 ### Gioco
 

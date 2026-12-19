@@ -1,7 +1,7 @@
 // Starts the production build for Playwright with an isolated, temporary
 // data directory and a random session secret; removes the directory on exit.
 // The directory comes from E2E_DATA_DIR (created by playwright.config.ts, so
-// flows can seed the database) and must be a spinphrase-e2e-* temp directory.
+// flows can seed the database) and must be a scattafrase-e2e-* temp directory.
 // E2E_EDITOR_PASSWORD sets the content editor password.
 // Wheels: the standard example wheel plus the E2E fixture wheels of
 // tests/e2e/fixtures/wheels, whose compositions make server draws
@@ -15,9 +15,9 @@ import { basename, dirname, join, resolve } from 'node:path'
 const root = resolve(import.meta.dirname, '..', '..', '..')
 const entry = join(root, '.output', 'server', 'index.mjs')
 
-const dataDir = process.env.E2E_DATA_DIR ? resolve(process.env.E2E_DATA_DIR) : mkdtempSync(join(tmpdir(), 'spinphrase-e2e-'))
-if (realpathSync(dirname(dataDir)) !== realpathSync(tmpdir()) || !basename(dataDir).startsWith('spinphrase-e2e-')) {
-  console.error('E2E_DATA_DIR must be a spinphrase-e2e-* directory directly inside the system temp directory.')
+const dataDir = process.env.E2E_DATA_DIR ? resolve(process.env.E2E_DATA_DIR) : mkdtempSync(join(tmpdir(), 'scattafrase-e2e-'))
+if (realpathSync(dirname(dataDir)) !== realpathSync(tmpdir()) || !basename(dataDir).startsWith('scattafrase-e2e-')) {
+  console.error('E2E_DATA_DIR must be a scattafrase-e2e-* directory directly inside the system temp directory.')
   process.exit(1)
 }
 const cleanup = () => rmSync(dataDir, { recursive: true, force: true })
@@ -49,11 +49,11 @@ const child = spawn(process.execPath, [entry], {
     HOST: '127.0.0.1',
     PORT: process.env.E2E_PORT ?? '3210',
     NUXT_SESSION_SECRET: randomBytes(32).toString('base64url'),
-    SPINPHRASE_DATA_DIR: dataDir,
-    SPINPHRASE_DB: join(dataDir, 'e2e.sqlite'),
-    SPINPHRASE_LOG_LEVEL: 'warn',
+    SCATTAFRASE_DATA_DIR: dataDir,
+    SCATTAFRASE_DB: join(dataDir, 'e2e.sqlite'),
+    SCATTAFRASE_LOG_LEVEL: 'warn',
     // Optional content editor password (the locked E2E server only).
-    ...(process.env.E2E_EDITOR_PASSWORD ? { SPINPHRASE_EDITOR_PASSWORD: process.env.E2E_EDITOR_PASSWORD } : {})
+    ...(process.env.E2E_EDITOR_PASSWORD ? { SCATTAFRASE_EDITOR_PASSWORD: process.env.E2E_EDITOR_PASSWORD } : {})
   }
 })
 

@@ -76,4 +76,4 @@ Il comando `npm run dev` avvia `nuxt dev --host 0.0.0.0`: il server di sviluppo 
 
 ## SBOM
 
-`docs/sbom/spinphrase.cdx.json` (CycloneDX 1.5, 964 componenti) è generato con `npm run sbom` dal lockfile ed è verificato da `npm run sbom:check` e da `tests/unit/sbom.test.ts`. Dettagli in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). L'SBOM non è incluso nell'archivio di release.
+`docs/sbom/scattafrase.cdx.json` (CycloneDX 1.5, 964 componenti) è generato con `npm run sbom` dal lockfile ed è verificato da `npm run sbom:check` e da `tests/unit/sbom.test.ts`. Dettagli in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). L'SBOM non è incluso nell'archivio di release.

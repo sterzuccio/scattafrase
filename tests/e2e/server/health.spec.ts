@@ -14,7 +14,7 @@ test('GET /api/health reports a ready production server', async ({ request }) =>
   expect(response.headers()['content-type']).toMatch(/application\/json/)
   expect(await response.json()).toEqual({
     ok: true,
-    service: 'spinphrase',
+    service: 'scattafrase',
     version: expect.stringMatching(/^\d+\.\d+\.\d+/),
     status: 'ready',
     checks: { config: 'ok', database: 'ok', migrations: 'ok' },

@@ -136,7 +136,7 @@ describe('runtime phrase catalog', () => {
     for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
   })
   const root = (files: Record<string, unknown>) => {
-    const dir = mkdtempSync(join(tmpdir(), 'spinphrase-catalog-'))
+    const dir = mkdtempSync(join(tmpdir(), 'scattafrase-catalog-'))
     dirs.push(dir)
     for (const [path, content] of Object.entries(files)) {
       mkdirSync(join(dir, path, '..'), { recursive: true })

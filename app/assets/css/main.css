@@ -1,5 +1,5 @@
 /*
- * Caccia alla Frase UI foundation.
+ * ScattaFrase UI foundation.
  * Values come from the generated --wg-* token variables
  * (shared/design-tokens.json via modules/design-tokens.ts).
  * tests/unit/design-tokens.test.ts fails if this file references an unknown token.

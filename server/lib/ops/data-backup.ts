@@ -12,7 +12,7 @@ import { createTarGz, readTarGz, TarError, type TarEntry } from './tar.ts'
 /**
  * Full data backup and offline restore.
  *
- * A backup is one `spinphrase-data-<id>-<reason>.tar.gz` in
+ * A backup is one `scattafrase-data-<id>-<reason>.tar.gz` in
  * `<data>/backups/data/` plus a `.sha256` sidecar:
  * - `database.sqlite`: a consistent snapshot of the live database taken
  *   with `VACUUM INTO` (one read transaction, WAL-safe, works while the
@@ -72,9 +72,9 @@ export class RestoreInProgressError extends Error {
   }
 }
 // Archives written under the earlier naming stay listable and restorable.
-const ARCHIVE_PREFIX = 'spinphrase-data-'
+const ARCHIVE_PREFIX = 'scattafrase-data-'
 const ID_PATTERN = '\\d{8}T\\d{9}Z-[0-9a-f]{6}'
-const ARCHIVE_NAME = new RegExp(`^(?:spinphrase|wheel-game)-data-(${ID_PATTERN})-(manual|pre-migration|pre-restore)\\.tar\\.gz$`)
+const ARCHIVE_NAME = new RegExp(`^scattafrase-data-(${ID_PATTERN})-(manual|pre-migration|pre-restore)\\.tar\\.gz$`)
 export const BACKUP_ID = new RegExp(`^${ID_PATTERN}$`)
 const MAX_ARCHIVE_BYTES = 1024 * 1024 * 1024
 /** Decompressed size allowed per compressed byte (bounds gzip bombs; real backups stay far below). */
@@ -83,7 +83,7 @@ const MAX_EXPANSION = 200
 export type BackupReason = 'manual' | 'pre-migration' | 'pre-restore'
 
 const ManifestSchema = z.strictObject({
-  format: z.literal('wheel-game-data-backup'),
+  format: z.literal('scattafrase-data-backup'),
   version: z.literal(1),
   id: z.string().regex(BACKUP_ID),
   createdAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
@@ -126,7 +126,7 @@ function newId(dir: string, now: number): string {
   return `${new Date(ms).toISOString().replace(/[-:.]/g, '')}-${randomBytes(3).toString('hex')}`
 }
 
-/** Archive paths a backup may hold; anything else in the managed folders is not Caccia alla Frase data. */
+/** Archive paths a backup may hold; anything else in the managed folders is not ScattaFrase data. */
 const CONTENT_PATH = /^content\/(phrases\/[a-z0-9][a-z0-9_-]{0,63}\/[a-z0-9][a-z0-9_-]{0,63}\.json|(wheels|games|presets)\/[a-z0-9][a-z0-9_-]{0,63}\.json|\.editor\/meta\.json|backups\/content\/\d{8}T\d{9}Z-[0-9a-f]{6}\/[A-Za-z0-9_./-]+\.json)$/
 
 /** Managed content paths (relative to the data directory), in a stable order. */
@@ -314,7 +314,7 @@ export function createDataBackup(options: {
   }
   const content = readContentSnapshot(options.dataDir)
   const data = {
-    format: 'wheel-game-data-backup' as const,
+    format: 'scattafrase-data-backup' as const,
     version: 1 as const,
     schemaVersion,
     database: database ? { path: 'database.sqlite' as const, sha256: sha256(database), bytes: database.length } : null,
@@ -531,7 +531,7 @@ export function restoreDataBackup(options: {
   rename?: (from: string, to: string) => void
 }): RestoreResult {
   const running = inspectServerLock(options.dataDir)
-  if (running.state === 'active') throw new DataBackupError(`A Caccia alla Frase server is running on this data directory${running.info ? ` (pid ${running.info.pid})` : ''}: stop it before restoring.`)
+  if (running.state === 'active') throw new DataBackupError(`A ScattaFrase server is running on this data directory${running.info ? ` (pid ${running.info.pid})` : ''}: stop it before restoring.`)
   let releaseLock: () => void
   try {
     releaseLock = acquireServerLock(options.dataDir, options.appVersion)
@@ -555,7 +555,7 @@ function restoreLocked(options: Parameters<typeof restoreDataBackup>[0]): Restor
   const unmanaged = unmanagedEntries(options.dataDir)
   if (unmanaged.length > 0) {
     const shown = unmanaged.slice(0, 10).map((path) => JSON.stringify(path)).join(', ')
-    throw new DataBackupError(`The managed folders contain files that are not Caccia alla Frase content and would be lost: ${shown}${unmanaged.length > 10 ? ` and ${unmanaged.length - 10} more` : ''}. Move them out of the data directory, then restore again.`)
+    throw new DataBackupError(`The managed folders contain files that are not ScattaFrase content and would be lost: ${shown}${unmanaged.length > 10 ? ` and ${unmanaged.length - 10} more` : ''}. Move them out of the data directory, then restore again.`)
   }
 
   // Stage everything on the target filesystems before touching the live data.

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { locale, setLocale } = useI18n()
 const languages = { it: 'Italiano', en: 'English', fr: 'Français', es: 'Español', de: 'Deutsch' } as const
-const key = 'wg.interface.v1'
+const key = 'sf.interface.v1'
 function change(value: string) {
   if (!Object.hasOwn(languages, value)) return
   void setLocale(value as keyof typeof languages)

@@ -1,4 +1,4 @@
-# Installing Caccia alla Frase
+# Installing ScattaFrase
 
 [Italiano](../INSTALL.md) · **English** · [Français](../fr/INSTALL.md) · [Español](../es/INSTALL.md) · [Deutsch](../de/INSTALL.md)
 
@@ -17,11 +17,11 @@ Use `npm.cmd` in PowerShell. Earlier runtime tests covered Apple Silicon and Lin
 
 ## 2. Verify the download
 
-Open the folder containing `spinphrase-2.0.0-rc.1.tar.gz` and `SHA256SUMS` from the same release. Run the command for your platform. On Windows compare the printed hash with the file by hand. **Stop on any mismatch.**
+Open the folder containing `scattafrase-2.0.0-rc.1.tar.gz` and `SHA256SUMS` from the same release. Run the command for your platform. On Windows compare the printed hash with the file by hand. **Stop on any mismatch.**
 
 - Linux / Raspberry Pi OS — `sha256sum -c SHA256SUMS`
 - macOS — `shasum -a 256 -c SHA256SUMS`
-- PowerShell — `Get-FileHash .\spinphrase-2.0.0-rc.1.tar.gz -Algorithm SHA256`
+- PowerShell — `Get-FileHash .\scattafrase-2.0.0-rc.1.tar.gz -Algorithm SHA256`
 
 ## 3. Extract and install
 
@@ -30,18 +30,18 @@ Use a new installation folder. Stop at the first error. For a custom data locati
 ### Linux / macOS / Raspberry Pi OS
 
 ```bash
-mkdir -p "$HOME/spinphrase"
-tar -xzf spinphrase-2.0.0-rc.1.tar.gz -C "$HOME/spinphrase"
-cd "$HOME/spinphrase/spinphrase-2.0.0-rc.1"
+mkdir -p "$HOME/scattafrase"
+tar -xzf scattafrase-2.0.0-rc.1.tar.gz -C "$HOME/scattafrase"
+cd "$HOME/scattafrase/scattafrase-2.0.0-rc.1"
 ./bootstrap/install.sh
 ```
 
 ### Windows PowerShell
 
 ```powershell
-New-Item -ItemType Directory -Force -Path "$HOME\spinphrase" | Out-Null
-tar.exe -xzf spinphrase-2.0.0-rc.1.tar.gz -C "$HOME\spinphrase"
-Set-Location -LiteralPath "$HOME\spinphrase\spinphrase-2.0.0-rc.1" -ErrorAction Stop
+New-Item -ItemType Directory -Force -Path "$HOME\scattafrase" | Out-Null
+tar.exe -xzf scattafrase-2.0.0-rc.1.tar.gz -C "$HOME\scattafrase"
+Set-Location -LiteralPath "$HOME\scattafrase\scattafrase-2.0.0-rc.1" -ErrorAction Stop
 .\bootstrap\install.cmd
 ```
 
@@ -51,29 +51,29 @@ Finally it checks version, schema and database via `/api/health` on a temporary 
 
 ## 4. Data and settings
 
-- Linux / Raspberry Pi OS — `~/.local/share/spinphrase` (`$XDG_DATA_HOME/spinphrase`)
-- macOS — `~/Library/Application Support/spinphrase`
-- Windows — `%APPDATA%\spinphrase`
+- Linux / Raspberry Pi OS — `~/.local/share/scattafrase` (`$XDG_DATA_HOME/scattafrase`)
+- macOS — `~/Library/Application Support/scattafrase`
+- Windows — `%APPDATA%\scattafrase`
 
-To override the default use `--data-dir` with an absolute path on every command, or set `SPINPHRASE_DATA_DIR`. Choose an empty or existing Caccia alla Frase data folder outside the app, even after resolving links. It holds SQLite and its WAL files, content, editor metadata and backups. Keep access private. FAT32 and exFAT cannot enforce per-user permissions.
+To override the default use `--data-dir` with an absolute path on every command, or set `SCATTAFRASE_DATA_DIR`. Choose an empty or existing ScattaFrase data folder outside the app, even after resolving links. It holds SQLite and its WAL files, content, editor metadata and backups. Keep access private. FAT32 and exFAT cannot enforce per-user permissions.
 
 Inside the data folder
 
 | Path | Purpose |
 |---|---|
-| `spinphrase.sqlite` (+ `-wal`, `-shm`) | Games and sessions |
+| `scattafrase.sqlite` (+ `-wal`, `-shm`) | Games and sessions |
 | `phrases/`, `wheels/`, `games/`, `presets/` | Managed content |
 | `.editor/` | Editor metadata and journal |
 | `backups/content/` | Editor backups |
 | `backups/data/` | Full backups |
 | `.server.lock` | Server lock |
 
-Edit `config.env` with one `NAME=value` per line. Avoid quotes, whitespace, `#` and backslashes in values. A leading `#` marks a comment. Never put `SPINPHRASE_DATA_DIR` or `SPINPHRASE_DB` here.
+Edit `config.env` with one `NAME=value` per line. Avoid quotes, whitespace, `#` and backslashes in values. A leading `#` marks a comment. Never put `SCATTAFRASE_DATA_DIR` or `SCATTAFRASE_DB` here.
 
 - `NUXT_SESSION_SECRET` must stay private and contain at least 32 random characters.
-- `SPINPHRASE_EDITOR_PASSWORD` optionally opens the editor to the LAN. Use at least 10 characters. With it, login is required everywhere. Without it, only the server computer has access. Avoid local reverse proxies in that configuration.
-- `HOST` listens on all interfaces by default. `PORT` defaults to `3000`. Set `SPINPHRASE_PUBLIC_URL` to override the address for links and QR codes.
-- `SPINPHRASE_LOG_LEVEL` — `debug`, `info`, `warn`, `error`.
+- `SCATTAFRASE_EDITOR_PASSWORD` optionally opens the editor to the LAN. Use at least 10 characters. With it, login is required everywhere. Without it, only the server computer has access. Avoid local reverse proxies in that configuration.
+- `HOST` listens on all interfaces by default. `PORT` defaults to `3000`. Set `SCATTAFRASE_PUBLIC_URL` to override the address for links and QR codes.
+- `SCATTAFRASE_LOG_LEVEL` — `debug`, `info`, `warn`, `error`.
 
 ## 5. Start and connect
 
@@ -90,4 +90,4 @@ sudo ufw allow from 192.168.1.0/24 to any port 3000 proto tcp
 
 Use Pi 4 or 5 with 64-bit Raspberry Pi OS. Check `uname -m` for `aarch64` and `getconf LONG_BIT` for `64`, then follow Linux instructions. Pi 3 or earlier and armv7 are unsupported. For `better-sqlite3` errors check architecture and Node 24. For `EADDRINUSE` change `PORT` and restart. Use the supplied launcher instead of `npm run start`. See [Operations](OPERATIONS.md) for locks, interrupted restores, systemd and HDMI.
 
-To change the startup link labels, set the environment variable `SPINPHRASE_CLI_LANG` to `en`, `fr`, `es`, `de` or `it` (default). Maintenance messages stay in Italian. Each screen keeps its own preference.
+To change the startup link labels, set the environment variable `SCATTAFRASE_CLI_LANG` to `en`, `fr`, `es`, `de` or `it` (default). Maintenance messages stay in Italian. Each screen keeps its own preference.

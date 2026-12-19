@@ -1,10 +1,10 @@
-# Operating Caccia alla Frase
+# Operating ScattaFrase
 
 [Italiano](../OPERATIONS.md) · **English** · [Français](../fr/OPERATIONS.md) · [Español](../es/OPERATIONS.md) · [Deutsch](../de/OPERATIONS.md)
 
 [Overview](README.md) · [Installing](INSTALL.md) · [Playing](USER_GUIDE.md)
 
-Run commands in the installed application folder. Use `npm.cmd` in PowerShell. For a custom data folder set `SPINPHRASE_DATA_DIR` or add `--data-dir` with its absolute path to every command. With npm put options after `--`, as in `npm run backup -- --data-dir "/srv/spinphrase-data"`.
+Run commands in the installed application folder. Use `npm.cmd` in PowerShell. For a custom data folder set `SCATTAFRASE_DATA_DIR` or add `--data-dir` with its absolute path to every command. With npm put options after `--`, as in `npm run backup -- --data-dir "/srv/scattafrase-data"`.
 
 ## 1. Start, status and shutdown
 
@@ -13,7 +13,7 @@ Run commands in the installed application folder. Use `npm.cmd` in PowerShell. F
 - `npm run check` — `/api/health`
 - Ctrl+C / SIGTERM
 
-The check verifies the application version, schema and database. If stopped, it starts a temporary server on `127.0.0.1`, tests it and shuts it down. **This may migrate the database.** During rollback use the old folder for this check. Normal shutdown checkpoints the SQLite WAL and releases the lock. Terminal and systemd logs follow `SPINPHRASE_LOG_LEVEL`.
+The check verifies the application version, schema and database. If stopped, it starts a temporary server on `127.0.0.1`, tests it and shuts it down. **This may migrate the database.** During rollback use the old folder for this check. Normal shutdown checkpoints the SQLite WAL and releases the lock. Terminal and systemd logs follow `SCATTAFRASE_LOG_LEVEL`.
 
 One server per data directory. After a crash, startup normally reclaims `.server.lock`. Only remove a persistent lock after confirming that no server, installer, migration or restore is running. If recovery itself was interrupted, apply the same checks and run `rmdir .server.lock.reclaim` in the data directory. Stop and investigate if it is not empty.
 
@@ -29,11 +29,11 @@ npm run backup:verify -- BACKUP_ID
 
 A live backup takes a consistent SQLite snapshot, checks integrity and includes saved plans from schema 11, managed content, editor metadata and content backups. A manifest records versions and file hashes. It excludes `config.env`, locks, temporary files and prior full backups. Keep the secret file separately. If an editor save is pending after retries, restart the server before retrying.
 
-Copy important archives from `backups/data/` to secure external storage **with the matching `.sha256`**. Filenames start with `spinphrase-data-` and include a UTC identifier and reason. Retention covers the last ten `manual` and `pre-restore` backups. `pre-migration` backups are never pruned automatically. An unsuccessful mandatory backup blocks migration.
+Copy important archives from `backups/data/` to secure external storage **with the matching `.sha256`**. Filenames start with `scattafrase-data-` and include a UTC identifier and reason. Retention covers the last ten `manual` and `pre-restore` backups. `pre-migration` backups are never pruned automatically. An unsuccessful mandatory backup blocks migration.
 
 ## 3. Restore with the server stopped
 
-Stop with Ctrl+C or `sudo systemctl stop spinphrase`. First preview without writing. Review the reported changes before confirming separately.
+Stop with Ctrl+C or `sudo systemctl stop scattafrase`. First preview without writing. Review the reported changes before confirming separately.
 
 ```bash
 npm run restore -- BACKUP_ID
@@ -60,24 +60,24 @@ Stop the new server. From its folder run `npm run backup:list` and restore the m
 Install normally first. Stop the foreground server. As the regular data owner, generate the unit in the app folder. Optional arguments are `--user` and `--data-dir` before the redirection.
 
 ```bash
-node bootstrap/scripts/spinphrase.mjs service > spinphrase.service
+node bootstrap/scripts/scattafrase.mjs service > scattafrase.service
 ```
 
 Review the absolute Node path and user. Secrets come from `config.env`. The unit restricts writes to the data folder, stops with SIGTERM and restarts only after failures. To enable it explicitly, run the following.
 
 ```bash
-sudo install -m 0644 spinphrase.service /etc/systemd/system/spinphrase.service
+sudo install -m 0644 scattafrase.service /etc/systemd/system/scattafrase.service
 sudo systemctl daemon-reload
-sudo systemctl enable spinphrase
-sudo systemctl start spinphrase
-systemctl status spinphrase
+sudo systemctl enable scattafrase
+sudo systemctl start scattafrase
+systemctl status scattafrase
 ```
 
-View logs with `journalctl -u spinphrase -f`. After five failures in ten minutes, fix the cause, run `sudo systemctl reset-failed spinphrase` and start again. Regenerate the unit after changing application, Node or data paths. To remove just the service, run these commands.
+View logs with `journalctl -u scattafrase -f`. After five failures in ten minutes, fix the cause, run `sudo systemctl reset-failed scattafrase` and start again. Regenerate the unit after changing application, Node or data paths. To remove just the service, run these commands.
 
 ```bash
-sudo systemctl disable --now spinphrase
-sudo rm /etc/systemd/system/spinphrase.service
+sudo systemctl disable --now scattafrase
+sudo rm /etc/systemd/system/scattafrase.service
 sudo systemctl daemon-reload
 ```
 
@@ -87,7 +87,7 @@ The service starts only the server. Create a game on the host phone. On the Pi d
 
 ## 8. Moving data and keeping access private
 
-Stop the server and move the entire folder including `config.env` and `backups/`. Use the new path for every command and regenerate systemd if applicable. Keep the server on a trusted LAN and protect the configuration file. Without an editor password, avoid a local reverse proxy. If startup lists only local addresses, check the network and `SPINPHRASE_PUBLIC_URL`. On a phone, `localhost` refers to the phone itself.
+Stop the server and move the entire folder including `config.env` and `backups/`. Use the new path for every command and regenerate systemd if applicable. Keep the server on a trusted LAN and protect the configuration file. Without an editor password, avoid a local reverse proxy. If startup lists only local addresses, check the network and `SCATTAFRASE_PUBLIC_URL`. On a phone, `localhost` refers to the phone itself.
 
 ## Updating with a personal catalogue
 

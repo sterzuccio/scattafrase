@@ -96,7 +96,7 @@ export function findInstallScriptPolicyGaps(pkg, lock, npmrcText) {
 export const SUPPORTED_PLATFORMS = { darwin: ['x64', 'arm64'], linux: ['x64', 'arm64'], win32: ['x64', 'arm64'] }
 
 /**
- * Why this machine cannot run Caccia alla Frase, or null. 32-bit systems (Raspberry
+ * Why this machine cannot run ScattaFrase, or null. 32-bit systems (Raspberry
  * Pi OS 32 bit, armv7) are refused up front: install scripts stay denied, so
  * the native module is never compiled from source as a fallback.
  * @returns {string | null}
@@ -114,7 +114,7 @@ export function unsupportedPlatform(platform, arch) {
 export const REQUIRED_NODE = { major: 24, minMinor: 15 }
 
 /**
- * Why this Node.js cannot run Caccia alla Frase, or null. Plain JavaScript on
+ * Why this Node.js cannot run ScattaFrase, or null. Plain JavaScript on
  * purpose: the CLI entry calls it before loading any TypeScript module, so
  * older Node.js versions get this message instead of a stack trace.
  * @returns {string | null}

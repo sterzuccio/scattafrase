@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { ConfigError, SESSION_SECRET_MIN_LENGTH, loadServerConfig } from '../../server/lib/config'
 
-const cwd = resolve('/srv/spinphrase')
+const cwd = resolve('/srv/scattafrase')
 const strongSecret = 'test-fixture-not-a-real-secret-Q7w2E9r4T1y6'
 
 function exampleEnv(): Record<string, string> {
@@ -29,7 +29,7 @@ describe('loadServerConfig — production', () => {
       mode: 'production',
       sessionSecretSource: 'env',
       dataDir: join(cwd, 'data'),
-      databasePath: join(cwd, 'data', 'spinphrase.sqlite'),
+      databasePath: join(cwd, 'data', 'scattafrase.sqlite'),
       logLevel: 'info'
     })
   })
@@ -63,14 +63,14 @@ describe('loadServerConfig — production', () => {
   })
 
   it('rejects an in-memory database in production', () => {
-    expect(() => loadServerConfig({ NUXT_SESSION_SECRET: strongSecret, SPINPHRASE_DB: ':memory:' }, { mode: 'production', cwd })).toThrow(
+    expect(() => loadServerConfig({ NUXT_SESSION_SECRET: strongSecret, SCATTAFRASE_DB: ':memory:' }, { mode: 'production', cwd })).toThrow(
       /in-memory database is not allowed/
     )
   })
 
   it('rejects an unknown log level with a readable issue', () => {
-    expect(() => loadServerConfig({ NUXT_SESSION_SECRET: strongSecret, SPINPHRASE_LOG_LEVEL: 'verbose' }, { mode: 'production', cwd })).toThrow(
-      /SPINPHRASE_LOG_LEVEL: must be one of: debug, info, warn, error/
+    expect(() => loadServerConfig({ NUXT_SESSION_SECRET: strongSecret, SCATTAFRASE_LOG_LEVEL: 'verbose' }, { mode: 'production', cwd })).toThrow(
+      /SCATTAFRASE_LOG_LEVEL: must be one of: debug, info, warn, error/
     )
   })
 })
@@ -93,21 +93,21 @@ describe('loadServerConfig — development', () => {
   it('resolves .env.example paths relative to the working directory', () => {
     const { config } = loadServerConfig(exampleEnv(), { mode: 'development', cwd })
     expect(config.dataDir).toBe(join(cwd, 'data'))
-    expect(config.databasePath).toBe(join(cwd, 'data', 'spinphrase.sqlite'))
+    expect(config.databasePath).toBe(join(cwd, 'data', 'scattafrase.sqlite'))
   })
 
   it('.env.example does not pin the database outside a custom data directory', () => {
-    const { config } = loadServerConfig({ ...exampleEnv(), SPINPHRASE_DATA_DIR: '/mnt/usb/spinphrase' }, { mode: 'development', cwd })
-    expect(config.databasePath).toBe(resolve('/mnt/usb/spinphrase', 'spinphrase.sqlite'))
+    const { config } = loadServerConfig({ ...exampleEnv(), SCATTAFRASE_DATA_DIR: '/mnt/usb/scattafrase' }, { mode: 'development', cwd })
+    expect(config.databasePath).toBe(resolve('/mnt/usb/scattafrase', 'scattafrase.sqlite'))
   })
 
   it('allows an in-memory database outside production', () => {
-    expect(loadServerConfig({ SPINPHRASE_DB: ':memory:' }, { mode: 'development', cwd }).config.databasePath).toBe(':memory:')
+    expect(loadServerConfig({ SCATTAFRASE_DB: ':memory:' }, { mode: 'development', cwd }).config.databasePath).toBe(':memory:')
   })
 
   it('places the default database inside a custom data directory', () => {
-    const { config } = loadServerConfig({ SPINPHRASE_DATA_DIR: 'runtime' }, { mode: 'development', cwd })
-    expect(config.databasePath).toBe(join(cwd, 'runtime', 'spinphrase.sqlite'))
+    const { config } = loadServerConfig({ SCATTAFRASE_DATA_DIR: 'runtime' }, { mode: 'development', cwd })
+    expect(config.databasePath).toBe(join(cwd, 'runtime', 'scattafrase.sqlite'))
   })
 })
 
@@ -122,23 +122,23 @@ describe('loadServerConfig — generated secrets', () => {
   })
 })
 
-describe('loadServerConfig — SPINPHRASE_PUBLIC_URL', () => {
+describe('loadServerConfig — SCATTAFRASE_PUBLIC_URL', () => {
   it('is optional and defaults to LAN autodetection', () => {
     expect(loadServerConfig({ NUXT_SESSION_SECRET: strongSecret }, { mode: 'production', cwd }).config.publicUrl).toBeNull()
-    expect(loadServerConfig({ NUXT_SESSION_SECRET: strongSecret, SPINPHRASE_PUBLIC_URL: '  ' }, { mode: 'production', cwd }).config.publicUrl).toBeNull()
+    expect(loadServerConfig({ NUXT_SESSION_SECRET: strongSecret, SCATTAFRASE_PUBLIC_URL: '  ' }, { mode: 'production', cwd }).config.publicUrl).toBeNull()
   })
 
   it('accepts an http(s) base URL and keeps its origin', () => {
-    const { config } = loadServerConfig({ NUXT_SESSION_SECRET: strongSecret, SPINPHRASE_PUBLIC_URL: 'http://192.168.1.50:3000/' }, { mode: 'production', cwd })
+    const { config } = loadServerConfig({ NUXT_SESSION_SECRET: strongSecret, SCATTAFRASE_PUBLIC_URL: 'http://192.168.1.50:3000/' }, { mode: 'production', cwd })
     expect(config.publicUrl).toBe('http://192.168.1.50:3000')
   })
 
   it('fails closed in production and is ignored with a warning in development', () => {
-    const env = { NUXT_SESSION_SECRET: strongSecret, SPINPHRASE_PUBLIC_URL: 'http://user:pw@host' }
-    expect(() => loadServerConfig(env, { mode: 'production', cwd })).toThrow(/SPINPHRASE_PUBLIC_URL: must not contain credentials/)
+    const env = { NUXT_SESSION_SECRET: strongSecret, SCATTAFRASE_PUBLIC_URL: 'http://user:pw@host' }
+    expect(() => loadServerConfig(env, { mode: 'production', cwd })).toThrow(/SCATTAFRASE_PUBLIC_URL: must not contain credentials/)
     const { config, warnings } = loadServerConfig(env, { mode: 'development', cwd })
     expect(config.publicUrl).toBeNull()
-    expect(warnings.join('\n')).toMatch(/SPINPHRASE_PUBLIC_URL must not contain credentials: ignored/)
+    expect(warnings.join('\n')).toMatch(/SCATTAFRASE_PUBLIC_URL must not contain credentials: ignored/)
     expect(warnings.join('\n')).not.toContain('user:pw')
   })
 })

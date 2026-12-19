@@ -128,7 +128,7 @@ test('import with preview and one strategy, export download, backup restore', as
 
   // Export: one versioned bundle.
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('content-export').click()])
-  expect(download.suggestedFilename()).toBe('spinphrase-content.json')
+  expect(download.suggestedFilename()).toBe('scattafrase-content.json')
 
   // Import a phrase file with one invalid record: rejected entirely, nothing changes.
   const bad = [

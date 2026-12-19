@@ -8,12 +8,12 @@ import { lanIPv4Candidates, type NetworkInterfaces } from '../lobby/public-url.t
  * Operator tooling core: data directory resolution, the
  * installation configuration file, the server environment, build freshness,
  * LAN addresses and the optional systemd unit. Used by
- * `bootstrap/scripts/spinphrase.mjs` (install, start, check, backup, restore,
+ * `bootstrap/scripts/scattafrase.mjs` (install, start, check, backup, restore,
  * service).
  *
  * A release installation is recognised by `RELEASE.json` (written only into
  * release archives). There the data directory is external:
- * `--data-dir`, else `SPINPHRASE_DATA_DIR`, else the per-OS default, always
+ * `--data-dir`, else `SCATTAFRASE_DATA_DIR`, else the per-OS default, always
  * validated outside the application folder. A development checkout keeps
  * `./data` as its default.
  */
@@ -32,7 +32,7 @@ export function isReleaseInstall(appDir: string): boolean {
 /** The data directory an operator command works on. */
 export function resolveDataDir(appDir: string, argument: string | undefined, host: OperatorPlatform): ResolvedDataDir {
   const release = isReleaseInstall(appDir)
-  const fromEnv = host.env.SPINPHRASE_DATA_DIR?.trim() ? host.env.SPINPHRASE_DATA_DIR : undefined
+  const fromEnv = host.env.SCATTAFRASE_DATA_DIR?.trim() ? host.env.SCATTAFRASE_DATA_DIR : undefined
   let candidate: string
   let source: ResolvedDataDir['source']
   if (argument !== undefined) {
@@ -40,7 +40,7 @@ export function resolveDataDir(appDir: string, argument: string | undefined, hos
     candidate = resolve(host.cwd, argument)
     source = 'argument'
   } else if (fromEnv !== undefined) {
-    if (release && !isAbsolute(fromEnv)) throw new DataRootError('SPINPHRASE_DATA_DIR deve essere un percorso assoluto.')
+    if (release && !isAbsolute(fromEnv)) throw new DataRootError('SCATTAFRASE_DATA_DIR deve essere un percorso assoluto.')
     candidate = resolve(appDir, fromEnv)
     source = 'environment'
   } else {
@@ -55,7 +55,7 @@ export function resolveDataDir(appDir: string, argument: string | undefined, hos
 }
 
 /** Keys that only the tooling decides: the data directory is the folder holding `config.env`. */
-const RESERVED_KEYS = ['SPINPHRASE_DATA_DIR', 'SPINPHRASE_DB'] as const
+const RESERVED_KEYS = ['SCATTAFRASE_DATA_DIR', 'SCATTAFRASE_DB'] as const
 
 export class OperatorConfigError extends Error {
   constructor(message: string) {
@@ -66,28 +66,28 @@ export class OperatorConfigError extends Error {
 
 export function configTemplate(secret: string): string {
   return [
-    '# Caccia alla Frase: configurazione di questa installazione.',
+    '# ScattaFrase: configurazione di questa installazione.',
     '# Creato dagli script di installazione/avvio e mai sovrascritto dagli aggiornamenti.',
     '# Contiene un segreto: non condividerlo. I backup dei dati non lo includono.',
     '# La directory dati è la cartella che contiene questo file: non impostare',
-    '# SPINPHRASE_DATA_DIR né SPINPHRASE_DB qui.',
+    '# SCATTAFRASE_DATA_DIR né SCATTAFRASE_DB qui.',
     '',
     '# Segreto di firma delle sessioni (generato localmente).',
     `NUXT_SESSION_SECRET=${secret}`,
     '',
     '# Password dell\'editor contenuti (/contenuti), almeno 10 caratteri. Senza password',
     '# l\'editor si apre solo da questo computer (http://localhost:<porta>/contenuti).',
-    '# SPINPHRASE_EDITOR_PASSWORD=',
+    '# SCATTAFRASE_EDITOR_PASSWORD=',
     '',
     '# Porta e interfaccia del server. Senza HOST ascolta su tutte le interfacce (gioco in LAN).',
     '# PORT=3000',
     '# HOST=0.0.0.0',
     '',
     '# Indirizzo pubblico per link e QR di accesso (http o https, senza percorso).',
-    '# SPINPHRASE_PUBLIC_URL=http://192.168.1.50:3000',
+    '# SCATTAFRASE_PUBLIC_URL=http://192.168.1.50:3000',
     '',
     '# Livello dei log: debug | info | warn | error',
-    '# SPINPHRASE_LOG_LEVEL=info',
+    '# SCATTAFRASE_LOG_LEVEL=info',
     ''
   ].join('\n')
 }
@@ -147,12 +147,12 @@ export function readConfigFile(dataDir: string): Record<string, string> {
 /**
  * Server startup in a release installation: the data directory must come
  * from the tooling (bootstrap/start, the systemd unit), be valid and hold the
- * installation's `config.env`; `SPINPHRASE_DB` is not allowed.
+ * installation's `config.env`; `SCATTAFRASE_DB` is not allowed.
  */
 export function checkReleaseEnvironment(env: Record<string, string | undefined>, appDir: string): void {
-  const dataDir = env.SPINPHRASE_DATA_DIR
-  if (!dataDir) throw new OperatorConfigError('Release installation: start the server with bootstrap/start (or the systemd unit), which sets SPINPHRASE_DATA_DIR.')
-  if (env.SPINPHRASE_DB !== undefined) throw new OperatorConfigError('Release installation: SPINPHRASE_DB is not allowed, the database lives in the data directory.')
+  const dataDir = env.SCATTAFRASE_DATA_DIR
+  if (!dataDir) throw new OperatorConfigError('Release installation: start the server with bootstrap/start (or the systemd unit), which sets SCATTAFRASE_DATA_DIR.')
+  if (env.SCATTAFRASE_DB !== undefined) throw new OperatorConfigError('Release installation: SCATTAFRASE_DB is not allowed, the database lives in the data directory.')
   const root = validateDataRoot(dataDir, appDir)
   if (!existsSync(join(root, CONFIG_FILE_NAME))) throw new OperatorConfigError(`Release installation: ${CONFIG_FILE_NAME} missing in the data directory (run bootstrap/install).`)
   readConfigFile(root)
@@ -175,10 +175,10 @@ export function permissionWarnings(dataDir: string, platform: NodeJS.Platform = 
  * the tooling.
  */
 export function serverEnvironment(processEnv: Record<string, string | undefined>, dataDir: string, release: boolean): Record<string, string> {
-  if (release && processEnv.SPINPHRASE_DB !== undefined) throw new OperatorConfigError('SPINPHRASE_DB non è ammesso in un\'installazione di release: il database sta nella directory dati.')
+  if (release && processEnv.SCATTAFRASE_DB !== undefined) throw new OperatorConfigError('SCATTAFRASE_DB non è ammesso in un\'installazione di release: il database sta nella directory dati.')
   const env: Record<string, string> = { ...readConfigFile(dataDir) }
   for (const [key, value] of Object.entries(processEnv)) if (value !== undefined) env[key] = value
-  env.SPINPHRASE_DATA_DIR = dataDir
+  env.SCATTAFRASE_DATA_DIR = dataDir
   env.NODE_ENV = 'production'
   return env
 }
@@ -212,7 +212,7 @@ function newestMtime(path: string): number {
   return newest
 }
 
-export const BUILD_STAMP = join('.output', 'spinphrase-build.json')
+export const BUILD_STAMP = join('.output', 'scattafrase-build.json')
 
 function releaseIdentity(appDir: string): string | null {
   try {
@@ -263,10 +263,10 @@ export function renderSystemdUnit(input: { user: string; appDir: string; dataDir
     if (!UNIT_PATH.test(path) || path.split('/').includes('..')) throw new OperatorConfigError(`Percorso ${label} non adatto a un'unità systemd (solo lettere, cifre e . _ - @ + /): ${path}`)
   }
   return [
-    '# Caccia alla Frase: servizio systemd opzionale.',
+    '# ScattaFrase: servizio systemd opzionale.',
     `# Generato per la versione ${input.version}. Non contiene segreti: sono in ${input.dataDir}/${CONFIG_FILE_NAME}.`,
     '[Unit]',
-    'Description=Caccia alla Frase (server di gioco in LAN)',
+    'Description=ScattaFrase (server di gioco in LAN)',
     'After=network-online.target',
     'Wants=network-online.target',
     // A server that keeps failing (for example a migration error) stops after 5 attempts instead of looping.
@@ -278,7 +278,7 @@ export function renderSystemdUnit(input: { user: string; appDir: string; dataDir
     `User=${input.user}`,
     `WorkingDirectory=${input.appDir}`,
     `EnvironmentFile=${input.dataDir}/${CONFIG_FILE_NAME}`,
-    `Environment=SPINPHRASE_DATA_DIR=${input.dataDir}`,
+    `Environment=SCATTAFRASE_DATA_DIR=${input.dataDir}`,
     'Environment=NODE_ENV=production',
     `ExecStart=${input.nodePath} ${input.appDir}/.output/server/index.mjs`,
     'Restart=on-failure',

@@ -134,7 +134,7 @@ function changeCode(): void {
 <template>
   <main id="main" class="[overflow-wrap:anywhere] mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 p-5">
     <header>
-      <p class="text-xs font-medium uppercase tracking-widest text-wg-text-secondary">Caccia alla Frase</p>
+      <p class="text-xs font-medium uppercase tracking-widest text-wg-text-secondary">ScattaFrase</p>
       <h1 class="wg-display text-3xl">
         {{ connection.paused.value ? $t('player.pause') : final ? $t('player.ended') : phase === 'lobby' && me ? $t('player.hello', { name: me.username }) : $t('player.joinGame') }}
       </h1>

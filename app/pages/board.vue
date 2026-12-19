@@ -10,7 +10,7 @@ import type { BoardLobbySnapshot } from '#shared/lobby/contract'
  * server decides which snapshot the Board receives.
  */
 const { t } = useI18n()
-useHead(() => ({ title: t('board') + ' · Caccia alla Frase' }))
+useHead(() => ({ title: t('board') + ' · ScattaFrase' }))
 
 const props = defineProps<{ sessionCode?: string }>()
 const route = useRoute()
@@ -78,7 +78,7 @@ onMounted(() => {
 
 <template>
   <main id="main" class="board-stage" :class="{ embedded: sessionCode }">
-    <GameLocale class="fixed bottom-1 left-2 z-20 rounded-lg bg-wg-surface-1 px-2 opacity-70 hover:opacity-100 focus-within:opacity-100" />
+    <GameLocale class="fixed right-2 top-2 z-20 rounded-lg bg-wg-surface-1 px-2 opacity-70 hover:opacity-100 focus-within:opacity-100" />
     <BoardSound v-if="code && !connection.errorCode.value" ref="sound" />
     <section v-if="!code || connection.errorCode.value" class="mx-auto flex w-full max-w-xl flex-col gap-6 p-6" aria-labelledby="board-open-title">
       <h1 id="board-open-title" class="wg-display text-4xl">{{ $t('board') }}</h1>

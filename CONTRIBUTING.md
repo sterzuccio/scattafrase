@@ -1,4 +1,4 @@
-# Contribuire a Caccia alla Frase
+# Contribuire a ScattaFrase
 
 Grazie per l'interesse. Il progetto è in una **prima fase pubblica**: è aperto a segnalazioni e suggerimenti, ma non (ancora) a contributi esterni di codice.
 

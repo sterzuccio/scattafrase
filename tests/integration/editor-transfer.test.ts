@@ -32,20 +32,20 @@ const allPhraseIds = (view: EditorContentView) => view.phrases.files.flatMap((fi
 const listing = (dir: string) => (existsSync(dir) ? readdirSync(dir, { recursive: true }).map(String).sort() : [])
 
 const phrase = (id: string, text: string, extra: Record<string, unknown> = {}) => ({ id, text, tags: ['t'], hints: [{ id: 'h1', text: 'Aiuto.', enabled: true }], enabled: true, notes: null, ...extra })
-const bundle = (phrases: unknown[], wheels: unknown[] = [], version = 1) => ({ format: 'wheel-game-content', version, exportedAt: '2026-10-11T00:00:00.000Z', phrases: [{ language: 'zz', difficulty: 'imp', phrases }], wheels })
+const bundle = (phrases: unknown[], wheels: unknown[] = [], version = 1) => ({ format: 'scattafrase-content', version, exportedAt: '2026-10-11T00:00:00.000Z', phrases: [{ language: 'zz', difficulty: 'imp', phrases }], wheels })
 
 describe('export', () => {
   it('downloads one versioned bundle without secrets, paths, database or history', async () => {
-    const { server, dataDir } = await start({ SPINPHRASE_EDITOR_PASSWORD: PASSWORD })
+    const { server, dataDir } = await start({ SCATTAFRASE_EDITOR_PASSWORD: PASSWORD })
     const login = await post(server, 'login', { password: PASSWORD })
     const cookie = (login.setCookie ?? '').split(';')[0] as string
     expect((await exportBundle(server)).status).toBe(401)
     const exported = await exportBundle(server, cookie)
     expect(exported.status).toBe(200)
-    expect(exported.disposition).toBe('attachment; filename="spinphrase-content.json"')
+    expect(exported.disposition).toBe('attachment; filename="scattafrase-content.json"')
     const parsed = JSON.parse(exported.text)
     expect(Object.keys(parsed)).toEqual(['format', 'version', 'exportedAt', 'phrases', 'wheels'])
-    expect(parsed).toMatchObject({ format: 'wheel-game-content', version: 1, phrases: [{ language: 'it', difficulty: 'facile' }], wheels: [{ id: 'standard' }, { id: 'standard8' }] })
+    expect(parsed).toMatchObject({ format: 'scattafrase-content', version: 1, phrases: [{ language: 'it', difficulty: 'facile' }], wheels: [{ id: 'standard' }, { id: 'standard8' }] })
     for (const forbidden of [PASSWORD, cookie.split('=')[1] as string, dataDir, 'sqlite', 'session', 'token', 'game_id', 'use_count']) expect(exported.text).not.toContain(forbidden)
   })
 })
@@ -61,7 +61,7 @@ describe('import', () => {
     expect(report.body.errors.map((error) => error.path)).toEqual(['phrases[0].phrases[1].text', 'phrases[0].phrases[2].tags'])
     expect(await commit(server, { source: bad, strategy: 'replace', revision: view.revision })).toMatchObject({ status: 422, body: { error: { code: 'IMPORT_INVALID' } } })
     // Nothing was written: no data file, no backup.
-    expect(listing(dataDir).filter((entry) => !entry.startsWith('spinphrase.sqlite') && entry !== '.server.lock')).toEqual([])
+    expect(listing(dataDir).filter((entry) => !entry.startsWith('scattafrase.sqlite') && entry !== '.server.lock')).toEqual([])
   })
 
   it('refuses malformed sources and unsupported versions', async () => {
@@ -71,7 +71,7 @@ describe('import', () => {
     expect(await commit(server, { source: bundle([], [], 2), strategy: 'keep', revision })).toMatchObject({ status: 422, body: { error: { code: 'IMPORT_UNSUPPORTED' } } })
     expect(await commit(server, { source: { format: 'other' }, strategy: 'keep', revision })).toMatchObject({ status: 422, body: { error: { code: 'IMPORT_UNSUPPORTED' } } })
     expect(await commit(server, { source: 42, strategy: 'keep', revision })).toMatchObject({ status: 422, body: { error: { code: 'IMPORT_UNSUPPORTED' } } })
-    expect((await preview(server, { source: { format: 'wheel-game-content', version: 1, phrases: 'no', wheels: [] } })).body.valid).toBe(false)
+    expect((await preview(server, { source: { format: 'scattafrase-content', version: 1, phrases: 'no', wheels: [] } })).body.valid).toBe(false)
     expect((await preview(server, { source: [phrase('zz-1', 'Senza destinazione')] })).body.errors.map((error) => error.path)).toEqual(['language', 'difficulty'])
     expect((await preview(server, { source: bundle([phrase('zz-1', 'Doppia'), phrase('zz-1', 'Doppia due')]) })).body.valid).toBe(false)
     expect(await commit(server, { source: bundle([phrase('zz-1', 'Ok')]), strategy: 'merge', revision })).toMatchObject({ status: 400 })
@@ -87,7 +87,7 @@ describe('import', () => {
       { kind: 'phrase', id: 'it-easy-000001' },
       { kind: 'wheel', id: 'standard' }
     ])
-    expect(listing(dataDir).filter((entry) => !entry.startsWith('spinphrase.sqlite') && entry !== '.server.lock')).toEqual([])
+    expect(listing(dataDir).filter((entry) => !entry.startsWith('scattafrase.sqlite') && entry !== '.server.lock')).toEqual([])
 
     const kept = await commit(server, { source, strategy: 'keep', revision: report.body.revision })
     expect(kept.status).toBe(200)

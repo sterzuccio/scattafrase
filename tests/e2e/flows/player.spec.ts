@@ -102,8 +102,8 @@ test('Players see turn/waiting states, vowel credit states and inventory; out-of
   await expect(s.getByTestId('player-game')).toHaveAttribute('data-state', 'waiting')
 
   // Out of turn: Stefano's own session, replayed by a scripted client, is refused server-side.
-  const cookie = (await stefano.context.cookies()).find((item) => item.name === 'wg_player_session')
-  const socket = io(baseURL as string, { transports: ['websocket'], reconnection: false, auth: { view: 'player' }, extraHeaders: { cookie: `wg_player_session=${cookie?.value}` } })
+  const cookie = (await stefano.context.cookies()).find((item) => item.name === 'sf_player_session')
+  const socket = io(baseURL as string, { transports: ['websocket'], reconnection: false, auth: { view: 'player' }, extraHeaders: { cookie: `sf_player_session=${cookie?.value}` } })
   try {
     const snapshot = await new Promise<{ gameId: string; revision: number }>((resolve, reject) => {
       socket.once('game:snapshot', resolve)

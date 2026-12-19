@@ -56,7 +56,7 @@ function alive(pid: number): boolean {
     // EPERM: the process exists but belongs to another user.
     if ((error as NodeJS.ErrnoException).code !== 'EPERM') return false
   }
-  // Linux: a pid reused by an unrelated program is not a Caccia alla Frase process.
+  // Linux: a pid reused by an unrelated program is not a ScattaFrase process.
   try {
     const command = readFileSync(`/proc/${pid}/cmdline`, 'utf8')
     return command === '' || /node/i.test(command)
@@ -186,7 +186,7 @@ export type AcquireOptions = {
   link?: (existing: string, target: string) => void
 }
 
-const TAKEN = 'Another Caccia alla Frase server took this data directory at the same time.'
+const TAKEN = 'Another ScattaFrase server took this data directory at the same time.'
 
 /** Takes ownership for this process; returns the release function. */
 export function acquireServerLock(dataDir: string, appVersion: string, options: AcquireOptions = {}): () => void {
@@ -215,7 +215,7 @@ export function acquireServerLock(dataDir: string, appVersion: string, options: 
     const current = stateOf(raw)
     const ownedHere = options.takeOverSameProcess === true && current.info?.pid === process.pid && current.info.hostname === hostname()
     if (current.state === 'active' && !ownedHere) {
-      throw new ServerLockError(`Another Caccia alla Frase server is using this data directory${current.info ? ` (pid ${current.info.pid} on ${current.info.hostname})` : ''}.`, current.info)
+      throw new ServerLockError(`Another ScattaFrase server is using this data directory${current.info ? ` (pid ${current.info.pid} on ${current.info.hostname})` : ''}.`, current.info)
     }
     // A, B and C may all have observed the same dead owner. Only a
     // reclaimer holding this guard may remove it. Fresh creators still race

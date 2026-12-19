@@ -13,7 +13,7 @@ const { editorError, detail } = useEditorMessages()
  * no password is configured). Composed from the canonical tokens and
  * components: no dedicated concept exists (deviation to validate).
  */
-useHead(() => ({ title: t('editor.title') + ' · Caccia alla Frase' }))
+useHead(() => ({ title: t('editor.title') + ' · ScattaFrase' }))
 
 type Tab = 'phrases' | 'wheels' | 'transfer' | 'backups'
 const TABS: Array<{ value: Tab }> = [
@@ -123,7 +123,7 @@ function onTabKey(event: KeyboardEvent): void {
   <main id="main" class="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-5 p-4 sm:p-6">
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p class="text-xs font-medium uppercase tracking-widest text-wg-text-secondary">Caccia alla Frase</p>
+        <p class="text-xs font-medium uppercase tracking-widest text-wg-text-secondary">ScattaFrase</p>
         <h1 class="wg-display text-3xl">{{ $t('editor.title') }}</h1>
       </div>
       <UButton v-if="session?.access === 'unlocked'" variant="outline" color="neutral" class="wg-touch-target" data-testid="content-logout" @click="logout">
@@ -142,7 +142,7 @@ function onTabKey(event: KeyboardEvent): void {
       <h2 class="wg-display flex items-center gap-2 text-2xl"><MonitorSmartphone class="h-6 w-6" aria-hidden="true" />{{ $t('editor.local') }}</h2>
       <p class="text-wg-text-secondary">
         {{ $t('editor.localHelp') }}
-        <code class="break-all font-mono">SPINPHRASE_EDITOR_PASSWORD</code> {{ $t('editor.restart') }}
+        <code class="break-all font-mono">SCATTAFRASE_EDITOR_PASSWORD</code> {{ $t('editor.restart') }}
       </p>
     </section>
 

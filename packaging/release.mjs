@@ -1,7 +1,7 @@
-// Caccia alla Frase source release package.
+// ScattaFrase source release package.
 //
 //   npm run release:pack   [-- --commit <rev>] [--out <dir>]
-//   npm run release:verify -- <dist/spinphrase-<version>.tar.gz>
+//   npm run release:verify -- <dist/scattafrase-<version>.tar.gz>
 //
 // pack: tracked files of a clean commit (git archive), only those selected by
 // packaging/release-manifest.json, re-emitted deterministically with

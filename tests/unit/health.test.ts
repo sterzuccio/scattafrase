@@ -12,7 +12,7 @@ describe('buildHealthReport', () => {
     expect(statusCode).toBe(200)
     expect(body).toEqual({
       ok: true,
-      service: 'spinphrase',
+      service: 'scattafrase',
       version,
       status: 'ready',
       checks: { config: 'ok', database: 'ok', migrations: 'ok' },

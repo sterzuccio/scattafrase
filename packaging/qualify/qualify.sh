@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Caccia alla Frase release qualification.
+# ScattaFrase release qualification.
 # Test tooling only: never part of the release package. Runs the documented
 # install from the release archive and the runtime checks, and records the
 # results as KEY=VALUE lines in <work>/results.env.
@@ -32,10 +32,10 @@ finish() {
 }
 fail() { record "$1" "FAIL"; echo "FAILED: $1 ($2)" >&2; exit 1; }
 
-ARCHIVE="$(cd "$DIST" && ls spinphrase-*.tar.gz | head -1)"
-VERSION="${ARCHIVE#spinphrase-}"
+ARCHIVE="$(cd "$DIST" && ls scattafrase-*.tar.gz | head -1)"
+VERSION="${ARCHIVE#scattafrase-}"
 VERSION="${VERSION%.tar.gz}"
-APP="$WORK/spinphrase/spinphrase-$VERSION"
+APP="$WORK/scattafrase/scattafrase-$VERSION"
 
 health() { curl -sf "http://127.0.0.1:$PORT/api/health" 2>/dev/null || true; }
 wait_ready() {
@@ -86,14 +86,14 @@ if [ "$PHASE" = install ]; then
   if command -v sha256sum >/dev/null 2>&1; then (cd "$DIST" && sha256sum -c SHA256SUMS) || fail CHECKSUM "sha256sum"
   else (cd "$DIST" && shasum -a 256 -c SHA256SUMS) || fail CHECKSUM "shasum"; fi
   record CHECKSUM PASS
-  mkdir -p "$WORK/spinphrase"
-  tar -xzf "$DIST/$ARCHIVE" -C "$WORK/spinphrase"
+  mkdir -p "$WORK/scattafrase"
+  tar -xzf "$DIST/$ARCHIVE" -C "$WORK/scattafrase"
   record INSTALL_PATH "$APP"
   if (cd "$WORK" && "$APP/bootstrap/install.sh" > "$WORK/install.log" 2>&1); then record CLEAN_INSTALL PASS; else tail -40 "$WORK/install.log" >&2; fail CLEAN_INSTALL "install.sh"; fi
   grep -q 'OK verifica di salute' "$WORK/install.log" && record INSTALL_HEALTH_CHECK PASS || fail INSTALL_HEALTH_CHECK "no health line"
   DATA_DIR="$(sed -n 's/^> Directory dati: //p' "$WORK/install.log" | head -1)"
   record DATA_DIR "$DATA_DIR"
-  [ -d "$DATA_DIR" ] && [ -f "$DATA_DIR/config.env" ] && [ -f "$DATA_DIR/spinphrase.sqlite" ] || fail DATA_ROOT "missing files"
+  [ -d "$DATA_DIR" ] && [ -f "$DATA_DIR/config.env" ] && [ -f "$DATA_DIR/scattafrase.sqlite" ] || fail DATA_ROOT "missing files"
   case "$DATA_DIR" in "$APP"*) fail DATA_ROOT "inside the application" ;; esac
   case "$DATA_DIR" in "$HOME"/*) ;; *) fail DATA_ROOT "not the per-OS default under the isolated HOME" ;; esac
   expect DATA_DIR_MODE "$(stat -c %a "$DATA_DIR" 2>/dev/null || stat -f %Lp "$DATA_DIR")" 700
@@ -122,14 +122,14 @@ if [ "$PHASE" = runtime ]; then
   [ -n "$CODE" ] && record GAME_CREATED PASS || fail GAME_CREATED "no code"
   (cd "$APP" && PORT="$PORT" npm run --silent check > "$WORK/check-running.log" 2>&1) && record HEALTH_CHECK_RUNNING PASS || fail HEALTH_CHECK_RUNNING "npm run check"
   (cd "$APP" && npm run --silent backup > "$WORK/backup.log" 2>&1) && record BACKUP_WHILE_RUNNING PASS || fail BACKUP_WHILE_RUNNING "npm run backup"
-  BACKUP_ID="$(sed -n 's/.*spinphrase-data-\([0-9TZ]*-[0-9a-f]*\)-manual\.tar\.gz$/\1/p' "$WORK/backup.log" | head -1)"
+  BACKUP_ID="$(sed -n 's/.*scattafrase-data-\([0-9TZ]*-[0-9a-f]*\)-manual\.tar\.gz$/\1/p' "$WORK/backup.log" | head -1)"
   [ -n "$BACKUP_ID" ] && record BACKUP_ID_FOUND "PASS ($BACKUP_ID)" || fail BACKUP_ID_FOUND "no manual backup in the output"
   (cd "$APP" && npm run --silent restore -- "$BACKUP_ID" --yes > "$WORK/restore-refused.log" 2>&1) && fail RESTORE_REFUSED_WHILE_RUNNING "accepted" || true
   grep -q 'sta usando questa directory dati' "$WORK/restore-refused.log" && record RESTORE_REFUSED_WHILE_RUNNING PASS || fail RESTORE_REFUSED_WHILE_RUNNING "message"
   stop_bg
   [ "$STOP_CODE" = 0 ] && record SIGTERM_STOP PASS || record SIGTERM_STOP "FAIL (exit $STOP_CODE)"
   [ ! -e "$DATA_DIR/.server.lock" ] && record LOCK_RELEASED PASS || record LOCK_RELEASED FAIL
-  if [ ! -s "$DATA_DIR/spinphrase.sqlite-wal" ]; then record WAL_CHECKPOINTED PASS; else record WAL_CHECKPOINTED FAIL; fi
+  if [ ! -s "$DATA_DIR/scattafrase.sqlite-wal" ]; then record WAL_CHECKPOINTED PASS; else record WAL_CHECKPOINTED FAIL; fi
 
   # A release refuses to start without the tooling's data directory, also by hand and from another folder.
   (cd "$HOME" && PORT="$PORT" exec node "$APP/.output/server/index.mjs" > "$WORK/release-guard.log" 2>&1) &
@@ -163,8 +163,8 @@ if [ "$PHASE" = runtime ]; then
   [ "$STOP_CODE" = 0 ] && record SIGTERM_STOP_AFTER_RESTORE PASS || record SIGTERM_STOP_AFTER_RESTORE "FAIL (exit $STOP_CODE)"
 
   if command -v systemd-analyze >/dev/null 2>&1; then
-    (cd "$APP" && node bootstrap/scripts/spinphrase.mjs service > "$WORK/spinphrase.service")
-    if systemd-analyze verify "$WORK/spinphrase.service" > "$WORK/systemd-verify.log" 2>&1; then record SYSTEMD_UNIT_VERIFY PASS; else cat "$WORK/systemd-verify.log" >&2; record SYSTEMD_UNIT_VERIFY FAIL; fi
+    (cd "$APP" && node bootstrap/scripts/scattafrase.mjs service > "$WORK/scattafrase.service")
+    if systemd-analyze verify "$WORK/scattafrase.service" > "$WORK/systemd-verify.log" 2>&1; then record SYSTEMD_UNIT_VERIFY PASS; else cat "$WORK/systemd-verify.log" >&2; record SYSTEMD_UNIT_VERIFY FAIL; fi
   else
     record SYSTEMD_UNIT_VERIFY NOT_APPLICABLE
   fi

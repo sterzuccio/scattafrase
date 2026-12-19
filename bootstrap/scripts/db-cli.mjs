@@ -1,7 +1,7 @@
 // SQLite maintenance CLI commands, loaded by db.mjs after the Node.js check.
-// Paths come from .env / environment (SPINPHRASE_DATA_DIR, SPINPHRASE_DB); in a
+// Paths come from .env / environment (SCATTAFRASE_DATA_DIR, SCATTAFRASE_DB); in a
 // release installation the external data directory of the operator tooling
-// (SPINPHRASE_DATA_DIR or the per-OS default, never ./data).
+// (SCATTAFRASE_DATA_DIR or the per-OS default, never ./data).
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -25,14 +25,14 @@ let releaseLock = () => {}
 try {
   let config
   if (isReleaseInstall(root)) {
-    if (process.env.SPINPHRASE_DB !== undefined) throw new Error("SPINPHRASE_DB non è ammesso in un'installazione di release: il database sta nella directory dati.")
+    if (process.env.SCATTAFRASE_DB !== undefined) throw new Error("SCATTAFRASE_DB non è ammesso in un'installazione di release: il database sta nella directory dati.")
     const { dataDir } = resolveDataDir(root, undefined, { platform: process.platform, env: process.env, home: homedir(), cwd: process.cwd() })
-    config = { dataDir, databasePath: join(dataDir, 'spinphrase.sqlite') }
+    config = { dataDir, databasePath: join(dataDir, 'scattafrase.sqlite') }
   } else {
     // Only storage paths are used here; session-secret warnings are irrelevant.
     config = loadServerConfig(process.env, { mode: 'development', cwd: process.cwd() }).config
   }
-  if (config.databasePath === ':memory:') throw new Error('SPINPHRASE_DB=:memory: non è persistente: nessuna operazione.')
+  if (config.databasePath === ':memory:') throw new Error('SCATTAFRASE_DB=:memory: non è persistente: nessuna operazione.')
   const migrations = parseMigrations(readMigrationDirectory(join(root, 'database', 'migrations')))
 
   if (command === 'status' && !existsSync(config.databasePath)) {

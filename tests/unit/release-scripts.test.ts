@@ -25,12 +25,12 @@ describe('release versions and names', () => {
 
   it('names assets and tags by version and keeps rc and stable apart', () => {
     expect(lib.tagName('1.0.0-rc.1')).toBe('v1.0.0-rc.1')
-    expect(lib.assetNames('1.0.0-rc.1')).toEqual({ archive: 'spinphrase-1.0.0-rc.1.tar.gz', sums: 'SHA256SUMS', sbom: 'spinphrase-1.0.0-rc.1.cdx.json' })
+    expect(lib.assetNames('1.0.0-rc.1')).toEqual({ archive: 'scattafrase-1.0.0-rc.1.tar.gz', sums: 'SHA256SUMS', sbom: 'scattafrase-1.0.0-rc.1.cdx.json' })
     expect(() => lib.checkPrereleaseFlag('1.0.0-rc.1', false)).toThrow()
     expect(() => lib.checkPrereleaseFlag('1.0.0', true)).toThrow()
     expect(() => lib.checkPrereleaseFlag('1.0.0-rc.1', true)).not.toThrow()
     expect(() => lib.checkPrereleaseFlag('1.0.0', false)).not.toThrow()
-    expect(() => lib.checkAssetNames('1.0.0', ['spinphrase-1.0.0-rc.1.tar.gz', 'SHA256SUMS', 'spinphrase-1.0.0-rc.1.cdx.json'])).toThrow()
+    expect(() => lib.checkAssetNames('1.0.0', ['scattafrase-1.0.0-rc.1.tar.gz', 'SHA256SUMS', 'scattafrase-1.0.0-rc.1.cdx.json'])).toThrow()
   })
 })
 
@@ -72,7 +72,7 @@ describe('release gates', () => {
   it('renders the notes template and fails on unknown placeholders', () => {
     const template = readFileSync(fileURLToPath(new URL('../../scripts/release/notes-template.md', import.meta.url)), 'utf8')
     const text = lib.renderNotes(template, { version: '1.0.0-rc.1', sha: SHA })
-    expect(text).toContain('spinphrase-1.0.0-rc.1.tar.gz')
+    expect(text).toContain('scattafrase-1.0.0-rc.1.tar.gz')
     expect(text).toContain('pre-release (release candidate)')
     expect(text).toContain('not the official package')
     expect(text).not.toContain('{{')

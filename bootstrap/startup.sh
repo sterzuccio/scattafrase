@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Caccia alla Frase - avvio sviluppo (macOS/Linux).
+# ScattaFrase - avvio sviluppo (macOS/Linux).
 # Prima esecuzione: setup completo (npm run setup). Poi: Nuxt dev su 0.0.0.0 (LAN).
 set -euo pipefail
 

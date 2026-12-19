@@ -1,4 +1,4 @@
-# Caccia alla Frase - avvio sviluppo (Windows PowerShell).
+# ScattaFrase - avvio sviluppo (Windows PowerShell).
 # Prima esecuzione: setup completo (npm run setup). Poi: Nuxt dev su 0.0.0.0 (LAN).
 $ErrorActionPreference = "Stop"
 

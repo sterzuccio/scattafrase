@@ -24,7 +24,7 @@ const BACKUP_ID = /^\d{8}T\d{9}Z-[0-9a-f]{6}$/
 const MANAGED_PATH = new RegExp(`^(phrases/${CONTENT_SEGMENT_PATTERN.source.slice(1, -1)}/${CONTENT_SEGMENT_PATTERN.source.slice(1, -1)}\\.json|wheels/${CONTENT_SEGMENT_PATTERN.source.slice(1, -1)}\\.json|\\.editor/meta\\.json)$`)
 
 const ManifestSchema = z.strictObject({
-  format: z.literal('wheel-game-content-backup'),
+  format: z.literal('scattafrase-content-backup'),
   version: z.literal(1),
   id: z.string().regex(BACKUP_ID),
   createdAt: z.string().max(40),
@@ -116,7 +116,7 @@ export function createBackup(dataDir: string, reason: string, now: number): stri
   try {
     for (const file of files) writeDurable(join(staging, file.path), file.content)
     const manifest = {
-      format: 'wheel-game-content-backup',
+      format: 'scattafrase-content-backup',
       version: 1,
       id,
       createdAt: new Date(now).toISOString(),

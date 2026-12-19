@@ -76,7 +76,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'it' },
-      title: 'Caccia alla Frase',
+      title: 'ScattaFrase',
       meta: [
         { name: 'color-scheme', content: 'dark' },
         { name: 'theme-color', content: designTokens.color.background.value }
@@ -104,7 +104,7 @@ export default defineNuxtConfig({
 
   nitro: {
     experimental: { websocket: true },
-    virtual: { '#spinphrase/migrations': migrationsModule },
+    virtual: { '#scattafrase/migrations': migrationsModule },
     typescript: { tsConfig: { compilerOptions: strictCompilerOptions } }
   },
 
@@ -112,7 +112,7 @@ export default defineNuxtConfig({
     // Server secrets and paths are read and validated at startup by
     // server/lib/config.ts, never baked into the build.
     public: {
-      appName: 'Caccia alla Frase',
+      appName: 'ScattaFrase',
       appVersion: pkg.version
     }
   },

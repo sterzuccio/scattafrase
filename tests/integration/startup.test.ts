@@ -22,7 +22,7 @@ afterEach(() => {
 function start(overrides: Partial<StartupOptions> & { env?: Record<string, string | undefined> } = {}) {
   const logs: LogRecord[] = []
   const options: StartupOptions = {
-    env: { NUXT_SESSION_SECRET: secret, SPINPHRASE_DATA_DIR: join(temp.create(), 'data') },
+    env: { NUXT_SESSION_SECRET: secret, SCATTAFRASE_DATA_DIR: join(temp.create(), 'data') },
     mode: 'production',
     cwd: temp.create(),
     migrations,
@@ -64,7 +64,7 @@ describe('startServerRuntime', () => {
   })
 
   it('restarts on an existing database without re-applying migrations', () => {
-    const env = { NUXT_SESSION_SECRET: secret, SPINPHRASE_DATA_DIR: join(temp.create(), 'data') }
+    const env = { NUXT_SESSION_SECRET: secret, SCATTAFRASE_DATA_DIR: join(temp.create(), 'data') }
     start({ env }).runtime.close()
     const { runtime, logs } = start({ env })
     expect(runtime.schemaVersion).toBe(LATEST_VERSION)
@@ -81,13 +81,13 @@ describe('startServerRuntime', () => {
   it('fails at the data-dir stage when the data directory is a file', () => {
     const file = join(temp.create(), 'not-a-dir')
     writeFileSync(file, '')
-    const error = startupError(() => start({ env: { NUXT_SESSION_SECRET: secret, SPINPHRASE_DATA_DIR: file } }))
+    const error = startupError(() => start({ env: { NUXT_SESSION_SECRET: secret, SCATTAFRASE_DATA_DIR: file } }))
     expect(error.stage).toBe('data-dir')
   })
 
   it('fails at the database stage when the database path is unusable', () => {
     const error = startupError(() =>
-      start({ env: { NUXT_SESSION_SECRET: secret, SPINPHRASE_DATA_DIR: temp.create(), SPINPHRASE_DB: temp.create() } })
+      start({ env: { NUXT_SESSION_SECRET: secret, SCATTAFRASE_DATA_DIR: temp.create(), SCATTAFRASE_DB: temp.create() } })
     )
     expect(error.stage).toBe('database')
     expect(error.message).toMatch(/Cannot open SQLite database/)
@@ -106,7 +106,7 @@ describe('startServerRuntime', () => {
   })
 
   it('development mode starts with a placeholder secret and warns', () => {
-    const { runtime, logs } = start({ mode: 'development', env: { NUXT_SESSION_SECRET: 'change-me-with-a-long-random-value', SPINPHRASE_DB: ':memory:' } })
+    const { runtime, logs } = start({ mode: 'development', env: { NUXT_SESSION_SECRET: 'change-me-with-a-long-random-value', SCATTAFRASE_DB: ':memory:' } })
     expect(runtime.config.sessionSecretSource).toBe('ephemeral-development')
     expect(logs[0]).toMatchObject({ level: 'warn', message: expect.stringMatching(/ephemeral development secret/) })
   })

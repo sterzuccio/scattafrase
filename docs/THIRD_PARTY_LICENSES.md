@@ -21,7 +21,7 @@ This file is an inventory, not a substitute for the license texts shipped by eac
 | `spin-wheel` | wheel rendering and spin animation (used by `GameWheel.vue`, loaded as a client-side dynamic import) | 5.0.2 | MIT | https://www.npmjs.com/package/spin-wheel |
 | `@lucide/vue` | icons | 1.52.0 | ISC | https://www.npmjs.com/package/@lucide/vue |
 | `qrcode.vue` | QR rendering | 3.11.0 | MIT | https://www.npmjs.com/package/qrcode.vue |
-| `motion-v` | animation library required by `@nuxt/ui` (transitive, not a direct dependency of Caccia alla Frase) | 2.6.0 | MIT | https://www.npmjs.com/package/motion-v |
+| `motion-v` | animation library required by `@nuxt/ui` (transitive, not a direct dependency of ScattaFrase) | 2.6.0 | MIT | https://www.npmjs.com/package/motion-v |
 | Zod | boundary/schema validation | 4.6.7 | MIT | https://www.npmjs.com/package/zod |
 | `better-sqlite3` | SQLite binding | 13.0.3 | MIT | https://www.npmjs.com/package/better-sqlite3 |
 | TypeScript | type system/compiler | 6.0.3 | Apache-2.0 | https://www.npmjs.com/package/typescript |
@@ -42,7 +42,7 @@ Before every distributable release:
 4. review copyleft/restrictive license introductions;
 5. confirm that fonts, audio and any future non-code assets are distributable for the intended release model.
 
-The PolyForm Noncommercial License applies only to the original Caccia alla Frase material offered by its licensor; it does not replace third-party licenses.
+The PolyForm Noncommercial License applies only to the original ScattaFrase material offered by its licensor; it does not replace third-party licenses.
 
 ## What is distributed, and what is not
 
@@ -84,10 +84,10 @@ Packages present in `.output/server/node_modules` after `npm run build` on the f
 
 ## SBOM and full inventory
 
-The SBOM is committed at `docs/sbom/spinphrase.cdx.json` (CycloneDX 1.5, about 0.75 MB, 964 components). It is generated **from `package-lock.json`** by `scripts/sbom/lib.mjs`, so it is deterministic (no timestamps, no absolute paths, same bytes on every platform) and covers the platform-specific optional packages too. Reproduce and verify:
+The SBOM is committed at `docs/sbom/scattafrase.cdx.json` (CycloneDX 1.5, about 0.75 MB, 964 components). It is generated **from `package-lock.json`** by `scripts/sbom/lib.mjs`, so it is deterministic (no timestamps, no absolute paths, same bytes on every platform) and covers the platform-specific optional packages too. Reproduce and verify:
 
 ```
-npm run sbom          # rewrites docs/sbom/spinphrase.cdx.json from package-lock.json
+npm run sbom          # rewrites docs/sbom/scattafrase.cdx.json from package-lock.json
 npm run sbom:check    # fails if the committed file is not current or not consistent with the lockfile
 npm run sbom -- --runtime   # after `npm run build`: packages in .output/server/node_modules
 ```

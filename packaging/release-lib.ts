@@ -9,7 +9,7 @@ import { createTarGz, readTarGz, TarError, type TarEntry } from '../server/lib/o
  * archive`, so `.gitattributes` line endings apply), restricted to the
  * deliberate allowlist in `packaging/release-manifest.json`, re-emitted as a
  * deterministic `.tar.gz` (sorted paths, commit timestamp, normalised modes,
- * no owner names) under `spinphrase-<version>/`, with a generated
+ * no owner names) under `scattafrase-<version>/`, with a generated
  * `RELEASE.json` (version, commit, SHA-256 of every file). A safety scan fails
  * closed on secrets, databases, user data, backups, private/local tooling files,
  * absolute local paths, OS metadata, build output and caches.
@@ -18,7 +18,7 @@ import { createTarGz, readTarGz, TarError, type TarEntry } from '../server/lib/o
 export const RELEASE_INFO_FILE = 'RELEASE.json'
 
 const ManifestSchema = z.strictObject({
-  format: z.literal('spinphrase-release-manifest'),
+  format: z.literal('scattafrase-release-manifest'),
   version: z.literal(1),
   description: z.string(),
   include: z.array(z.string().min(1)).min(1),
@@ -190,9 +190,9 @@ export function scanReleaseEntries(entries: ReadonlyArray<{ path: string; conten
 const sha256 = (data: Buffer | string) => createHash('sha256').update(data).digest('hex')
 
 const ReleaseInfoSchema = z.strictObject({
-  format: z.literal('spinphrase-release'),
+  format: z.literal('scattafrase-release'),
   formatVersion: z.literal(1),
-  name: z.literal('spinphrase'),
+  name: z.literal('scattafrase'),
   appVersion: z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$/),
   commit: z.string().regex(/^[0-9a-f]{40}$/),
   sourceDate: z.string(),
@@ -201,16 +201,16 @@ const ReleaseInfoSchema = z.strictObject({
 
 export type ReleaseInfo = z.infer<typeof ReleaseInfoSchema>
 
-export const releaseRoot = (appVersion: string) => `spinphrase-${appVersion}`
+export const releaseRoot = (appVersion: string) => `scattafrase-${appVersion}`
 export const releaseArchiveName = (appVersion: string) => `${releaseRoot(appVersion)}.tar.gz`
 
 /** Deterministic archive bytes and the release information for the selected files. */
 export function buildReleaseArchive(input: { files: GitArchiveFile[]; appVersion: string; commit: string; sourceDateSeconds: number }): { archive: Buffer; info: ReleaseInfo } {
   const files = [...input.files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
   const info: ReleaseInfo = {
-    format: 'spinphrase-release',
+    format: 'scattafrase-release',
     formatVersion: 1,
-    name: 'spinphrase',
+    name: 'scattafrase',
     appVersion: input.appVersion,
     commit: input.commit,
     sourceDate: new Date(input.sourceDateSeconds * 1000).toISOString(),

@@ -1,4 +1,4 @@
-# Caccia alla Frase installieren
+# ScattaFrase installieren
 
 [Italiano](../INSTALL.md) · [English](../en/INSTALL.md) · [Français](../fr/INSTALL.md) · [Español](../es/INSTALL.md) · **Deutsch**
 
@@ -17,11 +17,11 @@ Nutze in PowerShell `npm.cmd`. Frühere Tests liefen auf Apple Silicon und in Li
 
 ## 2. Download prüfen
 
-Öffne den Ordner mit `spinphrase-2.0.0-rc.1.tar.gz` und `SHA256SUMS` aus demselben Release. Nutze den passenden Befehl. Vergleiche unter Windows den Hashwert von Hand mit der Datei. **Bei Abweichungen abbrechen.**
+Öffne den Ordner mit `scattafrase-2.0.0-rc.1.tar.gz` und `SHA256SUMS` aus demselben Release. Nutze den passenden Befehl. Vergleiche unter Windows den Hashwert von Hand mit der Datei. **Bei Abweichungen abbrechen.**
 
 - Linux / Raspberry Pi OS — `sha256sum -c SHA256SUMS`
 - macOS — `shasum -a 256 -c SHA256SUMS`
-- PowerShell — `Get-FileHash .\spinphrase-2.0.0-rc.1.tar.gz -Algorithm SHA256`
+- PowerShell — `Get-FileHash .\scattafrase-2.0.0-rc.1.tar.gz -Algorithm SHA256`
 
 ## 3. Entpacken und installieren
 
@@ -30,18 +30,18 @@ Nimm einen neuen Installationsordner. Halte beim ersten Fehler an. Lies Abschnit
 ### Linux / macOS / Raspberry Pi OS
 
 ```bash
-mkdir -p "$HOME/spinphrase"
-tar -xzf spinphrase-2.0.0-rc.1.tar.gz -C "$HOME/spinphrase"
-cd "$HOME/spinphrase/spinphrase-2.0.0-rc.1"
+mkdir -p "$HOME/scattafrase"
+tar -xzf scattafrase-2.0.0-rc.1.tar.gz -C "$HOME/scattafrase"
+cd "$HOME/scattafrase/scattafrase-2.0.0-rc.1"
 ./bootstrap/install.sh
 ```
 
 ### Windows PowerShell
 
 ```powershell
-New-Item -ItemType Directory -Force -Path "$HOME\spinphrase" | Out-Null
-tar.exe -xzf spinphrase-2.0.0-rc.1.tar.gz -C "$HOME\spinphrase"
-Set-Location -LiteralPath "$HOME\spinphrase\spinphrase-2.0.0-rc.1" -ErrorAction Stop
+New-Item -ItemType Directory -Force -Path "$HOME\scattafrase" | Out-Null
+tar.exe -xzf scattafrase-2.0.0-rc.1.tar.gz -C "$HOME\scattafrase"
+Set-Location -LiteralPath "$HOME\scattafrase\scattafrase-2.0.0-rc.1" -ErrorAction Stop
 .\bootstrap\install.cmd
 ```
 
@@ -51,29 +51,29 @@ Zum Schluss prüft ein temporärer Server auf `127.0.0.1` Version, Schema und Da
 
 ## 4. Daten und Einstellungen
 
-- Linux / Raspberry Pi OS — `~/.local/share/spinphrase` (`$XDG_DATA_HOME/spinphrase`)
-- macOS — `~/Library/Application Support/spinphrase`
-- Windows — `%APPDATA%\spinphrase`
+- Linux / Raspberry Pi OS — `~/.local/share/scattafrase` (`$XDG_DATA_HOME/scattafrase`)
+- macOS — `~/Library/Application Support/scattafrase`
+- Windows — `%APPDATA%\scattafrase`
 
-Gib bei jedem Befehl mit `--data-dir` einen absoluten Pfad an oder setze `SPINPHRASE_DATA_DIR`. Wähle einen leeren oder vorhandenen Caccia alla Frase-Datenordner außerhalb der Anwendung, auch nach Auflösen von Verknüpfungen. Er enthält SQLite mit WAL, Inhalte, Editormetadaten und Sicherungen. Beschränke den Zugriff. FAT32 und exFAT bieten keine Benutzerrechte für einzelne Dateien.
+Gib bei jedem Befehl mit `--data-dir` einen absoluten Pfad an oder setze `SCATTAFRASE_DATA_DIR`. Wähle einen leeren oder vorhandenen ScattaFrase-Datenordner außerhalb der Anwendung, auch nach Auflösen von Verknüpfungen. Er enthält SQLite mit WAL, Inhalte, Editormetadaten und Sicherungen. Beschränke den Zugriff. FAT32 und exFAT bieten keine Benutzerrechte für einzelne Dateien.
 
 Im Datenordner
 
 | Pfad | Zweck |
 |---|---|
-| `spinphrase.sqlite` (+ `-wal`, `-shm`) | Spiele und Sitzungen |
+| `scattafrase.sqlite` (+ `-wal`, `-shm`) | Spiele und Sitzungen |
 | `phrases/`, `wheels/`, `games/`, `presets/` | Verwaltete Inhalte |
 | `.editor/` | Editormetadaten und Journal |
 | `backups/content/` | Editorsicherungen |
 | `backups/data/` | Vollsicherungen |
 | `.server.lock` | Serversperre |
 
-Schreibe in `config.env` je Zeile `NAME=Wert`. Vermeide Anführungszeichen, Leerzeichen, `#` und umgekehrte Schrägstriche in Werten. `#` am Zeilenanfang kennzeichnet Kommentare. Trage hier weder `SPINPHRASE_DATA_DIR` noch `SPINPHRASE_DB` ein.
+Schreibe in `config.env` je Zeile `NAME=Wert`. Vermeide Anführungszeichen, Leerzeichen, `#` und umgekehrte Schrägstriche in Werten. `#` am Zeilenanfang kennzeichnet Kommentare. Trage hier weder `SCATTAFRASE_DATA_DIR` noch `SCATTAFRASE_DB` ein.
 
 - `NUXT_SESSION_SECRET` muss geheim bleiben und mindestens 32 zufällige Zeichen haben.
-- `SPINPHRASE_EDITOR_PASSWORD` mit mindestens 10 Zeichen öffnet den Editor im LAN und verlangt überall eine Anmeldung. Ohne Passwort ist nur der Servercomputer zugelassen. Vermeide dann lokale Reverse-Proxys.
-- Standardmäßig lauscht `HOST` auf allen Schnittstellen und `PORT` ist `3000`. Mit `SPINPHRASE_PUBLIC_URL` änderst du die Adresse für Links und QR-Codes.
-- `SPINPHRASE_LOG_LEVEL` — `debug`, `info`, `warn`, `error`.
+- `SCATTAFRASE_EDITOR_PASSWORD` mit mindestens 10 Zeichen öffnet den Editor im LAN und verlangt überall eine Anmeldung. Ohne Passwort ist nur der Servercomputer zugelassen. Vermeide dann lokale Reverse-Proxys.
+- Standardmäßig lauscht `HOST` auf allen Schnittstellen und `PORT` ist `3000`. Mit `SCATTAFRASE_PUBLIC_URL` änderst du die Adresse für Links und QR-Codes.
+- `SCATTAFRASE_LOG_LEVEL` — `debug`, `info`, `warn`, `error`.
 
 ## 5. Start und Verbindung
 
@@ -90,4 +90,4 @@ sudo ufw allow from 192.168.1.0/24 to any port 3000 proto tcp
 
 Verwende Pi 4 oder 5 mit 64-Bit Raspberry Pi OS. Prüfe, dass `uname -m` den Wert `aarch64` und `getconf LONG_BIT` den Wert `64` liefert. Folge der Linux-Anleitung. Pi 3 und älter sowie armv7 werden nicht unterstützt. Prüfe bei `better-sqlite3`-Fehlern die Architektur und Node 24. Ändere bei `EADDRINUSE` den `PORT` und starte neu. Nutze den mitgelieferten Starter anstelle von `npm run start`. Zu Sperren, abgebrochenen Wiederherstellungen, systemd und HDMI siehe [Betrieb](OPERATIONS.md).
 
-Für die Startlinks die Umgebungsvariable `SPINPHRASE_CLI_LANG` auf `de`, `en`, `es`, `fr` oder `it` (Standard) setzen. Wartungsmeldungen bleiben auf Italienisch. Jeder Bildschirm behält seine Sprache.
+Für die Startlinks die Umgebungsvariable `SCATTAFRASE_CLI_LANG` auf `de`, `en`, `es`, `fr` oder `it` (Standard) setzen. Wartungsmeldungen bleiben auf Italienisch. Jeder Bildschirm behält seine Sprache.

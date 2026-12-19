@@ -83,25 +83,25 @@ describe('editor access with a password', () => {
 describe('editor password configuration', () => {
   const secret = 'test-fixture-not-a-real-secret-Q7w2E9r4T1y6'
   it('keeps only a digest and never echoes the value', () => {
-    const { config } = loadServerConfig({ NUXT_SESSION_SECRET: secret, SPINPHRASE_EDITOR_PASSWORD: PASSWORD }, { mode: 'production', cwd: '/srv' })
+    const { config } = loadServerConfig({ NUXT_SESSION_SECRET: secret, SCATTAFRASE_EDITOR_PASSWORD: PASSWORD }, { mode: 'production', cwd: '/srv' })
     expect(config.editorPasswordDigest).toBe(digest)
     expect(JSON.stringify(config)).not.toContain(PASSWORD)
     expect(loadServerConfig({ NUXT_SESSION_SECRET: secret }, { mode: 'production', cwd: '/srv' }).config.editorPasswordDigest).toBeNull()
-    expect(loadServerConfig({ NUXT_SESSION_SECRET: secret, SPINPHRASE_EDITOR_PASSWORD: '' }, { mode: 'production', cwd: '/srv' }).config.editorPasswordDigest).toBeNull()
+    expect(loadServerConfig({ NUXT_SESSION_SECRET: secret, SCATTAFRASE_EDITOR_PASSWORD: '' }, { mode: 'production', cwd: '/srv' }).config.editorPasswordDigest).toBeNull()
   })
 
   it('refuses a weak password in production and ignores it in development', () => {
     for (const weak of ['k9x', 'change-me-please', ' padded-password-x ']) {
       let error: unknown
       try {
-        loadServerConfig({ NUXT_SESSION_SECRET: secret, SPINPHRASE_EDITOR_PASSWORD: weak }, { mode: 'production', cwd: '/srv' })
+        loadServerConfig({ NUXT_SESSION_SECRET: secret, SCATTAFRASE_EDITOR_PASSWORD: weak }, { mode: 'production', cwd: '/srv' })
       } catch (caught) {
         error = caught
       }
       expect(error).toBeInstanceOf(ConfigError)
-      expect((error as Error).message).toContain('SPINPHRASE_EDITOR_PASSWORD')
+      expect((error as Error).message).toContain('SCATTAFRASE_EDITOR_PASSWORD')
       expect((error as Error).message).not.toContain(weak.trim())
-      const dev = loadServerConfig({ NUXT_SESSION_SECRET: secret, SPINPHRASE_EDITOR_PASSWORD: weak }, { mode: 'development', cwd: '/srv' })
+      const dev = loadServerConfig({ NUXT_SESSION_SECRET: secret, SCATTAFRASE_EDITOR_PASSWORD: weak }, { mode: 'development', cwd: '/srv' })
       expect(dev.config.editorPasswordDigest).toBeNull()
       expect(dev.warnings.join(' ')).not.toContain(weak.trim())
     }
