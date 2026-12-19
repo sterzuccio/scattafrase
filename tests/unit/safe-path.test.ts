@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { UnsafePathError, resolveExistingWithin, resolveWithin } from '../../server/lib/data/safe-path'
 import { useTempDirs } from '../support/temp-dir'
 
-const base = resolve('/srv/spinphrase/data')
+const base = resolve('/srv/scattafrase/data')
 
 describe('resolveWithin', () => {
   it('resolves nested relative paths inside the base directory', () => {

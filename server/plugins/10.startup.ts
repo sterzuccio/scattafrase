@@ -1,5 +1,5 @@
 import { basename, dirname, resolve } from 'node:path'
-import migrations from '#spinphrase/migrations'
+import migrations from '#scattafrase/migrations'
 import { getServerLogger, markStartupFailed, resetServerContext, setServerRuntime } from '../lib/context.ts'
 import { isReleaseInstall } from '../lib/ops/operator.ts'
 import { StartupError, startServerRuntime } from '../lib/startup.ts'

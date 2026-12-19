@@ -14,7 +14,7 @@ export function useTempDirs(): { create(): string } {
   })
   return {
     create() {
-      const dir = mkdtempSync(join(tmpdir(), 'spinphrase-test-'))
+      const dir = mkdtempSync(join(tmpdir(), 'scattafrase-test-'))
       created.push(dir)
       return dir
     }

@@ -24,11 +24,11 @@ RESULTS="$WORK/results-upgrade.env"
 record() { echo "$1=$2" >> "$RESULTS"; echo "  $1=$2"; }
 fail() { record "$1" "FAIL"; echo "FAILED: $1 ($2)" >&2; exit 1; }
 
-ARCHIVE="$(cd "$DIST" && ls spinphrase-*.tar.gz | head -1)"
-VERSION="${ARCHIVE#spinphrase-}"
+ARCHIVE="$(cd "$DIST" && ls scattafrase-*.tar.gz | head -1)"
+VERSION="${ARCHIVE#scattafrase-}"
 VERSION="${VERSION%.tar.gz}"
 OLD="$WORK/old"
-NEW="$WORK/spinphrase-$VERSION"
+NEW="$WORK/scattafrase-$VERSION"
 DATA="$WORK/data"
 
 health() { curl -sf "http://127.0.0.1:$PORT/api/health" 2> /dev/null || true; }
@@ -42,7 +42,7 @@ wait_ready() {
 lobby_status() { curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/api/lobby/$1"; }
 new_game() { curl -sf -X POST -H 'content-type: application/json' "http://127.0.0.1:$PORT/api/games" | sed -n 's/.*"code":"\([A-Z0-9]*\)".*/\1/p'; }
 start_old() {
-  (cd "$OLD" && exec env SPINPHRASE_DATA_DIR="$DATA" PORT="$PORT" HOST=127.0.0.1 node --env-file="$DATA/config.env" .output/server/index.mjs > "$WORK/$1.log" 2>&1) &
+  (cd "$OLD" && exec env SCATTAFRASE_DATA_DIR="$DATA" PORT="$PORT" HOST=127.0.0.1 node --env-file="$DATA/config.env" .output/server/index.mjs > "$WORK/$1.log" 2>&1) &
   SERVER_PID=$!
 }
 start_new() {

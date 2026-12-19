@@ -17,7 +17,7 @@ import { useTempDirs } from '../support/temp-dir'
  */
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
-const cli = join(root, 'bootstrap', 'scripts', 'spinphrase.mjs')
+const cli = join(root, 'bootstrap', 'scripts', 'scattafrase.mjs')
 const migrations = parseMigrations(readMigrationDirectory(join(root, 'database', 'migrations')))
 const LATEST = migrations.length
 const temp = useTempDirs()
@@ -42,7 +42,7 @@ function freePort(): Promise<number> {
   })
 }
 
-/** Only what the tooling needs: no inherited SPINPHRASE_* variables or secrets. */
+/** Only what the tooling needs: no inherited SCATTAFRASE_* variables or secrets. */
 function cleanEnv(extra: Record<string, string> = {}): Record<string, string> {
   return { PATH: process.env.PATH ?? '', HOME: temp.create(), ...extra }
 }
@@ -53,7 +53,7 @@ function cliSync(args: string[], env: Record<string, string>) {
 }
 
 async function startServer(dataDir: string, port: number) {
-  const child = spawn(process.execPath, [cli, 'start', '--data-dir', dataDir], { cwd: temp.create(), env: cleanEnv({ PORT: String(port), HOST: '127.0.0.1', SPINPHRASE_LOG_LEVEL: 'warn' }), stdio: ['ignore', 'pipe', 'pipe'] })
+  const child = spawn(process.execPath, [cli, 'start', '--data-dir', dataDir], { cwd: temp.create(), env: cleanEnv({ PORT: String(port), HOST: '127.0.0.1', SCATTAFRASE_LOG_LEVEL: 'warn' }), stdio: ['ignore', 'pipe', 'pipe'] })
   children.push(child)
   let output = ''
   child.stdout?.on('data', (chunk) => (output += chunk))
@@ -69,11 +69,11 @@ async function startServer(dataDir: string, port: number) {
   throw new Error(`server not ready:\n${output}`)
 }
 
-const walSize = (dataDir: string) => (existsSync(join(dataDir, 'spinphrase.sqlite-wal')) ? statSync(join(dataDir, 'spinphrase.sqlite-wal')).size : 0)
+const walSize = (dataDir: string) => (existsSync(join(dataDir, 'scattafrase.sqlite-wal')) ? statSync(join(dataDir, 'scattafrase.sqlite-wal')).size : 0)
 
 describe('production start and orderly stop', () => {
   it('starts in the foreground, stops cleanly on SIGTERM and keeps the games across a restart', async () => {
-    const dataDir = join(temp.create(), 'spinphrase-data')
+    const dataDir = join(temp.create(), 'scattafrase-data')
     const port = await freePort()
     const first = await startServer(dataDir, port)
     expect(first.health).toMatchObject({ ok: true, schemaVersion: LATEST })
@@ -93,7 +93,7 @@ describe('production start and orderly stop', () => {
     expect(await first.exit).toBe(0)
     expect(existsSync(join(dataDir, SERVER_LOCK_FILE))).toBe(false)
     expect(walSize(dataDir)).toBe(0)
-    const db = openDatabase(join(dataDir, 'spinphrase.sqlite'), { readonly: true })
+    const db = openDatabase(join(dataDir, 'scattafrase.sqlite'), { readonly: true })
     expect(db.pragma('integrity_check', { simple: true })).toBe('ok')
     closeDatabase(db)
 
@@ -109,7 +109,7 @@ describe('production start and orderly stop', () => {
 
   it('checks health with a temporary server when none is running, and backs up before migrating an old database', async () => {
     const dataDir = temp.create()
-    const db = openDatabase(join(dataDir, 'spinphrase.sqlite'))
+    const db = openDatabase(join(dataDir, 'scattafrase.sqlite'))
     applyMigrations(db, migrations.slice(0, 7))
     closeDatabase(db)
     // Without configuration the check fails closed.

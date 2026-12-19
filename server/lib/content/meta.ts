@@ -20,7 +20,7 @@ export const EDITOR_META_DIR = '.editor'
 export const EDITOR_META_FILE = `${EDITOR_META_DIR}/meta.json`
 
 export const EditorMetaSchema = z.strictObject({
-  format: z.literal('wheel-game-editor-meta'),
+  format: z.literal('scattafrase-editor-meta'),
   version: z.literal(1),
   managed: z.strictObject({ phrases: z.boolean(), wheels: z.boolean() }),
   retired: z.strictObject({
@@ -33,7 +33,7 @@ export const EditorMetaSchema = z.strictObject({
 export type EditorMeta = z.infer<typeof EditorMetaSchema>
 
 export function emptyEditorMeta(): EditorMeta {
-  return { format: 'wheel-game-editor-meta', version: 1, managed: { phrases: false, wheels: false }, retired: { phrases: [], hints: [], wheels: [] } }
+  return { format: 'scattafrase-editor-meta', version: 1, managed: { phrases: false, wheels: false }, retired: { phrases: [], hints: [], wheels: [] } }
 }
 
 export type MetaRead = { ok: true; meta: EditorMeta; exists: boolean } | { ok: false; reason: string }

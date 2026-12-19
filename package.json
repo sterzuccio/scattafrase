@@ -1,5 +1,5 @@
 {
-  "name": "spinphrase",
+  "name": "scattafrase",
   "version": "2.0.0-rc.1",
   "license": "PolyForm-Noncommercial-1.0.0",
   "private": true,
@@ -42,11 +42,11 @@
     "test:gate": "node bootstrap/scripts/test-gate.mjs",
     "db:migrate": "node bootstrap/scripts/db.mjs migrate",
     "db:status": "node bootstrap/scripts/db.mjs status",
-    "backup": "node bootstrap/scripts/spinphrase.mjs backup",
-    "backup:list": "node bootstrap/scripts/spinphrase.mjs backups",
-    "backup:verify": "node bootstrap/scripts/spinphrase.mjs verify",
-    "restore": "node bootstrap/scripts/spinphrase.mjs restore",
-    "check": "node bootstrap/scripts/spinphrase.mjs check",
+    "backup": "node bootstrap/scripts/scattafrase.mjs backup",
+    "backup:list": "node bootstrap/scripts/scattafrase.mjs backups",
+    "backup:verify": "node bootstrap/scripts/scattafrase.mjs verify",
+    "restore": "node bootstrap/scripts/scattafrase.mjs restore",
+    "check": "node bootstrap/scripts/scattafrase.mjs check",
     "release:pack": "node packaging/release.mjs pack",
     "release:verify": "node packaging/release.mjs verify",
     "release:drill": "node scripts/release/drill.mjs",
@@ -91,10 +91,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sterzuccio/caccia-alla-frase.git"
+    "url": "git+https://github.com/sterzuccio/scattafrase.git"
   },
   "bugs": {
-    "url": "https://github.com/sterzuccio/caccia-alla-frase/issues"
+    "url": "https://github.com/sterzuccio/scattafrase/issues"
   },
-  "homepage": "https://github.com/sterzuccio/caccia-alla-frase#readme"
+  "homepage": "https://github.com/sterzuccio/scattafrase#readme"
 }

@@ -30,7 +30,7 @@ test('the editor asks for its password; a Host session does not open it; ESCI en
   await expect(page.getByTestId('content-tab-phrases')).toBeVisible()
   await expect(page.getByTestId('phrase-row').first()).toBeVisible()
   const cookies = await host.context.cookies()
-  const editorCookie = cookies.find((cookie) => cookie.name === 'wg_editor_session')
+  const editorCookie = cookies.find((cookie) => cookie.name === 'sf_editor_session')
   expect(editorCookie).toMatchObject({ httpOnly: true, sameSite: 'Strict', path: '/api/editor' })
   expect(await page.content()).not.toContain(E2E_EDITOR_PASSWORD)
 

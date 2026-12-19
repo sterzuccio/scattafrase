@@ -1,4 +1,4 @@
-# Caccia alla Frase · Guide de jeu
+# ScattaFrase · Guide de jeu
 
 [Italiano](../USER_GUIDE.md) · [English](../en/USER_GUIDE.md) · **Français** · [Español](../es/USER_GUIDE.md) · [Deutsch](../de/USER_GUIDE.md)
 
@@ -116,14 +116,14 @@ Pour mettre tout le monde en pause, terminez d’abord toute consonne, sélectio
 
 ## Gérer les contenus et arrêter le serveur
 
-Ouvrez `/contenuti` sur l’ordinateur serveur. Si vous définissez `SPINPHRASE_EDITOR_PASSWORD` dans `config.env` du dossier de données, redémarrez. Chaque appareil doit alors s’authentifier séparément dans l’éditeur. Gardez les réponses à l’abri des joueurs.
+Ouvrez `/contenuti` sur l’ordinateur serveur. Si vous définissez `SCATTAFRASE_EDITOR_PASSWORD` dans `config.env` du dossier de données, redémarrez. Chaque appareil doit alors s’authentifier séparément dans l’éditeur. Gardez les réponses à l’abri des joueurs.
 
 1. Choisissez la langue et le niveau. Saisissez une solution (200 caractères maximum, quatre lignes de 20 cases sans couper de mot), au moins une étiquette et jusqu’à dix indices de plus en plus précis. Désactiver une phrase l’exclut des tirages. La déplacer conserve son identifiant.
 2. Créez ou modifiez des roues de 64 secteurs maximum. La roue standard et la dernière roue utilisable sont protégées.
 3. Exportez d’abord votre bibliothèque. Prévisualisez un ensemble versionné, un fichier de phrases ou une roue. Pour un fichier de phrases, précisez la langue et le niveau. Si une entrée échoue, corrigez puis recommencez. Conservez les entrées existantes pour préserver vos modifications. Vérifiez les conflits avant de remplacer. Confirmez pour enregistrer. L’énigme en cours reste intacte, les tirages suivants tiennent compte des changements.
 4. L’éditeur garde les 20 dernières sauvegardes des contenus. Une restauration sauvegarde d’abord la bibliothèque actuelle. Pour les parties et les scores, faites une sauvegarde complète des données et arrêtez le serveur avant restauration.
 
-Le fichier `spinphrase-content.json` contient les phrases, indices et roues. Les parties et mots de passe en sont exclus. Le choix de traitement des conflits vaut pour tout le fichier. Une suppression demande confirmation et retire l’identifiant. Désactivez plutôt une phrase si vous pensez la réutiliser.
+Le fichier `scattafrase-content.json` contient les phrases, indices et roues. Les parties et mots de passe en sont exclus. Le choix de traitement des conflits vaut pour tout le fichier. Une suppression demande confirmation et retire l’identifiant. Désactivez plutôt une phrase si vous pensez la réutiliser.
 
 Pour quitter, appuyez sur Ctrl+C dans le terminal du serveur. Consultez le [guide d’exploitation](OPERATIONS.md) pour les services et la récupération.
 
@@ -143,4 +143,4 @@ Pour l’installation, le démarrage, un port occupé ou le dossier de données,
 
 ## Glossaire
 
-**Animateur (Host)** : la personne qui mène la partie ; elle voit la solution et juge les réponses. **Plateau (Board)** : l’affichage en lecture seule sur la télé. **Joueur (Player)** : une personne qui joue depuis son téléphone. **Serveur** : l’ordinateur ou le Raspberry Pi qui exécute Caccia alla Frase. **Salon (Lobby)** : la phase avant le début où les joueurs rejoignent. **Code de partie** : les 6 caractères affichés avec le QR. **Manche** : une phrase dans un mode. **Dossier de données** : le dossier du serveur qui contient les parties, les contenus, la configuration et les sauvegardes.
+**Animateur (Host)** : la personne qui mène la partie ; elle voit la solution et juge les réponses. **Plateau (Board)** : l’affichage en lecture seule sur la télé. **Joueur (Player)** : une personne qui joue depuis son téléphone. **Serveur** : l’ordinateur ou le Raspberry Pi qui exécute ScattaFrase. **Salon (Lobby)** : la phase avant le début où les joueurs rejoignent. **Code de partie** : les 6 caractères affichés avec le QR. **Manche** : une phrase dans un mode. **Dossier de données** : le dossier du serveur qui contient les parties, les contenus, la configuration et les sauvegardes.

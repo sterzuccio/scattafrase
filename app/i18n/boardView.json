@@ -119,7 +119,7 @@
   "used": ["Lettere usate","Used letters","Lettres jouées","Letras usadas","Gespielte Buchstaben"],
   "wins": ["Vince {who}","{who} wins","Victoire de {who}","Gana {who}","{who} gewinnt"],
   "scores": ["Punteggi","Scores","Scores","Puntuaciones","Punktestände"],
-  "tagline": ["Gira la ruota. Scopri le lettere. Risolvi la frase.","Spin the wheel. Reveal the letters. Solve the phrase.","Tourne la roue. Dévoile les lettres. Résous la phrase.","Gira la rueda. Descubre las letras. Resuelve la frase.","Dreh das Rad. Deck die Buchstaben auf. Löse den Satz."],
+  "tagline": ["Gira la ruota. Scopri le lettere. Indovina la frase.","Spin the wheel. Reveal the letters. Guess the phrase.","Tourne la roue. Dévoile les lettres. Devine la phrase.","Gira la rueda. Descubre las letras. Adivina la frase.","Dreh das Rad. Deck die Buchstaben auf. Errate den Satz."],
   "loading": ["Caricamento lobby…","Loading lobby…","Chargement du salon…","Cargando la sala…","Lobby wird geladen…"],
   "players": ["Giocatori nella lobby","Players in lobby","Joueurs dans le salon","Jugadores en la sala","Spieler in der Lobby"],
   "waiting": ["In attesa di giocatori…","Waiting for players…","En attente de joueurs…","Esperando jugadores…","Warten auf Spieler…"],

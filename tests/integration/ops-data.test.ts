@@ -31,7 +31,7 @@ afterEach(() => {
 })
 
 function start(dataDir: string, extra: Partial<Parameters<typeof startServerRuntime>[0]> = {}): ServerRuntime {
-  const runtime = startServerRuntime({ env: { NUXT_SESSION_SECRET: secret, SPINPHRASE_DATA_DIR: dataDir }, mode: 'production', cwd: temp.create(), migrations: sources, appVersion: '1.0.0-rc.1', logSink: () => {}, ...extra })
+  const runtime = startServerRuntime({ env: { NUXT_SESSION_SECRET: secret, SCATTAFRASE_DATA_DIR: dataDir }, mode: 'production', cwd: temp.create(), migrations: sources, appVersion: '1.0.0-rc.1', logSink: () => {}, ...extra })
   runtimes.push(runtime)
   return runtime
 }
@@ -41,7 +41,7 @@ function stop(runtime: ServerRuntime): void {
   runtimes.splice(runtimes.indexOf(runtime), 1)
 }
 
-const dbPath = (dataDir: string) => join(dataDir, 'spinphrase.sqlite')
+const dbPath = (dataDir: string) => join(dataDir, 'scattafrase.sqlite')
 
 /** An older installation: schema 7 with a game, plus content files and editor metadata. */
 function legacyInstallation(): string {
@@ -222,23 +222,23 @@ describe('full data backup and offline restore', () => {
     const restore = (path: string) => restoreDataBackup({ dataDir, databasePath: dbPath(dataDir), archivePath: path, appVersion: 't', migrations })
 
     // Corrupted bytes (sidecar no longer matches).
-    const corrupted = variant('spinphrase-data-c.tar.gz')
+    const corrupted = variant('scattafrase-data-c.tar.gz')
     writeFileSync(corrupted, Buffer.concat([archive.subarray(0, 40), Buffer.from('xx'), archive.subarray(42)]))
     writeFileSync(`${corrupted}.sha256`, readFileSync(backup.checksumFile))
     expect(() => restore(corrupted)).toThrow(/checksum mismatch/)
     // Missing sidecar.
-    const bare = variant('spinphrase-data-b.tar.gz')
+    const bare = variant('scattafrase-data-b.tar.gz')
     writeFileSync(bare, archive)
     expect(() => restore(bare)).toThrow(/Missing checksum file/)
     // Tampered manifest, resealed with a fresh checksum: manifest/content mismatch.
     const entries = readTarGz(archive)
     const manifest = JSON.parse(entries[0]!.content.toString())
     manifest.files.push({ path: 'content/wheels/extra.json', sha256: '0'.repeat(64), bytes: 1 })
-    const tampered = variant('spinphrase-data-t.tar.gz')
+    const tampered = variant('scattafrase-data-t.tar.gz')
     reseal(tampered, createTarGz([{ path: 'manifest.json', content: Buffer.from(JSON.stringify(manifest)) }, ...entries.slice(1)], 0))
     expect(() => restore(tampered)).toThrow(/does not match its manifest/)
     // Altered database bytes behind an unchanged manifest.
-    const altered = variant('spinphrase-data-a.tar.gz')
+    const altered = variant('scattafrase-data-a.tar.gz')
     reseal(altered, createTarGz(entries.map((entry) => (entry.path === 'database.sqlite' ? { path: entry.path, content: Buffer.concat([entry.content, Buffer.from('x')]) } : entry)), 0))
     expect(() => restore(altered)).toThrow(/damaged/)
     // Traversal entry (hand-made tar) and a symlink entry.
@@ -262,18 +262,18 @@ describe('full data backup and offline restore', () => {
     }
     const tar = gunzipSync(archive)
     const withEntry = (block: Buffer) => gzipSync(Buffer.concat([tar.subarray(0, tar.length - 1024), block, Buffer.alloc(1024)]))
-    const traversal = variant('spinphrase-data-x.tar.gz')
+    const traversal = variant('scattafrase-data-x.tar.gz')
     reseal(traversal, withEntry(header('../../outside.json', '0')))
     expect(() => restore(traversal)).toThrow(/Unsafe or damaged backup archive/)
-    const symlink = variant('spinphrase-data-s.tar.gz')
+    const symlink = variant('scattafrase-data-s.tar.gz')
     reseal(symlink, withEntry(header('content/wheels/link.json', '2', '/etc/passwd')))
     expect(() => restore(symlink)).toThrow(/Unsafe or damaged backup archive/)
     // A backup from a newer schema.
-    const newer = variant('spinphrase-data-n.tar.gz')
+    const newer = variant('scattafrase-data-n.tar.gz')
     reseal(newer, createTarGz([{ path: 'manifest.json', content: Buffer.from(JSON.stringify({ ...JSON.parse(entries[0]!.content.toString()), schemaVersion: LATEST + 1 })) }, ...entries.slice(1)], 0))
     expect(() => restore(newer)).toThrow(/newer database schema/)
     // A manifest that understates the schema of its database.
-    const understated = variant('spinphrase-data-u.tar.gz')
+    const understated = variant('scattafrase-data-u.tar.gz')
     reseal(understated, createTarGz([{ path: 'manifest.json', content: Buffer.from(JSON.stringify({ ...JSON.parse(entries[0]!.content.toString()), schemaVersion: LATEST - 1 })) }, ...entries.slice(1)], 0))
     expect(() => restore(understated)).toThrow(/does not match its database/)
     // Nothing was touched: no pre-restore backup, the original backup is still the only one.
@@ -311,7 +311,7 @@ describe('full data backup and offline restore', () => {
       error = caught
     }
     expect(error).toBeInstanceOf(DataBackupError)
-    expect((error as Error).message).toMatch(/rolled back, the data is unchanged\. The current state was saved first in spinphrase-data-.*-pre-restore\.tar\.gz\. simulated I\/O error/)
+    expect((error as Error).message).toMatch(/rolled back, the data is unchanged\. The current state was saved first in scattafrase-data-.*-pre-restore\.tar\.gz\. simulated I\/O error/)
     expect(readdirSync(dataDir).filter((name) => name.startsWith('.restore'))).toEqual([])
     expect(readdirSync(join(dataDir, 'wheels')).sort()).toEqual(['current.json', 'old.json'])
     runtime = start(dataDir)
@@ -410,7 +410,7 @@ describe('review round 1 regressions', () => {
       }
     })
     expect(midSwap).toBeInstanceOf(StartupError)
-    expect((midSwap as Error).message).toMatch(/Another Caccia alla Frase server is using this data directory/)
+    expect((midSwap as Error).message).toMatch(/Another ScattaFrase server is using this data directory/)
     expect(inspectServerLock(dataDir).state).toBe('free')
     stop(start(dataDir))
   })
@@ -444,14 +444,14 @@ describe('review round 1 regressions', () => {
     const dataDir = temp.create()
     const run = (env: Record<string, string>) => startError(() => startServerRuntime({ env: { NUXT_SESSION_SECRET: secret, ...env }, mode: 'production', cwd: app, migrations: sources, logSink: () => {} }))
     expect(run({}).message).toMatch(/bootstrap\/start/)
-    expect(run({ SPINPHRASE_DATA_DIR: join(app, 'data') }).message).toMatch(/fuori dalla cartella/)
-    expect(run({ SPINPHRASE_DATA_DIR: dataDir }).message).toMatch(/config\.env missing/)
+    expect(run({ SCATTAFRASE_DATA_DIR: join(app, 'data') }).message).toMatch(/fuori dalla cartella/)
+    expect(run({ SCATTAFRASE_DATA_DIR: dataDir }).message).toMatch(/config\.env missing/)
     writeFileSync(join(dataDir, 'config.env'), `NUXT_SESSION_SECRET=${secret}\n`)
-    expect(run({ SPINPHRASE_DATA_DIR: dataDir, SPINPHRASE_DB: join(dataDir, 'x.sqlite') }).message).toMatch(/SPINPHRASE_DB is not allowed/)
-    writeFileSync(join(dataDir, 'config.env'), `SPINPHRASE_DB=/elsewhere.sqlite\n`)
-    expect(run({ SPINPHRASE_DATA_DIR: dataDir }).message).toMatch(/non deve impostare SPINPHRASE_DB/)
+    expect(run({ SCATTAFRASE_DATA_DIR: dataDir, SCATTAFRASE_DB: join(dataDir, 'x.sqlite') }).message).toMatch(/SCATTAFRASE_DB is not allowed/)
+    writeFileSync(join(dataDir, 'config.env'), `SCATTAFRASE_DB=/elsewhere.sqlite\n`)
+    expect(run({ SCATTAFRASE_DATA_DIR: dataDir }).message).toMatch(/non deve impostare SCATTAFRASE_DB/)
     writeFileSync(join(dataDir, 'config.env'), `NUXT_SESSION_SECRET=${secret}\n`)
-    const runtime = startServerRuntime({ env: { NUXT_SESSION_SECRET: secret, SPINPHRASE_DATA_DIR: dataDir }, mode: 'production', cwd: app, migrations: sources, logSink: () => {} })
+    const runtime = startServerRuntime({ env: { NUXT_SESSION_SECRET: secret, SCATTAFRASE_DATA_DIR: dataDir }, mode: 'production', cwd: app, migrations: sources, logSink: () => {} })
     runtimes.push(runtime)
     expect(runtime.schemaVersion).toBe(LATEST)
   })
@@ -502,12 +502,12 @@ describe('review round 2 regressions', () => {
     expect(() => createDataBackup({ dataDir, databasePath: dbPath(dataDir), reason: 'manual', appVersion: 't' })).toThrow(RestoreInProgressError)
     const db = openDatabase(dbPath(dataDir))
     try {
-      expect(() => migrateWithBackup(db, { dataDir, databasePath: dbPath(dataDir), databaseExisted: true, migrations, appVersion: 't' })).toThrow(/interrupted data restore.*the state before it is in spinphrase-data-.*-pre-restore\.tar\.gz/)
+      expect(() => migrateWithBackup(db, { dataDir, databasePath: dbPath(dataDir), databaseExisted: true, migrations, appVersion: 't' })).toThrow(/interrupted data restore.*the state before it is in scattafrase-data-.*-pre-restore\.tar\.gz/)
     } finally {
       closeDatabase(db)
     }
     expect(schemaOf(dataDir)).toBe(7)
-    expect(startError(() => start(dataDir)).message).toMatch(/the state before it is in spinphrase-data-/)
+    expect(startError(() => start(dataDir)).message).toMatch(/the state before it is in scattafrase-data-/)
     const result = restoreDataBackup({ dataDir, databasePath: dbPath(dataDir), archivePath: backup.archive, appVersion: 't', migrations })
     expect(result.preRestoreBackup?.archive).toBe(before.archive)
     expect(listDataBackups(dataDir, LATEST).filter((item) => item.reason === 'pre-restore')).toHaveLength(1)

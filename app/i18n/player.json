@@ -101,7 +101,7 @@
   "funds": ["Credito insufficiente", "Insufficient funds", "Solde insuffisant", "Saldo insuficiente", "Zu wenig Guthaben"],
   "pickV": ["Scegli una vocale.", "Choose a vowel.", "Choisis une voyelle.", "Elige una vocal.", "Wähle einen Vokal."],
   "allUsed": ["Tutte le vocali sono già state usate.", "All vowels have been used.", "Toutes les voyelles ont été utilisées.", "Ya se han usado todas las vocales.", "Alle Vokale sind verbraucht."],
-  "joinTitle": ["Entra · Caccia alla Frase", "Join · Caccia alla Frase", "Rejoindre · Caccia alla Frase", "Entrar · Caccia alla Frase", "Beitreten · Caccia alla Frase"],
+  "joinTitle": ["Entra · ScattaFrase", "Join · ScattaFrase", "Rejoindre · ScattaFrase", "Entrar · ScattaFrase", "Beitreten · ScattaFrase"],
   "session": ["La sessione non è più valida: entra di nuovo nella partita.", "Session expired. Join the game again.", "Session expirée. Rejoins la partie.", "La sesión ha caducado. Vuelve a entrar en la partida.", "Sitzung abgelaufen. Tritt dem Spiel erneut bei."],
   "length": ["Il codice partita deve avere 6 caratteri.", "The game code must be 6 characters long.", "Le code de partie doit comporter 6 caractères.", "El código de partida debe tener 6 caracteres.", "Der Spielcode muss 6 Zeichen lang sein."],
   "pause": ["Pausa", "Paused", "Pause", "Pausa", "Pause"],

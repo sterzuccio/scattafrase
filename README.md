@@ -1,8 +1,8 @@
-# Caccia alla Frase
+# ScattaFrase
 
 **Italiano** · [English](docs/en/README.md) · [Français](docs/fr/README.md) · [Español](docs/es/README.md) · [Deutsch](docs/de/README.md)
 
-> Gira la ruota. Scopri le lettere. Risolvi la frase.
+> Gira la ruota. Scopri le lettere. Indovina la frase.
 
 Gioco di parole multigiocatore offline per TV, computer e smartphone, da giocare in rete locale.
 
@@ -10,12 +10,12 @@ Gioco di parole multigiocatore offline per TV, computer e smartphone, da giocare
 
 <!--
 Badge da attivare solo quando le risorse esistono (CI, release, licenza):
-[![CI](https://github.com/sterzuccio/caccia-alla-frase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/caccia-alla-frase/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/sterzuccio/caccia-alla-frase)](https://github.com/sterzuccio/caccia-alla-frase/releases)
+[![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/sterzuccio/scattafrase)](https://github.com/sterzuccio/scattafrase/releases)
 [![Licenza: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licenza-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
 -->
 
-Caccia alla Frase è un progetto indipendente con un proprio design: non è affiliato, sponsorizzato o approvato da programmi televisivi, emittenti o titolari di marchi.
+ScattaFrase è un progetto indipendente con un proprio design: non è affiliato, sponsorizzato o approvato da programmi televisivi, emittenti o titolari di marchi.
 
 [Download](#download) · [Installazione](#installazione) · [Come si gioca](#come-si-gioca) · [Documentazione](#documentazione) · [Segnalazioni](#segnalazioni-e-suggerimenti) · [Licenza](#licenza)
 
@@ -38,7 +38,7 @@ Caccia alla Frase è un progetto indipendente con un proprio design: non è affi
 
                          SERVER
                 computer o Raspberry Pi
-                 con Caccia alla Frase avviato
+                 con ScattaFrase avviato
                             |
           +-----------------+-----------------+
           |                 |                 |
@@ -77,7 +77,7 @@ Schermate reali con dati di esempio (interfaccia in italiano).
 
 ## Download
 
-Gli archivi di release (`spinphrase-<versione>.tar.gz` con il file `SHA256SUMS`) saranno elencati nella pagina [Releases](https://github.com/sterzuccio/caccia-alla-frase/releases) non appena disponibili. Finché non è pubblicata una release, il gioco si può preparare dai sorgenti (vedi sotto).
+Gli archivi di release (`scattafrase-<versione>.tar.gz` con il file `SHA256SUMS`) saranno elencati nella pagina [Releases](https://github.com/sterzuccio/scattafrase/releases) non appena disponibili. Finché non è pubblicata una release, il gioco si può preparare dai sorgenti (vedi sotto).
 
 ## Installazione
 
@@ -95,9 +95,9 @@ Con l'archivio e `SHA256SUMS` nella stessa cartella (Linux; su macOS usa `shasum
 
 ```bash
 sha256sum -c SHA256SUMS &&
-  mkdir -p "$HOME/spinphrase" &&
-  tar -xzf spinphrase-<versione>.tar.gz -C "$HOME/spinphrase" &&
-  cd "$HOME/spinphrase/spinphrase-<versione>" &&
+  mkdir -p "$HOME/scattafrase" &&
+  tar -xzf scattafrase-<versione>.tar.gz -C "$HOME/scattafrase" &&
+  cd "$HOME/scattafrase/scattafrase-<versione>" &&
   ./bootstrap/install.sh &&
   ./bootstrap/start.sh
 ```
@@ -107,11 +107,11 @@ Per gli avvii successivi basta `./bootstrap/start.sh` dalla stessa cartella. Per
 ### Dai sorgenti
 
 ```bash
-git clone https://github.com/sterzuccio/caccia-alla-frase.git
-cd caccia-alla-frase
+git clone https://github.com/sterzuccio/scattafrase.git
+cd scattafrase
 npm ci --omit=dev --no-audit --no-fund
 npm run release:pack
-npm run release:verify -- dist/spinphrase-<versione>.tar.gz
+npm run release:verify -- dist/scattafrase-<versione>.tar.gz
 cd dist
 ```
 
@@ -129,7 +129,7 @@ Sul computer del server si può usare `localhost`; sugli altri dispositivi serve
 
 ## Catalogo disponibile
 
-Il catalogo fornito è **solo italiano**: 3.000 frasi, ciascuna con quattro suggerimenti, in 30 categorie e tre livelli di difficoltà. Con la pagina **Contenuti** si possono aggiungere frasi e ruote proprie, in altre lingue comprese; il catalogo italiano è l'unico distribuito. Informazioni e perimetro dei diritti: [catalogo](https://github.com/sterzuccio/caccia-alla-frase/blob/main/docs/content/README.md).
+Il catalogo fornito è **solo italiano**: 3.000 frasi, ciascuna con quattro suggerimenti, in 30 categorie e tre livelli di difficoltà. Con la pagina **Contenuti** si possono aggiungere frasi e ruote proprie, in altre lingue comprese; il catalogo italiano è l'unico distribuito. Informazioni e perimetro dei diritti: [catalogo](https://github.com/sterzuccio/scattafrase/blob/main/docs/content/README.md).
 
 ## Documentazione
 
@@ -160,20 +160,20 @@ Una serata completa con TV e telefoni reali non è ancora stata validata. Le seg
 
 ## Segnalazioni e suggerimenti
 
-Per un malfunzionamento, una proposta, un suggerimento, un errore nel catalogo o nella documentazione apri una [segnalazione](https://github.com/sterzuccio/caccia-alla-frase/issues/new/choose) con il modulo adatto. Indica versione (da `/api/health`), sistema, browser, dispositivo e modalità di gioco. Non allegare password, token, database, backup, `config.env` o indirizzi privati.
+Per un malfunzionamento, una proposta, un suggerimento, un errore nel catalogo o nella documentazione apri una [segnalazione](https://github.com/sterzuccio/scattafrase/issues/new/choose) con il modulo adatto. Indica versione (da `/api/health`), sistema, browser, dispositivo e modalità di gioco. Non allegare password, token, database, backup, `config.env` o indirizzi privati.
 
 ## Sicurezza
 
-- Usa Caccia alla Frase solo in una **rete locale fidata**. Non è pensato per essere esposto a Internet: niente inoltro delle porte sul router, tunnel o accessi remoti.
+- Usa ScattaFrase solo in una **rete locale fidata**. Non è pensato per essere esposto a Internet: niente inoltro delle porte sul router, tunnel o accessi remoti.
 - Non ci sono account: chi è nella rete e conosce l'indirizzo può aprire Board e lobby; l'identità di Host e giocatori è decisa dal server con sessioni nel browser.
-- L'editor dei contenuti senza `SPINPHRASE_EDITOR_PASSWORD` si apre solo dal computer del server; con la password (almeno 10 caratteri) serve l'accesso ovunque. Con un proxy inverso locale imposta prima la password.
+- L'editor dei contenuti senza `SCATTAFRASE_EDITOR_PASSWORD` si apre solo dal computer del server; con la password (almeno 10 caratteri) serve l'accesso ovunque. Con un proxy inverso locale imposta prima la password.
 - `config.env` contiene il segreto delle sessioni e i backup contengono dati di gioco: non pubblicarli.
 
-Per segnalare una vulnerabilità usa la segnalazione privata di GitHub (Private Vulnerability Reporting, quando abilitata), senza aprire una segnalazione pubblica: vedi [SECURITY.md](https://github.com/sterzuccio/caccia-alla-frase/blob/main/SECURITY.md).
+Per segnalare una vulnerabilità usa la segnalazione privata di GitHub (Private Vulnerability Reporting, quando abilitata), senza aprire una segnalazione pubblica: vedi [SECURITY.md](https://github.com/sterzuccio/scattafrase/blob/main/SECURITY.md).
 
 ## Contribuire
 
-In questa prima fase sono benvenute segnalazioni, proposte e suggerimenti. I contributi esterni di codice, catalogo e traduzioni non sono ordinariamente accettati. Dettagli in [CONTRIBUTING.md](https://github.com/sterzuccio/caccia-alla-frase/blob/main/CONTRIBUTING.md).
+In questa prima fase sono benvenute segnalazioni, proposte e suggerimenti. I contributi esterni di codice, catalogo e traduzioni non sono ordinariamente accettati. Dettagli in [CONTRIBUTING.md](https://github.com/sterzuccio/scattafrase/blob/main/CONTRIBUTING.md).
 
 ## Sviluppo
 
@@ -189,7 +189,7 @@ Il server di sviluppo non va esposto fuori dalla rete locale.
 
 ## Licenza
 
-Caccia alla Frase è **source-available per uso non commerciale** con la licenza **PolyForm Noncommercial 1.0.0** (non è una licenza open source approvata OSI). L'uso commerciale richiede un'autorizzazione separata del titolare. Testo completo: [`LICENSE`](LICENSE); dettagli e perimetro: [`NOTICE.md`](NOTICE.md). Le dipendenze di terze parti mantengono le proprie licenze: [`docs/THIRD_PARTY_LICENSES.md`](docs/THIRD_PARTY_LICENSES.md).
+ScattaFrase è **source-available per uso non commerciale** con la licenza **PolyForm Noncommercial 1.0.0** (non è una licenza open source approvata OSI). L'uso commerciale richiede un'autorizzazione separata del titolare. Testo completo: [`LICENSE`](LICENSE); dettagli e perimetro: [`NOTICE.md`](NOTICE.md). Le dipendenze di terze parti mantengono le proprie licenze: [`docs/THIRD_PARTY_LICENSES.md`](docs/THIRD_PARTY_LICENSES.md).
 
 Il catalogo originale di frasi e indizi e gli altri componenti originali sono offerti con la stessa licenza, entro i diritti effettivamente detenuti dal titolare, che può concedere licenze commerciali separate. Restano fuori fatti, materiale di pubblico dominio, proverbi tradizionali, titoli e nomi propri, materiali di terzi, font e icone. Nessuna licenza sui marchi è concessa.
 

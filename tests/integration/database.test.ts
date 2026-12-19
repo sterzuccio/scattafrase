@@ -42,7 +42,7 @@ const temp = useTempDirs()
 const open: SqliteDatabase[] = []
 
 function openTempDatabase(): { db: SqliteDatabase; path: string } {
-  const path = join(temp.create(), 'nested', 'spinphrase.sqlite')
+  const path = join(temp.create(), 'nested', 'scattafrase.sqlite')
   const db = openDatabase(path)
   open.push(db)
   return { db, path }
@@ -217,7 +217,7 @@ describe('test database cleanup', () => {
     const { db, path } = openTempDatabase()
     applyMigrations(db, migrations)
     leftover = join(path, '..', '..')
-    expect(readdirSync(join(path, '..'))).toEqual(expect.arrayContaining(['spinphrase.sqlite']))
+    expect(readdirSync(join(path, '..'))).toEqual(expect.arrayContaining(['scattafrase.sqlite']))
   })
 
   it('removes the temp directory after the test', () => {

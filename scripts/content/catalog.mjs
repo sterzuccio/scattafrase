@@ -83,7 +83,7 @@ for (const language of languages) {
     assert.deepEqual(read(reportPath), report)
     if (command === 'bundle') {
       mkdirSync('dist/content', { recursive: true })
-      writeFileSync('dist/content/spinphrase-content.' + language + '.json', JSON.stringify(source) + '\n')
+      writeFileSync('dist/content/scattafrase-content.' + language + '.json', JSON.stringify(source) + '\n')
     }
   }
   console.log(language, stats, 'short pools', short.length, 'commit bytes', size)

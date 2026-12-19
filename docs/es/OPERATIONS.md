@@ -1,10 +1,10 @@
-# Administrar Caccia alla Frase
+# Administrar ScattaFrase
 
 [Italiano](../OPERATIONS.md) · [English](../en/OPERATIONS.md) · [Français](../fr/OPERATIONS.md) · **Español** · [Deutsch](../de/OPERATIONS.md)
 
 [Resumen](README.md) · [Instalación](INSTALL.md) · [Jugar](USER_GUIDE.md)
 
-Ejecuta los comandos en la carpeta de la aplicación instalada. Usa `npm.cmd` en PowerShell. Si cambias la carpeta de datos, define `SPINPHRASE_DATA_DIR` o añade `--data-dir` con la ruta absoluta a cada comando. En npm coloca las opciones después de `--`, por ejemplo `npm run backup -- --data-dir "/srv/spinphrase-data"`.
+Ejecuta los comandos en la carpeta de la aplicación instalada. Usa `npm.cmd` en PowerShell. Si cambias la carpeta de datos, define `SCATTAFRASE_DATA_DIR` o añade `--data-dir` con la ruta absoluta a cada comando. En npm coloca las opciones después de `--`, por ejemplo `npm run backup -- --data-dir "/srv/scattafrase-data"`.
 
 ## 1. Inicio, estado y parada
 
@@ -13,7 +13,7 @@ Ejecuta los comandos en la carpeta de la aplicación instalada. Usa `npm.cmd` en
 - `npm run check` — `/api/health`
 - Ctrl+C / SIGTERM
 
-La comprobación verifica versión, esquema y base de datos. Si el servidor está parado, arranca uno temporal en `127.0.0.1`, lo prueba y lo detiene. **Esto puede migrar la base de datos.** Al volver a una versión anterior, haz la comprobación desde la carpeta antigua. Una parada normal consolida el WAL de SQLite y libera el bloqueo. `SPINPHRASE_LOG_LEVEL` regula los registros de la terminal y systemd.
+La comprobación verifica versión, esquema y base de datos. Si el servidor está parado, arranca uno temporal en `127.0.0.1`, lo prueba y lo detiene. **Esto puede migrar la base de datos.** Al volver a una versión anterior, haz la comprobación desde la carpeta antigua. Una parada normal consolida el WAL de SQLite y libera el bloqueo. `SCATTAFRASE_LOG_LEVEL` regula los registros de la terminal y systemd.
 
 Solo se admite un servidor por carpeta de datos. Tras un fallo el inicio suele recuperar `.server.lock`. Elimina un bloqueo persistente solo tras confirmar que no hay servidor, instalación, migración ni restauración en curso. Si se interrumpió la recuperación, realiza las mismas comprobaciones y ejecuta `rmdir .server.lock.reclaim` en la carpeta de datos. Si no está vacía, detente e inspecciónala.
 
@@ -29,11 +29,11 @@ npm run backup:verify -- BACKUP_ID
 
 La copia en caliente obtiene una instantánea coherente de SQLite, verifica su integridad e incluye programas desde el esquema 11, contenidos gestionados, metadatos y copias del editor. Un manifiesto recoge las versiones y huellas. Se excluyen `config.env`, bloqueos, temporales y copias completas anteriores. Protege los secretos por separado. Si queda pendiente una escritura del editor tras varios intentos, reinicia el servidor y repite.
 
-Copia los archivos importantes de `backups/data/` a un almacenamiento externo seguro **junto con su `.sha256`**. Los nombres empiezan por `spinphrase-data-` e incluyen un identificador UTC y el motivo. Se conservan las diez últimas copias `manual` y `pre-restore`. Las copias `pre-migration` nunca se purgan automáticamente. Si falla la copia obligatoria se bloquea la migración.
+Copia los archivos importantes de `backups/data/` a un almacenamiento externo seguro **junto con su `.sha256`**. Los nombres empiezan por `scattafrase-data-` e incluyen un identificador UTC y el motivo. Se conservan las diez últimas copias `manual` y `pre-restore`. Las copias `pre-migration` nunca se purgan automáticamente. Si falla la copia obligatoria se bloquea la migración.
 
 ## 3. Restaurar con el servidor detenido
 
-Detén el servidor con Ctrl+C o `sudo systemctl stop spinphrase`. Primero simula sin escribir. Revisa los cambios previstos antes de confirmar por separado.
+Detén el servidor con Ctrl+C o `sudo systemctl stop scattafrase`. Primero simula sin escribir. Revisa los cambios previstos antes de confirmar por separado.
 
 ```bash
 npm run restore -- BACKUP_ID
@@ -60,24 +60,24 @@ Detén el servidor nuevo. Desde su carpeta ejecuta `npm run backup:list` y resta
 Instala primero de forma normal y detén el servidor en primer plano. Como usuario sin privilegios propietario de los datos, genera la unidad desde la aplicación. Puedes añadir `--user` y `--data-dir` antes de la redirección.
 
 ```bash
-node bootstrap/scripts/spinphrase.mjs service > spinphrase.service
+node bootstrap/scripts/scattafrase.mjs service > scattafrase.service
 ```
 
 Revisa la ruta absoluta de Node y el usuario. Los secretos proceden de `config.env`. La unidad limita las escrituras a la carpeta de datos, se detiene con SIGTERM y solo reinicia tras un fallo. Para activarla ejecuta estos comandos.
 
 ```bash
-sudo install -m 0644 spinphrase.service /etc/systemd/system/spinphrase.service
+sudo install -m 0644 scattafrase.service /etc/systemd/system/scattafrase.service
 sudo systemctl daemon-reload
-sudo systemctl enable spinphrase
-sudo systemctl start spinphrase
-systemctl status spinphrase
+sudo systemctl enable scattafrase
+sudo systemctl start scattafrase
+systemctl status scattafrase
 ```
 
-Consulta `journalctl -u spinphrase -f`. Tras cinco fallos en diez minutos, corrige la causa, ejecuta `sudo systemctl reset-failed spinphrase` y vuelve a arrancar. Regenera la unidad si cambian las rutas de la aplicación, Node o los datos. Para quitar solo el servicio usa estos comandos.
+Consulta `journalctl -u scattafrase -f`. Tras cinco fallos en diez minutos, corrige la causa, ejecuta `sudo systemctl reset-failed scattafrase` y vuelve a arrancar. Regenera la unidad si cambian las rutas de la aplicación, Node o los datos. Para quitar solo el servicio usa estos comandos.
 
 ```bash
-sudo systemctl disable --now spinphrase
-sudo rm /etc/systemd/system/spinphrase.service
+sudo systemctl disable --now scattafrase
+sudo rm /etc/systemd/system/scattafrase.service
 sudo systemctl daemon-reload
 ```
 
@@ -87,7 +87,7 @@ El servicio solo arranca el servidor. Crea una partida desde el móvil del prese
 
 ## 8. Traslado de datos y acceso privado
 
-Detén el servidor y mueve toda la carpeta con `config.env` y `backups/`. Usa la nueva ruta en cada comando y regenera la unidad systemd si procede. Limita el servidor a una red local de confianza y protege la configuración. Sin contraseña del editor evita un proxy inverso local. Si solo aparecen direcciones locales, revisa la red y `SPINPHRASE_PUBLIC_URL`. En el móvil, `localhost` apunta al propio móvil.
+Detén el servidor y mueve toda la carpeta con `config.env` y `backups/`. Usa la nueva ruta en cada comando y regenera la unidad systemd si procede. Limita el servidor a una red local de confianza y protege la configuración. Sin contraseña del editor evita un proxy inverso local. Si solo aparecen direcciones locales, revisa la red y `SCATTAFRASE_PUBLIC_URL`. En el móvil, `localhost` apunta al propio móvil.
 
 ## Actualizar con un catálogo personal
 

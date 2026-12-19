@@ -9,7 +9,7 @@ npm run content:validate
 npm run content:bundle
 ```
 
-Per ogni lingua presente si ottiene `dist/content/spinphrase-content.<lingua>.json`. In Contenuti → Import/Export scegliere il file della lingua desiderata. Il bundle v1 contiene solo frasi; le ruote restano invariate. Licenza e perimetro dei diritti sono in [it/README.md](it/README.md).
+Per ogni lingua presente si ottiene `dist/content/scattafrase-content.<lingua>.json`. In Contenuti → Import/Export scegliere il file della lingua desiderata. Il bundle v1 contiene solo frasi; le ruote restano invariate. Licenza e perimetro dei diritti sono in [it/README.md](it/README.md).
 
 - [Regole editoriali](EDITORIAL_GUIDELINES.md)
 - [Governance e aggiornamento dei conteggi](DATASET_GOVERNANCE.md)

@@ -123,7 +123,7 @@ const previewGroups = computed(() => {
       <p class="text-sm text-wg-text-secondary">
         {{ $t('editor.exportHelp') }}
       </p>
-      <UButton to="/api/editor/export" external download="spinphrase-content.json" variant="outline" color="neutral" class="wg-touch-target max-w-full self-start whitespace-normal [overflow-wrap:anywhere]" data-testid="content-export">
+      <UButton to="/api/editor/export" external download="scattafrase-content.json" variant="outline" color="neutral" class="wg-touch-target max-w-full self-start whitespace-normal [overflow-wrap:anywhere]" data-testid="content-export">
         <Download class="h-4 w-4" aria-hidden="true" />{{ $t('editor.download') }}
       </UButton>
     </div>

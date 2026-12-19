@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Linux container qualification. Test
-# tooling only: Docker is never a distribution format of Caccia alla Frase.
+# tooling only: Docker is never a distribution format of ScattaFrase.
 #
 #   packaging/qualify/containers.sh <dist-dir> <arm64|amd64> <evidence-dir>
 #
@@ -19,7 +19,7 @@ mkdir -p "$EVIDENCE"
 EVIDENCE="$(cd "$EVIDENCE" && pwd)"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IMAGE="${QUALIFY_IMAGE:-node:24-bookworm}"
-NAME="spinphrase-qualify-$PLATFORM-$$"
+NAME="scattafrase-qualify-$PLATFORM-$$"
 OUT="$EVIDENCE/linux-$PLATFORM"
 mkdir -p "$OUT"
 
@@ -45,7 +45,7 @@ if [ "$INSTALL" = 0 ]; then
   RUNTIME=$?
 fi
 set -e
-docker exec "$NAME" bash -c 'cd /home/node/qual && tar -cf - --exclude=./spinphrase *.log *.env *.service 2> /dev/null' | tar -xf - -C "$OUT" || true
+docker exec "$NAME" bash -c 'cd /home/node/qual && tar -cf - --exclude=./scattafrase *.log *.env *.service 2> /dev/null' | tar -xf - -C "$OUT" || true
 cat "$OUT/results.env" 2> /dev/null || true
 FAILED=0
 if [ ! -s "$OUT/results.env" ] || grep -q '=FAIL' "$OUT/results.env"; then FAILED=1; fi

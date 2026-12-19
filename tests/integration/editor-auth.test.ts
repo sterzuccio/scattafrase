@@ -54,7 +54,7 @@ describe('editor access without a password', () => {
 
 describe('editor access with a password', () => {
   it('needs the dedicated editor session for every request, also from the server machine', async () => {
-    const server = await start({ SPINPHRASE_EDITOR_PASSWORD: PASSWORD })
+    const server = await start({ SCATTAFRASE_EDITOR_PASSWORD: PASSWORD })
     const game = await createGame(server)
     expect(await http(server, 'GET', '/api/editor/session')).toMatchObject({ status: 200, body: { access: 'locked', passwordConfigured: true } })
     expect(await http(server, 'GET', '/api/editor/content')).toMatchObject({ status: 401, body: { error: { code: 'EDITOR_LOCKED' } } })
@@ -66,7 +66,7 @@ describe('editor access with a password', () => {
 
     const login = await http(server, 'POST', '/api/editor/login', { headers: LAN, body: { password: PASSWORD } })
     expect(login).toMatchObject({ status: 200, body: { access: 'unlocked', passwordConfigured: true } })
-    expect(login.setCookie).toMatch(/^wg_editor_session=[A-Za-z0-9_-]{43}; Max-Age=43200; Path=\/api\/editor; HttpOnly; SameSite=Strict$/)
+    expect(login.setCookie).toMatch(/^sf_editor_session=[A-Za-z0-9_-]{43}; Max-Age=43200; Path=\/api\/editor; HttpOnly; SameSite=Strict$/)
     const editorCookie = cookiePair(login.setCookie)
     const token = editorCookie.split('=')[1] as string
 
@@ -81,7 +81,7 @@ describe('editor access with a password', () => {
 
     const logout = await http(server, 'POST', '/api/editor/logout', { cookie: editorCookie, headers: LAN, body: {} })
     expect(logout).toMatchObject({ status: 200, body: { access: 'locked' } })
-    expect(logout.setCookie).toMatch(/^wg_editor_session=; Max-Age=0;/)
+    expect(logout.setCookie).toMatch(/^sf_editor_session=; Max-Age=0;/)
     expect((await http(server, 'GET', '/api/editor/content', { cookie: editorCookie, headers: LAN })).status).toBe(401)
 
     const logged = JSON.stringify(server.logs)
@@ -90,7 +90,7 @@ describe('editor access with a password', () => {
   })
 
   it('re-checks access after the body is read: a session ended meanwhile never writes', async () => {
-    const server = await start({ SPINPHRASE_EDITOR_PASSWORD: PASSWORD })
+    const server = await start({ SCATTAFRASE_EDITOR_PASSWORD: PASSWORD })
     const login = await http(server, 'POST', '/api/editor/login', { body: { password: PASSWORD } })
     const token = cookiePair(login.setCookie).split('=')[1] as string
     const request = { method: 'POST', path: 'phrases/create', ip: '192.168.50.30', host: '127.0.0.1', protocol: 'http' as const, contentType: 'application/json', editorToken: token }
@@ -102,7 +102,7 @@ describe('editor access with a password', () => {
   })
 
   it('limits password attempts per address', async () => {
-    const server = await start({ SPINPHRASE_EDITOR_PASSWORD: PASSWORD })
+    const server = await start({ SCATTAFRASE_EDITOR_PASSWORD: PASSWORD })
     const codes: number[] = []
     for (let attempt = 0; attempt < 7; attempt++) codes.push((await http(server, 'POST', '/api/editor/login', { headers: LAN, body: { password: `guess-${attempt}-xxxxxx` } })).status)
     expect(codes).toEqual([401, 401, 401, 401, 401, 429, 429])

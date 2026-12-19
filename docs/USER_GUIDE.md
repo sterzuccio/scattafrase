@@ -1,8 +1,8 @@
-# Caccia alla Frase — Guida Utente
+# ScattaFrase — Guida Utente
 
 **Italiano** · [English](en/USER_GUIDE.md) · [Français](fr/USER_GUIDE.md) · [Español](es/USER_GUIDE.md) · [Deutsch](de/USER_GUIDE.md)
 
-Questa guida descrive Caccia alla Frase 2.0.0-rc.1. È pensata per chi organizza una serata di gioco e per chi conduce, senza bisogno di conoscenze tecniche.
+Questa guida descrive ScattaFrase 2.0.0-rc.1. È pensata per chi organizza una serata di gioco e per chi conduce, senza bisogno di conoscenze tecniche.
 
 - Prima installazione del gioco sul computer o sul Raspberry Pi: [INSTALL.md](INSTALL.md).
 - Avvio automatico, backup, ripristino, aggiornamenti: [OPERATIONS.md](OPERATIONS.md).
@@ -36,11 +36,11 @@ Per interrompere la serata **prima mettete in pausa**, poi salvate. Riaprite Hos
 
 Le sezioni sulla conduzione a voce, sui giudizi e sui comandi riservati al presentatore descrivono il percorso manuale, che resta quello predefinito.
 
-## 1. Cos'è Caccia alla Frase
+## 1. Cos'è ScattaFrase
 
-Caccia alla Frase è un gioco da festa con ruota e frasi da indovinare, per giocare insieme nella stessa stanza:
+ScattaFrase è un gioco da festa con ruota e frasi da indovinare, per giocare insieme nella stessa stanza:
 
-- un **server**, cioè un computer o un Raspberry Pi su cui gira Caccia alla Frase, tiene la partita;
+- un **server**, cioè un computer o un Raspberry Pi su cui gira ScattaFrase, tiene la partita;
 - il **Board** è il tabellone sulla TV, che tutti guardano;
 - l'**Host** è chi conduce: crea la partita, prepara le manche, giudica le risposte;
 - i **giocatori** (Player) giocano dal proprio smartphone.
@@ -51,7 +51,7 @@ Board, Host e giocatori usano solo il **browser** (Chrome, Safari, Firefox, Edge
 
 | Ruolo | Dispositivo | Cosa fa |
 |---|---|---|
-| **Server** | un computer (macOS, Linux) o un Raspberry Pi 4/5 con Caccia alla Frase installato | esegue il gioco e conserva partite, punteggi e contenuti |
+| **Server** | un computer (macOS, Linux) o un Raspberry Pi 4/5 con ScattaFrase installato | esegue il gioco e conserva partite, punteggi e contenuti |
 | **Board** | una TV o un monitor con un browser, oppure collegato via HDMI a un computer o al Raspberry Pi | mostra il tabellone: frase, ruota, turni, punteggi |
 | **Host** | un telefono, un tablet o un computer | conduce la partita e vede la soluzione |
 | **Giocatori** | uno smartphone o tablet a testa | entrano nella partita e giocano |
@@ -64,7 +64,7 @@ Servono inoltre:
 - almeno **un giocatore** per avviare la partita;
 - le **frasi** da indovinare: la versione 2.0.0-rc.1 propone 3.000 frasi italiane. Puoi aggiungere le tue dalla pagina **Contenuti** (a mano o importando un file, [sezione 20](#20-gestire-frasi-suggerimenti-e-ruote--contenuti)).
 
-## 3. Avviare Caccia alla Frase
+## 3. Avviare ScattaFrase
 
 Se il gioco non è ancora installato, segui prima [INSTALL.md](INSTALL.md).
 
@@ -79,7 +79,7 @@ Sul server, dalla cartella del gioco:
 Il gioco stampa gli indirizzi da usare, per esempio:
 
 ```text
-Caccia alla Frase 2.0.0-rc.1
+ScattaFrase 2.0.0-rc.1
   Host (regia):      http://192.168.1.50:3000/host
   Board (schermo):   http://192.168.1.50:3000/board
   Join (giocatori):  http://192.168.1.50:3000/join
@@ -563,7 +563,7 @@ La pagina **Contenuti** è l'editor delle frasi, dei loro suggerimenti e delle r
 L'editor mostra tutte le soluzioni, per questo è protetto.
 
 - **Senza password** (situazione iniziale): si apre solo dal computer che esegue il gioco, all'indirizzo `http://localhost:3000/contenuti` stampato all'avvio (oppure con il pulsante **Contenuti** della pagina iniziale aperta su quel computer). Dagli altri dispositivi compare **Solo dal computer del gioco**.
-- **Con la password**: chi gestisce l'installazione imposta `SPINPHRASE_EDITOR_PASSWORD` (almeno 10 caratteri) nel file `config.env` della directory dati e riavvia il gioco (vedi [INSTALL.md](INSTALL.md#5-la-directory-dati)). Da quel momento l'editor si apre da qualunque dispositivo della rete, compreso il computer del gioco, con **Accesso all'editor**: scrivi la **Password** e premi **ACCEDI**. **ESCI** chiude l'accesso. L'accesso scade dopo 2 ore di inattività (al massimo dopo 12 ore) e a ogni riavvio del server.
+- **Con la password**: chi gestisce l'installazione imposta `SCATTAFRASE_EDITOR_PASSWORD` (almeno 10 caratteri) nel file `config.env` della directory dati e riavvia il gioco (vedi [INSTALL.md](INSTALL.md#5-la-directory-dati)). Da quel momento l'editor si apre da qualunque dispositivo della rete, compreso il computer del gioco, con **Accesso all'editor**: scrivi la **Password** e premi **ACCEDI**. **ESCI** chiude l'accesso. L'accesso scade dopo 2 ore di inattività (al massimo dopo 12 ore) e a ogni riavvio del server.
 
 Essere Host non dà accesso all'editor: sono due cose separate.
 
@@ -595,7 +595,7 @@ Una nuova installazione include 1.050 frasi facili, 1.350 medie e 600 difficili.
 
 ### Import ed Export
 
-- **Esporta**: **Scarica spinphrase-content.json** crea un unico file con tutte le frasi, i suggerimenti e le ruote. Il file non contiene password né partite.
+- **Esporta**: **Scarica scattafrase-content.json** crea un unico file con tutte le frasi, i suggerimenti e le ruote. Il file non contiene password né partite.
 - **Importa**: **Scegli il file** (un pacchetto esportato, un file di frasi di una lingua e difficoltà, oppure una ruota), poi **Anteprima**. Per un file di frasi si scelgono **Lingua di destinazione** e **Difficoltà di destinazione**. Nulla cambia finché non confermi.
   - L'anteprima conta frasi e ruote nuove e già presenti. Se anche un solo elemento non è valido compare "Import rifiutato: nessuna modifica. Correggi il file e riprova." con l'elenco degli errori: l'import è tutto o niente.
   - Se alcuni identificativi esistono già, si sceglie una volta per tutto l'import: **MANTIENI ESISTENTI** (gli elementi già presenti restano come sono) oppure **SOSTITUISCI** (vengono sostituiti da quelli del file).
@@ -619,7 +619,7 @@ Esempio: il gioco è installato su un computer (o su un Raspberry Pi), il Board 
 
 **Prima della serata** verifica in **Contenuti** la disponibilità per ogni filtro (almeno una per ogni manche che vuoi giocare; vedi la [sezione 20](#20-gestire-frasi-suggerimenti-e-ruote--contenuti)).
 
-1. **Avvia Caccia alla Frase.** Sul server esegui `./bootstrap/start.sh` e annota gli indirizzi **Host**, **Board** e **Join** (sezione 3).
+1. **Avvia ScattaFrase.** Sul server esegui `./bootstrap/start.sh` e annota gli indirizzi **Host**, **Board** e **Join** (sezione 3).
 2. **Apri il Board.** Sul browser della TV apri l'indirizzo **Board** e lascialo aperto: aspetta il codice della partita.
 3. **Apri l'Host.** Sul portatile apri l'indirizzo **Host**: compare **Nuova partita**.
 4. **Crea la partita.** Premi **CREA PARTITA**. Compaiono il codice (per esempio `K7MPQ2`), il QR e il link. Sulla TV scrivi il codice nel campo **Codice partita** e premi **Apri lobby**: il Board mostra il QR. Metti il Board a schermo intero.
@@ -662,10 +662,10 @@ Esempio: il gioco è installato su un computer (o su un Raspberry Pi), il Board 
 | Problema | Cosa controllare |
 |---|---|
 | Il telefono non apre la pagina Join o il QR | Il telefono deve essere nello **stesso Wi-Fi** del server (non sulla rete mobile, non su una rete "ospiti" che isola i dispositivi). Prova ad aprire a mano l'indirizzo **Join** stampato all'avvio. Se il pannello Host mostra "Nessuna rete locale rilevata", il server non è in rete. Firewall: [INSTALL.md](INSTALL.md#firewall-e-rete) |
-| Il QR non si apre | Inquadralo con la fotocamera e tocca il link proposto; in alternativa apri l'indirizzo **Join** e digita il codice. Se il QR apre un indirizzo che il telefono non raggiunge (per esempio un nome del computer sconosciuto ai telefoni), chi gestisce l'installazione può impostare `SPINPHRASE_PUBLIC_URL` ([INSTALL.md](INSTALL.md#5-la-directory-dati)) |
+| Il QR non si apre | Inquadralo con la fotocamera e tocca il link proposto; in alternativa apri l'indirizzo **Join** e digita il codice. Se il QR apre un indirizzo che il telefono non raggiunge (per esempio un nome del computer sconosciuto ai telefoni), chi gestisce l'installazione può impostare `SCATTAFRASE_PUBLIC_URL` ([INSTALL.md](INSTALL.md#5-la-directory-dati)) |
 | Il Board non si collega o resta sulla richiesta del codice | Controlla il codice (6 caratteri, sopra il QR nel pannello Host). Se compare "Partita non trovata o non più disponibile." il codice è sbagliato. Se la TV non raggiunge l'indirizzo, vale quanto detto per i telefoni |
 | "Server non raggiungibile" o "Connessione persa: riconnessione in corso…" | Il server è fermo o il dispositivo è uscito dalla rete. Riavvia il gioco sul server (sezione 3): le pagine si ricollegano da sole, oppure ricaricale |
-| La pagina si apre ma resta su "Connessione in corso…" | Apri il gioco con l'indirizzo stampato all'avvio (l'IP del server), con `localhost` sul server stesso o con il nome del computer. Con un altro nome di rete (per esempio uno assegnato dal router) la connessione viene rifiutata per sicurezza, a meno che chi gestisce l'installazione non imposti quell'indirizzo in `SPINPHRASE_PUBLIC_URL` |
+| La pagina si apre ma resta su "Connessione in corso…" | Apri il gioco con l'indirizzo stampato all'avvio (l'IP del server), con `localhost` sul server stesso o con il nome del computer. Con un altro nome di rete (per esempio uno assegnato dal router) la connessione viene rifiutata per sicurezza, a meno che chi gestisce l'installazione non imposti quell'indirizzo in `SCATTAFRASE_PUBLIC_URL` |
 | Un giocatore ha ricaricato la pagina | Nessun problema: riaprendo il link dallo stesso browser torna nella partita con i suoi punti |
 | Un giocatore ha cambiato telefono o browser | Usa **Riprendi su questo dispositivo** e chiedi al presentatore il trasferimento (sezione 6) |
 | La pagina Host è stata ricaricata | Nessun problema: dallo stesso browser si torna alla stessa partita |
@@ -697,7 +697,7 @@ Il presentatore può aprire **Storico partite** dalla lobby, dalle impostazioni 
 ## 25. Backup e sicurezza dei dati
 
 - Partite, giocatori, punteggi, frasi e ruote sono **salvati sul server** e restano dopo uno spegnimento o un riavvio.
-- In un'installazione normale tutti i dati stanno in una **directory dati** separata dalla cartella del gioco (su macOS `~/Library/Application Support/spinphrase`, su Linux e Raspberry Pi OS `~/.local/share/spinphrase`). Per questo un aggiornamento sostituisce il gioco senza toccare i dati.
+- In un'installazione normale tutti i dati stanno in una **directory dati** separata dalla cartella del gioco (su macOS `~/Library/Application Support/scattafrase`, su Linux e Raspberry Pi OS `~/.local/share/scattafrase`). Per questo un aggiornamento sostituisce il gioco senza toccare i dati.
 - C'è un comando per il **backup completo** dei dati e uno per verificarlo. Prima di ogni aggiornamento del database il gioco crea da solo un backup completo.
 - Il **ripristino** di un backup completo si fa **a server fermo**.
 - L'editor **Contenuti** ha in più i suoi backup automatici di frasi e ruote (sezione 20).
@@ -713,7 +713,7 @@ Comandi e procedure: [OPERATIONS.md](OPERATIONS.md#2-backup-completo-dei-dati) (
 
 ## 27. Raspberry Pi
 
-Caccia alla Frase è pensato anche per un **Raspberry Pi 4 o Pi 5** con **Raspberry Pi OS a 64 bit** (arm64), collegato alla TV con un cavo HDMI: il Pi fa da server e, nel browser del suo desktop a schermo intero, mostra il Board. Host e giocatori usano i telefoni.
+ScattaFrase è pensato anche per un **Raspberry Pi 4 o Pi 5** con **Raspberry Pi OS a 64 bit** (arm64), collegato alla TV con un cavo HDMI: il Pi fa da server e, nel browser del suo desktop a schermo intero, mostra il Board. Host e giocatori usano i telefoni.
 
 - È una piattaforma supportata: la versione per Linux arm64 è stata provata in container. **Su un Raspberry Pi fisico la 2.0.0-rc.1 non è ancora stata provata.**
 - Non sono supportati Raspberry Pi OS a 32 bit, i Pi 3 e i modelli precedenti.
@@ -738,7 +738,7 @@ Caccia alla Frase è pensato anche per un **Raspberry Pi 4 o Pi 5** con **Raspbe
 | **Host** | chi conduce la partita, dal pannello Host; vede la soluzione e giudica le risposte |
 | **Board** | il tabellone sulla TV, uguale per tutti e in sola lettura |
 | **Player** (giocatore) | chi gioca dal proprio telefono |
-| **Server** | il computer o Raspberry Pi su cui gira Caccia alla Frase |
+| **Server** | il computer o Raspberry Pi su cui gira ScattaFrase |
 | **Lobby** | la fase iniziale in cui i giocatori entrano, prima di **AVVIA PARTITA** |
 | **Codice partita** | i 6 caratteri che identificano la partita, mostrati sul Board e nel pannello Host insieme al QR |
 | **Manche** | un round: una frase da indovinare, con una modalità |

@@ -11,8 +11,8 @@ const entry = resolve('.output/server/index.mjs')
 function runServer(env: Record<string, string>): Promise<{ code: number | null; output: string }> {
   return new Promise((done, fail) => {
     // Start from the caller's environment minus every app variable, so a developer's
-    // exported SPINPHRASE_* / NUXT_* values cannot change which stage fails.
-    const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(NUXT_|SPINPHRASE_)/.test(key)))
+    // exported SCATTAFRASE_* / NUXT_* values cannot change which stage fails.
+    const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(NUXT_|SCATTAFRASE_)/.test(key)))
     const child = spawn(process.execPath, [entry], { env: { ...baseEnv, HOST: '127.0.0.1', PORT: '3299', ...env } })
     let output = ''
     child.stdout.on('data', (chunk) => (output += chunk))
@@ -31,12 +31,12 @@ function runServer(env: Record<string, string>): Promise<{ code: number | null; 
 test.describe('production startup fails fast with a clear message', () => {
   let dir: string
   test.beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'spinphrase-startup-'))
+    dir = mkdtempSync(join(tmpdir(), 'scattafrase-startup-'))
   })
   test.afterEach(() => rmSync(dir, { recursive: true, force: true }))
 
   test('missing session secret', async () => {
-    const { code, output } = await runServer({ SPINPHRASE_DATA_DIR: dir })
+    const { code, output } = await runServer({ SCATTAFRASE_DATA_DIR: dir })
     expect(code).toBe(1)
     expect(output).toContain('startup failed at stage "config"')
     expect(output).toContain('NUXT_SESSION_SECRET: is missing')
@@ -44,7 +44,7 @@ test.describe('production startup fails fast with a clear message', () => {
 
   test('placeholder session secret from .env.example is never accepted', async () => {
     const placeholder = 'change-me-with-a-long-random-value'
-    const { code, output } = await runServer({ SPINPHRASE_DATA_DIR: dir, NUXT_SESSION_SECRET: placeholder })
+    const { code, output } = await runServer({ SCATTAFRASE_DATA_DIR: dir, NUXT_SESSION_SECRET: placeholder })
     expect(code).toBe(1)
     expect(output).toContain('NUXT_SESSION_SECRET: is a placeholder')
     expect(output).not.toContain(placeholder)
@@ -53,7 +53,7 @@ test.describe('production startup fails fast with a clear message', () => {
   test('unusable data directory', async () => {
     const file = join(dir, 'not-a-directory')
     writeFileSync(file, '')
-    const { code, output } = await runServer({ SPINPHRASE_DATA_DIR: file, NUXT_SESSION_SECRET: randomBytes(32).toString('base64url') })
+    const { code, output } = await runServer({ SCATTAFRASE_DATA_DIR: file, NUXT_SESSION_SECRET: randomBytes(32).toString('base64url') })
     expect(code).toBe(1)
     expect(output).toContain('startup failed at stage "data-dir"')
   })

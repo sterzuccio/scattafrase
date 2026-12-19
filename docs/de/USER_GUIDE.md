@@ -1,4 +1,4 @@
-# Caccia alla Frase · Spielanleitung
+# ScattaFrase · Spielanleitung
 
 [Italiano](../USER_GUIDE.md) · [English](../en/USER_GUIDE.md) · [Français](../fr/USER_GUIDE.md) · [Español](../es/USER_GUIDE.md) · **Deutsch**
 
@@ -116,14 +116,14 @@ Schließe vor einer gemeinsamen Pause die Wahl eines Konsonanten, eine Jokerausw
 
 ## Inhalte verwalten und Server beenden
 
-Öffne `/contenuti` am Serverrechner. Wenn du im Datenordner in `config.env` die Variable `SPINPHRASE_EDITOR_PASSWORD` setzt, starte den Server neu. Dann braucht jedes Gerät eine eigene Anmeldung im Editor. Halte die Lösungen vor Mitspielenden geheim.
+Öffne `/contenuti` am Serverrechner. Wenn du im Datenordner in `config.env` die Variable `SCATTAFRASE_EDITOR_PASSWORD` setzt, starte den Server neu. Dann braucht jedes Gerät eine eigene Anmeldung im Editor. Halte die Lösungen vor Mitspielenden geheim.
 
 1. Wähle Sprache und Stufe. Gib eine Lösung (bis 200 Zeichen, vier Zeilen mit je 20 Feldern ohne Worttrennung), mindestens ein Schlagwort und bis zu zehn zunehmend hilfreiche Hinweise ein. Deaktivierte Rätsel werden nicht gezogen. Beim Verschieben bleibt die ID erhalten.
 2. Erstelle oder bearbeite Räder mit bis zu 64 Feldern. Das Standardrad und das letzte verwendbare Rad sind geschützt.
 3. Exportiere zuerst deine Bibliothek. Prüfe die Vorschau eines versionierten Pakets, einer Rätseldatei oder eines Rads. Gib bei einer Rätseldatei Zielsprache und Stufe an. Korrigiere fehlerhafte Einträge und rufe die Vorschau erneut auf. Behalte vorhandene Einträge, um eigene Änderungen zu schützen. Prüfe Konflikte vor dem Ersetzen. Bestätige zum Speichern. Das laufende Rätsel bleibt unverändert. Spätere Ziehungen können die Änderungen nutzen.
 4. Der Editor behält die letzten 20 Inhaltssicherungen. Vor einer Wiederherstellung sichert er die aktuelle Bibliothek. Verwende für Spiele und Punktestände eine vollständige Datensicherung und stoppe den Server vor der Wiederherstellung.
 
-Die Datei `spinphrase-content.json` enthält Rätsel, Hinweise und Räder. Spiele und Passwörter bleiben außen vor. Die Importstrategie gilt für alle Konflikte in der Datei. Beim Löschen musst du bestätigen. Die ID wird gesperrt. Deaktiviere das Rätsel, wenn du es später wiederverwenden möchtest.
+Die Datei `scattafrase-content.json` enthält Rätsel, Hinweise und Räder. Spiele und Passwörter bleiben außen vor. Die Importstrategie gilt für alle Konflikte in der Datei. Beim Löschen musst du bestätigen. Die ID wird gesperrt. Deaktiviere das Rätsel, wenn du es später wiederverwenden möchtest.
 
 Beende den Server mit Strg+C im Terminal. Informationen zu Diensten und Wiederherstellung stehen im [Betriebshandbuch](OPERATIONS.md).
 
@@ -143,4 +143,4 @@ Zu Installation, Start, belegtem Port und Datenordner siehe [INSTALL.md](INSTALL
 
 ## Glossar
 
-**Spielleitung (Host)**: wer das Spiel leitet; sieht die Lösung und bewertet Antworten. **Board**: die schreibgeschützte Anzeige auf dem Fernseher. **Spieler (Player)**: wer vom eigenen Smartphone aus spielt. **Server**: der Computer oder Raspberry Pi, auf dem Caccia alla Frase läuft. **Lobby**: die Phase vor dem Start, in der Spieler beitreten. **Spielcode**: die 6 Zeichen, die mit dem QR-Code angezeigt werden. **Runde**: ein Satz in einem Modus. **Datenordner**: der Serverordner mit Spielen, Inhalten, Einstellungen und Sicherungen.
+**Spielleitung (Host)**: wer das Spiel leitet; sieht die Lösung und bewertet Antworten. **Board**: die schreibgeschützte Anzeige auf dem Fernseher. **Spieler (Player)**: wer vom eigenen Smartphone aus spielt. **Server**: der Computer oder Raspberry Pi, auf dem ScattaFrase läuft. **Lobby**: die Phase vor dem Start, in der Spieler beitreten. **Spielcode**: die 6 Zeichen, die mit dem QR-Code angezeigt werden. **Runde**: ein Satz in einem Modus. **Datenordner**: der Serverordner mit Spielen, Inhalten, Einstellungen und Sicherungen.

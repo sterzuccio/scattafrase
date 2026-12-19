@@ -1,5 +1,5 @@
 @echo off
-rem Caccia alla Frase - avvio sviluppo (Windows cmd.exe).
+rem ScattaFrase - avvio sviluppo (Windows cmd.exe).
 rem Prima esecuzione: setup completo (npm run setup). Poi: Nuxt dev su 0.0.0.0 (LAN).
 setlocal
 cd /d "%~dp0.."

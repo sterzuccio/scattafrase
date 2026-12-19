@@ -2,14 +2,14 @@
 
 ## Versioni supportate
 
-Le correzioni di sicurezza riguardano soltanto **l'ultima release pubblicata** di Caccia alla Frase. Per le versioni precedenti non sono previste correzioni: aggiorna all'ultima release.
+Le correzioni di sicurezza riguardano soltanto **l'ultima release pubblicata** di ScattaFrase. Per le versioni precedenti non sono previste correzioni: aggiorna all'ultima release.
 
 ## Come segnalare una vulnerabilità
 
 **Non aprire una segnalazione pubblica** per un problema di sicurezza.
 
 Usa la segnalazione privata di GitHub (Private Vulnerability Reporting): scheda **Security** del repository, poi **Report a vulnerability**, oppure direttamente
-<https://github.com/sterzuccio/caccia-alla-frase/security/advisories/new>.
+<https://github.com/sterzuccio/scattafrase/security/advisories/new>.
 La funzione sarà disponibile quando il repository sarà reso pubblico e la segnalazione privata abilitata.
 
 Indica, senza includere segreti reali:
@@ -29,4 +29,4 @@ Sono fuori ambito: esposizione volontaria del server a Internet (il progetto è 
 
 ## Buone pratiche per chi installa
 
-Usa il gioco in una rete locale fidata, non configurare l'inoltro delle porte, imposta `SPINPHRASE_EDITOR_PASSWORD` se l'editor deve aprirsi dalla rete, proteggi `config.env` e i backup. Dettagli in [docs/INSTALL.md](docs/INSTALL.md) e [docs/OPERATIONS.md](docs/OPERATIONS.md).
+Usa il gioco in una rete locale fidata, non configurare l'inoltro delle porte, imposta `SCATTAFRASE_EDITOR_PASSWORD` se l'editor deve aprirsi dalla rete, proteggi `config.env` e i backup. Dettagli in [docs/INSTALL.md](docs/INSTALL.md) e [docs/OPERATIONS.md](docs/OPERATIONS.md).

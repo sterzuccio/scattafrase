@@ -58,7 +58,7 @@ export function createLogger(options: LoggerOptions = {}): Logger {
     }
   }
 
-  return build(options.scope ?? 'spinphrase')
+  return build(options.scope ?? 'scattafrase')
 }
 
 /** Redacts sensitive keys and serializes errors without leaking stacks by default. */

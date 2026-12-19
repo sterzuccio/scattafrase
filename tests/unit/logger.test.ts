@@ -21,7 +21,7 @@ describe('logger', () => {
   it('scopes child loggers and timestamps with the injected clock', () => {
     const { logger, records } = capture()
     logger.child('db').info('opened')
-    expect(records[0]).toEqual({ time: '1970-01-01T00:00:00.000Z', level: 'info', scope: 'spinphrase:db', message: 'opened' })
+    expect(records[0]).toEqual({ time: '1970-01-01T00:00:00.000Z', level: 'info', scope: 'scattafrase:db', message: 'opened' })
   })
 
   it('redacts secrets and tokens at any depth', () => {

@@ -5,7 +5,7 @@ import { isLoopbackHostname, type NetworkInterfaces } from './public-url.ts'
  *
  * Needed because the Nitro WebSocket path bypasses engine.io's handshake
  * `verify()`. An Origin is accepted when:
- * - it equals the configured SPINPHRASE_PUBLIC_URL origin; or
+ * - it equals the configured SCATTAFRASE_PUBLIC_URL origin; or
  * - it is same-origin with the request (`Origin` host:port == `Host` header)
  *   AND its hostname is trusted: loopback, an address of a local interface
  *   (LAN IP) or this machine's hostname (`name`, `name.local`).

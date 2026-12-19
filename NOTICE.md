@@ -1,16 +1,16 @@
-# NOTICE — Caccia alla Frase
+# NOTICE — ScattaFrase
 
 Copyright © 2026 Stefano Foresta
 
 Required Notice: Copyright © 2026 Stefano Foresta
 
-The official product name is **Caccia alla Frase** (it stays Italian in every language). Internal technical identifiers (`spinphrase`, `SPINPHRASE_*`, archive names `spinphrase-<version>.tar.gz`) are not product names.
+The official product name is **ScattaFrase** (it stays Italian in every language). Internal technical identifiers (`scattafrase`, `SCATTAFRASE_*`, archive names `scattafrase-<version>.tar.gz`) are not product names.
 
 All rights reserved except as expressly granted under the PolyForm Noncommercial License 1.0.0.
 
 ## Repository license
 
-The original Caccia alla Frase code, **and the original phrase and hint catalogue and the other original components** distributed in this repository, are made available under the **PolyForm Noncommercial License 1.0.0**, within the rights actually held by the copyright holder. The authoritative license text is in `LICENSE`.
+The original ScattaFrase code, **and the original phrase and hint catalogue and the other original components** distributed in this repository, are made available under the **PolyForm Noncommercial License 1.0.0**, within the rights actually held by the copyright holder. The authoritative license text is in `LICENSE`.
 
 This is a **source-available, non-commercial** licensing model. It is not an OSI-approved open-source license.
 
@@ -39,7 +39,7 @@ The copyright holder retains the right to distribute the same original software 
 | Fonts (Inter, Rajdhani) | **Not** covered: SIL Open Font License 1.1, owned by their authors | third-party |
 | Icons (Lucide, Feather-derived icons) | **Not** covered: ISC and MIT, owned by their authors | third-party |
 | Audio | The repository contains no audio files and no audio samples; board sounds are synthesised at run time by original code (Web Audio oscillators in `app/components/board/BoardSound.vue`) | covered as code |
-| Names, logos and trademarks (including the name Caccia alla Frase) | No trademark license is granted | not covered |
+| Names, logos and trademarks (including the name ScattaFrase) | No trademark license is granted | not covered |
 | Dependencies and tools (npm packages) | Not relicensed; each keeps its own license | third-party |
 
 ### Content scope
@@ -50,4 +50,4 @@ The license covers only material that the copyright holder created or otherwise 
 
 Third-party libraries, tools, fonts, icons and other dependencies are not relicensed by this repository. They remain subject to their own licenses and notices.
 
-See `docs/THIRD_PARTY_LICENSES.md` for the current dependency inventory, the attributions required by the font, icon and data licenses (Inter and Rajdhani: SIL OFL 1.1; Lucide: ISC with Feather-derived icons under MIT; `caniuse-lite`: CC-BY-4.0), the components with missing license metadata, and the SBOM (`docs/sbom/spinphrase.cdx.json`, reproducible with `npm run sbom`).
+See `docs/THIRD_PARTY_LICENSES.md` for the current dependency inventory, the attributions required by the font, icon and data licenses (Inter and Rajdhani: SIL OFL 1.1; Lucide: ISC with Feather-derived icons under MIT; `caniuse-lite`: CC-BY-4.0), the components with missing license metadata, and the SBOM (`docs/sbom/scattafrase.cdx.json`, reproducible with `npm run sbom`).

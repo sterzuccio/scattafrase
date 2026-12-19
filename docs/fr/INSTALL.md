@@ -1,4 +1,4 @@
-# Installer Caccia alla Frase
+# Installer ScattaFrase
 
 [Italiano](../INSTALL.md) · [English](../en/INSTALL.md) · **Français** · [Español](../es/INSTALL.md) · [Deutsch](../de/INSTALL.md)
 
@@ -17,11 +17,11 @@ Sous PowerShell, utilisez `npm.cmd`. Les premiers essais couvraient Apple Silico
 
 ## 2. Vérifier le téléchargement
 
-Ouvrez le dossier contenant `spinphrase-2.0.0-rc.1.tar.gz` et `SHA256SUMS` de la même version. Lancez la commande de votre système. Sous Windows, comparez manuellement l’empreinte au fichier. **Arrêtez en cas d’écart.**
+Ouvrez le dossier contenant `scattafrase-2.0.0-rc.1.tar.gz` et `SHA256SUMS` de la même version. Lancez la commande de votre système. Sous Windows, comparez manuellement l’empreinte au fichier. **Arrêtez en cas d’écart.**
 
 - Linux / Raspberry Pi OS — `sha256sum -c SHA256SUMS`
 - macOS — `shasum -a 256 -c SHA256SUMS`
-- PowerShell — `Get-FileHash .\spinphrase-2.0.0-rc.1.tar.gz -Algorithm SHA256`
+- PowerShell — `Get-FileHash .\scattafrase-2.0.0-rc.1.tar.gz -Algorithm SHA256`
 
 ## 3. Extraire et installer
 
@@ -30,18 +30,18 @@ Utilisez un nouveau dossier d’installation. Arrêtez à la première erreur. P
 ### Linux / macOS / Raspberry Pi OS
 
 ```bash
-mkdir -p "$HOME/spinphrase"
-tar -xzf spinphrase-2.0.0-rc.1.tar.gz -C "$HOME/spinphrase"
-cd "$HOME/spinphrase/spinphrase-2.0.0-rc.1"
+mkdir -p "$HOME/scattafrase"
+tar -xzf scattafrase-2.0.0-rc.1.tar.gz -C "$HOME/scattafrase"
+cd "$HOME/scattafrase/scattafrase-2.0.0-rc.1"
 ./bootstrap/install.sh
 ```
 
 ### Windows PowerShell
 
 ```powershell
-New-Item -ItemType Directory -Force -Path "$HOME\spinphrase" | Out-Null
-tar.exe -xzf spinphrase-2.0.0-rc.1.tar.gz -C "$HOME\spinphrase"
-Set-Location -LiteralPath "$HOME\spinphrase\spinphrase-2.0.0-rc.1" -ErrorAction Stop
+New-Item -ItemType Directory -Force -Path "$HOME\scattafrase" | Out-Null
+tar.exe -xzf scattafrase-2.0.0-rc.1.tar.gz -C "$HOME\scattafrase"
+Set-Location -LiteralPath "$HOME\scattafrase\scattafrase-2.0.0-rc.1" -ErrorAction Stop
 .\bootstrap\install.cmd
 ```
 
@@ -51,29 +51,29 @@ Pour finir, un serveur temporaire sur `127.0.0.1` vérifie la version, le schém
 
 ## 4. Données et réglages
 
-- Linux / Raspberry Pi OS — `~/.local/share/spinphrase` (`$XDG_DATA_HOME/spinphrase`)
-- macOS — `~/Library/Application Support/spinphrase`
-- Windows — `%APPDATA%\spinphrase`
+- Linux / Raspberry Pi OS — `~/.local/share/scattafrase` (`$XDG_DATA_HOME/scattafrase`)
+- macOS — `~/Library/Application Support/scattafrase`
+- Windows — `%APPDATA%\scattafrase`
 
-Pour changer de dossier, précisez `--data-dir` avec un chemin absolu à chaque commande ou définissez `SPINPHRASE_DATA_DIR`. Choisissez un dossier vide ou déjà dédié à Caccia alla Frase, hors de l’application même après résolution des liens. Il contient SQLite, son journal WAL, les contenus, les métadonnées et les sauvegardes. Protégez son accès. FAT32 et exFAT ne permettent pas les droits individuels.
+Pour changer de dossier, précisez `--data-dir` avec un chemin absolu à chaque commande ou définissez `SCATTAFRASE_DATA_DIR`. Choisissez un dossier vide ou déjà dédié à ScattaFrase, hors de l’application même après résolution des liens. Il contient SQLite, son journal WAL, les contenus, les métadonnées et les sauvegardes. Protégez son accès. FAT32 et exFAT ne permettent pas les droits individuels.
 
 Dans le dossier de données
 
 | Chemin | Rôle |
 |---|---|
-| `spinphrase.sqlite` (+ `-wal`, `-shm`) | Parties et sessions |
+| `scattafrase.sqlite` (+ `-wal`, `-shm`) | Parties et sessions |
 | `phrases/`, `wheels/`, `games/`, `presets/` | Contenus gérés |
 | `.editor/` | Métadonnées et journal de l’éditeur |
 | `backups/content/` | Sauvegardes de l’éditeur |
 | `backups/data/` | Sauvegardes complètes |
 | `.server.lock` | Verrou du serveur |
 
-Dans `config.env`, écrivez un `NOM=valeur` par ligne. Évitez guillemets, espaces, `#` et barres obliques inverses dans les valeurs. Un `#` en début de ligne marque un commentaire. N’y mettez jamais `SPINPHRASE_DATA_DIR` ni `SPINPHRASE_DB`.
+Dans `config.env`, écrivez un `NOM=valeur` par ligne. Évitez guillemets, espaces, `#` et barres obliques inverses dans les valeurs. Un `#` en début de ligne marque un commentaire. N’y mettez jamais `SCATTAFRASE_DATA_DIR` ni `SCATTAFRASE_DB`.
 
 - `NUXT_SESSION_SECRET` doit rester privé et contenir au moins 32 caractères aléatoires.
-- `SPINPHRASE_EDITOR_PASSWORD` ouvre l’éditeur au réseau local à partir de 10 caractères et impose une connexion partout. Sans mot de passe, seul le serveur y accède. Évitez alors les proxys inverses locaux.
-- Par défaut, `HOST` écoute sur toutes les interfaces et `PORT` vaut `3000`. Utilisez `SPINPHRASE_PUBLIC_URL` pour changer l’adresse des liens et des codes QR.
-- `SPINPHRASE_LOG_LEVEL` — `debug`, `info`, `warn`, `error`.
+- `SCATTAFRASE_EDITOR_PASSWORD` ouvre l’éditeur au réseau local à partir de 10 caractères et impose une connexion partout. Sans mot de passe, seul le serveur y accède. Évitez alors les proxys inverses locaux.
+- Par défaut, `HOST` écoute sur toutes les interfaces et `PORT` vaut `3000`. Utilisez `SCATTAFRASE_PUBLIC_URL` pour changer l’adresse des liens et des codes QR.
+- `SCATTAFRASE_LOG_LEVEL` — `debug`, `info`, `warn`, `error`.
 
 ## 5. Démarrer et se connecter
 
@@ -90,4 +90,4 @@ sudo ufw allow from 192.168.1.0/24 to any port 3000 proto tcp
 
 Sur Pi 4 ou 5, utilisez Raspberry Pi OS 64 bits. Vérifiez que `uname -m` donne `aarch64` et `getconf LONG_BIT` donne `64`, puis suivez les étapes Linux. Les Pi 3 et antérieurs et armv7 sont exclus. En cas d’erreur `better-sqlite3`, vérifiez l’architecture et Node 24. Pour `EADDRINUSE`, changez `PORT` puis redémarrez. Utilisez le lanceur fourni plutôt que `npm run start`. Consultez [Administration](OPERATIONS.md) pour les verrous, restaurations interrompues, systemd et HDMI.
 
-Pour les liens de démarrage, réglez la variable d’environnement `SPINPHRASE_CLI_LANG` sur `fr`, `en`, `es`, `de` ou `it` (par défaut). Les messages de maintenance restent en italien. Chaque écran conserve sa préférence.
+Pour les liens de démarrage, réglez la variable d’environnement `SCATTAFRASE_CLI_LANG` sur `fr`, `en`, `es`, `de` ou `it` (par défaut). Les messages de maintenance restent en italien. Chaque écran conserve sa préférence.

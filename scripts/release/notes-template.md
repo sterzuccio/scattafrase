@@ -1,4 +1,4 @@
-# Caccia alla Frase {{version}}
+# ScattaFrase {{version}}
 
 This is a {{kind}}. It is a draft until the maintainer publishes it.
 

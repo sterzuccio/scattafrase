@@ -48,7 +48,7 @@ describe('CI job selection by changed paths', () => {
   })
 
   it('SBOM only: sbom job', () => {
-    expect(selected(['docs/sbom/spinphrase.cdx.json']).jobs).toEqual(['sbom'])
+    expect(selected(['docs/sbom/scattafrase.cdx.json']).jobs).toEqual(['sbom'])
   })
 
   it('catalogue and example files: dataset job', () => {
@@ -81,9 +81,9 @@ describe('CI job selection by changed paths', () => {
   })
 
   it('mixed pull request: union of the jobs, light jobs subsumed by the application job', () => {
-    expect(selected(['CONTRIBUTING.md', 'docs/content/DATASET_MANIFEST.json', 'docs/sbom/spinphrase.cdx.json']).jobs).toEqual(['dataset', 'sbom'])
-    expect(selected(['README.md', 'app/pages/index.vue', 'docs/content/DATASET_MANIFEST.json', 'docs/sbom/spinphrase.cdx.json']).jobs).toEqual(['app', 'browser'])
-    expect(selected(['scripts/release/lib.mjs', 'docs/sbom/spinphrase.cdx.json']).jobs).toEqual(['package'])
+    expect(selected(['CONTRIBUTING.md', 'docs/content/DATASET_MANIFEST.json', 'docs/sbom/scattafrase.cdx.json']).jobs).toEqual(['dataset', 'sbom'])
+    expect(selected(['README.md', 'app/pages/index.vue', 'docs/content/DATASET_MANIFEST.json', 'docs/sbom/scattafrase.cdx.json']).jobs).toEqual(['app', 'browser'])
+    expect(selected(['scripts/release/lib.mjs', 'docs/sbom/scattafrase.cdx.json']).jobs).toEqual(['package'])
   })
 
   it('anything unclassified selects the full path', () => {
@@ -201,8 +201,8 @@ describe('changed-file resolution', () => {
     it('push diff of a fast-forward', () => {
       git('switch', '-q', 'main')
       const before = git('rev-parse', 'HEAD')
-      const after = commit('docs/sbom/spinphrase.cdx.json', 'sbom')
-      expect(resolveChangedPaths({ event: 'push', base: before, head: after }, deps).paths).toEqual(['docs/sbom/spinphrase.cdx.json'])
+      const after = commit('docs/sbom/scattafrase.cdx.json', 'sbom')
+      expect(resolveChangedPaths({ event: 'push', base: before, head: after }, deps).paths).toEqual(['docs/sbom/scattafrase.cdx.json'])
     })
   })
 })
@@ -306,5 +306,11 @@ describe('ci.yml, release.yml and the scripts agree', () => {
     expect(jobBlock(release, 'build')).not.toMatch(/\n {4}if:/)
     expect(jobBlock(release, 'release')).toContain('needs: build')
     expect(jobBlock(release, 'release')).toContain('environment: release')
+  })
+  it('CodeQL can be started by hand but still skips while the repository is private', () => {
+    const codeql = read(`${workflowsDir}/codeql.yml`)
+    expect(codeql).toMatch(/\n {2}workflow_dispatch:/)
+    expect(jobBlock(codeql, 'analyze')).toContain('!github.event.repository.private')
+    expect(codeql).not.toContain('pull_request_target')
   })
 })

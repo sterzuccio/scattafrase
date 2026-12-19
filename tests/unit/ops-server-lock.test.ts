@@ -37,7 +37,7 @@ describe('data-directory lock (review round 1)', () => {
     writeFileSync(join(dataDir, SERVER_LOCK_FILE), JSON.stringify({ pid: 999_999, hostname: hostname(), startedAt: 'x', appVersion: 'old' }))
     acquireServerLock(dataDir, 'new')()
     writeFileSync(join(dataDir, SERVER_LOCK_FILE), JSON.stringify({ pid: process.ppid, hostname: hostname(), startedAt: 'x', appVersion: 'other' }))
-    expect(() => acquireServerLock(dataDir, 'new')).toThrow(/Another Caccia alla Frase server is using this data directory/)
+    expect(() => acquireServerLock(dataDir, 'new')).toThrow(/Another ScattaFrase server is using this data directory/)
     writeFileSync(join(dataDir, SERVER_LOCK_FILE), JSON.stringify({ pid: 999_999, hostname: 'another-machine', startedAt: 'x', appVersion: 'other' }))
     expect(() => acquireServerLock(dataDir, 'new')).toThrow(ServerLockError)
     writeFileSync(join(dataDir, SERVER_LOCK_FILE), '')

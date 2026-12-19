@@ -1,10 +1,10 @@
-# Caccia alla Frase betreiben
+# ScattaFrase betreiben
 
 [Italiano](../OPERATIONS.md) · [English](../en/OPERATIONS.md) · [Français](../fr/OPERATIONS.md) · [Español](../es/OPERATIONS.md) · **Deutsch**
 
 [Überblick](README.md) · [Installation](INSTALL.md) · [Spielanleitung](USER_GUIDE.md)
 
-Führe die Befehle im Installationsordner aus. Nutze in PowerShell `npm.cmd`. Für einen eigenen Datenordner setze `SPINPHRASE_DATA_DIR` oder ergänze jeden Befehl um `--data-dir` mit dem absoluten Pfad. Bei npm folgen die Optionen nach `--`, etwa `npm run backup -- --data-dir "/srv/spinphrase-data"`.
+Führe die Befehle im Installationsordner aus. Nutze in PowerShell `npm.cmd`. Für einen eigenen Datenordner setze `SCATTAFRASE_DATA_DIR` oder ergänze jeden Befehl um `--data-dir` mit dem absoluten Pfad. Bei npm folgen die Optionen nach `--`, etwa `npm run backup -- --data-dir "/srv/scattafrase-data"`.
 
 ## 1. Start, Status und Beenden
 
@@ -13,7 +13,7 @@ Führe die Befehle im Installationsordner aus. Nutze in PowerShell `npm.cmd`. F�
 - `npm run check` — `/api/health`
 - Ctrl+C / SIGTERM
 
-Die Prüfung ermittelt Version, Schema und Datenbankzustand. Bei gestopptem Server startet sie vorübergehend einen Server auf `127.0.0.1`, prüft und beendet ihn. **Dabei kann die Datenbank migriert werden.** Prüfe beim Versionsrückwechsel aus dem alten Ordner. Reguläres Beenden übernimmt das SQLite-WAL und gibt die Sperre frei. `SPINPHRASE_LOG_LEVEL` bestimmt die Protokollstufe im Terminal und in systemd.
+Die Prüfung ermittelt Version, Schema und Datenbankzustand. Bei gestopptem Server startet sie vorübergehend einen Server auf `127.0.0.1`, prüft und beendet ihn. **Dabei kann die Datenbank migriert werden.** Prüfe beim Versionsrückwechsel aus dem alten Ordner. Reguläres Beenden übernimmt das SQLite-WAL und gibt die Sperre frei. `SCATTAFRASE_LOG_LEVEL` bestimmt die Protokollstufe im Terminal und in systemd.
 
 Pro Datenordner ist ein Server erlaubt. Nach einem Absturz übernimmt der nächste Start normalerweise `.server.lock`. Entferne eine verbleibende Sperre nur, wenn weder Server noch Installation, Migration oder Wiederherstellung laufen. Wurde die Übernahme unterbrochen, prüfe dieselben Punkte und führe im Datenordner `rmdir .server.lock.reclaim` aus. Ist der Unterordner nicht leer, halte an und prüfe den Inhalt.
 
@@ -29,11 +29,11 @@ npm run backup:verify -- BACKUP_ID
 
 Auch im laufenden Betrieb entsteht eine konsistente und geprüfte SQLite-Kopie einschließlich Rundenplänen ab Schema 11, verwalteten Inhalten, Editormetadaten und Inhaltssicherungen. Ein Manifest enthält Versionen und Prüfsummen. `config.env`, Sperren, temporäre Dateien und frühere Vollsicherungen bleiben außen vor. Verwahre die Geheimnisse getrennt. Bleibt ein Speichervorgang des Editors trotz Wiederholungen offen, starte den Server vor dem nächsten Versuch neu.
 
-Kopiere wichtige Archive aus `backups/data/` **mit der passenden `.sha256`** auf einen geschützten externen Speicher. Dateinamen beginnen mit `spinphrase-data-` und enthalten eine UTC-Kennung sowie den Anlass. Die letzten zehn Sicherungen der Typen `manual` und `pre-restore` bleiben erhalten. `pre-migration` wird nie automatisch gelöscht. Scheitert eine vorgeschriebene Sicherung, wird die Migration blockiert.
+Kopiere wichtige Archive aus `backups/data/` **mit der passenden `.sha256`** auf einen geschützten externen Speicher. Dateinamen beginnen mit `scattafrase-data-` und enthalten eine UTC-Kennung sowie den Anlass. Die letzten zehn Sicherungen der Typen `manual` und `pre-restore` bleiben erhalten. `pre-migration` wird nie automatisch gelöscht. Scheitert eine vorgeschriebene Sicherung, wird die Migration blockiert.
 
 ## 3. Wiederherstellung bei gestopptem Server
 
-Beende den Server mit Strg+C oder `sudo systemctl stop spinphrase`. Starte zuerst die Vorschau ohne Schreibzugriff. Prüfe die Änderungen vor der gesonderten Bestätigung.
+Beende den Server mit Strg+C oder `sudo systemctl stop scattafrase`. Starte zuerst die Vorschau ohne Schreibzugriff. Prüfe die Änderungen vor der gesonderten Bestätigung.
 
 ```bash
 npm run restore -- BACKUP_ID
@@ -60,24 +60,24 @@ Stoppe den neuen Server. Führe in dessen Ordner `npm run backup:list` aus und s
 Installiere das Spiel zuerst regulär und stoppe den Vordergrundserver. Erzeuge die Dienstdatei im Programmordner als normaler Eigentümer der Daten. Setze bei Bedarf `--user` und `--data-dir` vor die Umleitung.
 
 ```bash
-node bootstrap/scripts/spinphrase.mjs service > spinphrase.service
+node bootstrap/scripts/scattafrase.mjs service > scattafrase.service
 ```
 
 Prüfe den absoluten Node-Pfad und das Benutzerkonto. Geheimnisse stammen aus `config.env`. Der Dienst darf nur im Datenordner schreiben, beendet sich per SIGTERM und startet nur nach Fehlern neu. Aktiviere ihn bei Bedarf wie folgt.
 
 ```bash
-sudo install -m 0644 spinphrase.service /etc/systemd/system/spinphrase.service
+sudo install -m 0644 scattafrase.service /etc/systemd/system/scattafrase.service
 sudo systemctl daemon-reload
-sudo systemctl enable spinphrase
-sudo systemctl start spinphrase
-systemctl status spinphrase
+sudo systemctl enable scattafrase
+sudo systemctl start scattafrase
+systemctl status scattafrase
 ```
 
-Zeige Protokolle mit `journalctl -u spinphrase -f` an. Behebe nach fünf Fehlern in zehn Minuten die Ursache, führe `sudo systemctl reset-failed spinphrase` aus und starte erneut. Erzeuge die Datei bei geänderten Programm-, Node- oder Datenpfaden neu. So entfernst du nur den Dienst.
+Zeige Protokolle mit `journalctl -u scattafrase -f` an. Behebe nach fünf Fehlern in zehn Minuten die Ursache, führe `sudo systemctl reset-failed scattafrase` aus und starte erneut. Erzeuge die Datei bei geänderten Programm-, Node- oder Datenpfaden neu. So entfernst du nur den Dienst.
 
 ```bash
-sudo systemctl disable --now spinphrase
-sudo rm /etc/systemd/system/spinphrase.service
+sudo systemctl disable --now scattafrase
+sudo rm /etc/systemd/system/scattafrase.service
 sudo systemctl daemon-reload
 ```
 
@@ -87,7 +87,7 @@ Der Dienst startet nur den Server. Erstelle auf dem Smartphone der Spielleitung 
 
 ## 8. Datenumzug und privater Zugriff
 
-Stoppe den Server und verschiebe den gesamten Ordner einschließlich `config.env` und `backups/`. Verwende den neuen Pfad überall und erzeuge gegebenenfalls die systemd-Datei neu. Bleibe im vertrauenswürdigen Heimnetz und schütze die Konfiguration. Vermeide ohne Editorpasswort einen lokalen Reverse-Proxy. Erscheinen nur lokale Adressen, prüfe Netzwerk und `SPINPHRASE_PUBLIC_URL`. Auf dem Smartphone verweist `localhost` auf das Smartphone selbst.
+Stoppe den Server und verschiebe den gesamten Ordner einschließlich `config.env` und `backups/`. Verwende den neuen Pfad überall und erzeuge gegebenenfalls die systemd-Datei neu. Bleibe im vertrauenswürdigen Heimnetz und schütze die Konfiguration. Vermeide ohne Editorpasswort einen lokalen Reverse-Proxy. Erscheinen nur lokale Adressen, prüfe Netzwerk und `SCATTAFRASE_PUBLIC_URL`. Auf dem Smartphone verweist `localhost` auf das Smartphone selbst.
 
 ## Aktualisieren mit eigenem Katalog
 

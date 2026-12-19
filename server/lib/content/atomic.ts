@@ -52,7 +52,7 @@ export const JOURNAL_FILE = `${EDITOR_META_DIR}/journal.json`
 const TEMP_NAME = /^\..+\.[0-9a-f]{16}\.tmp$/
 
 const JournalSchema = z.strictObject({
-  format: z.literal('wheel-game-editor-journal'),
+  format: z.literal('scattafrase-editor-journal'),
   version: z.literal(1),
   operations: z.array(z.strictObject({ target: z.string().min(1), temp: z.string().min(1).nullable() })).max(10_000)
 })
@@ -167,7 +167,7 @@ export function commitFiles(dataDir: string, changes: readonly FileChange[], hoo
   const journalTemp = tempPathFor(journalPath)
   try {
     const journal = {
-      format: 'wheel-game-editor-journal',
+      format: 'scattafrase-editor-journal',
       version: 1,
       operations: operations.map((operation) => ({
         target: toPosix(relative(dataDir, operation.target)),

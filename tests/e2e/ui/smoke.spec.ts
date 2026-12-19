@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test('home exposes primary roles', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Caccia alla Frase' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'ScattaFrase' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Board' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Host' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Join' })).toBeVisible()

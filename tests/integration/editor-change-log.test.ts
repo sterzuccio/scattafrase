@@ -52,7 +52,7 @@ describe('migration 0008_content_changes', () => {
 describe('content change log', () => {
   it('records every write with its backup and actor, never any content text', async () => {
     const dataDir = temp.create()
-    const server = await startEditorServer(dataDir, { env: { SPINPHRASE_EDITOR_PASSWORD: PASSWORD } })
+    const server = await startEditorServer(dataDir, { env: { SCATTAFRASE_EDITOR_PASSWORD: PASSWORD } })
     servers.push(server)
     const login = await post(server, 'login', { password: PASSWORD })
     const cookie = (login.setCookie ?? '').split(';')[0] as string

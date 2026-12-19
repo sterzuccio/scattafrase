@@ -180,7 +180,7 @@ watch(
   <main v-else id="main" class="[overflow-wrap:anywhere] mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-5 p-4 sm:p-6" :class="{ 'host-playing': game }">
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p class="text-xs font-medium uppercase tracking-widest text-wg-text-secondary">Caccia alla Frase</p>
+        <p class="text-xs font-medium uppercase tracking-widest text-wg-text-secondary">ScattaFrase</p>
         <h1 class="wg-display text-3xl">{{ $t('host.hostTitle') }}</h1>
       </div>
       <UButton v-if="round && canPauseRound(round)" class="wg-touch-target" variant="outline" :loading="pending" :disabled="connection.state.value !== 'connected'" data-testid="host-pause" @click="togglePause(false)">{{ $t('host.pause') }}</UButton>

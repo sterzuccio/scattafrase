@@ -37,7 +37,7 @@ function externalPackages(entry: string): { packages: string[]; files: string[] 
 }
 
 describe('operator CLI before npm ci (install bootstrap)', () => {
-  for (const entry of ['bootstrap/scripts/spinphrase.mjs', 'bootstrap/scripts/operator-cli.mjs', 'bootstrap/scripts/verify-env.mjs']) {
+  for (const entry of ['bootstrap/scripts/scattafrase.mjs', 'bootstrap/scripts/operator-cli.mjs', 'bootstrap/scripts/verify-env.mjs']) {
     it(`${entry} loads only Node.js builtins up front`, () => {
       const { packages, files } = externalPackages(join(root, entry))
       expect(packages, `static graph: ${files.join(', ')}`).toEqual([])
@@ -49,7 +49,7 @@ describe('operator CLI before npm ci (install bootstrap)', () => {
   })
 
   for (const [entry, body] of [
-    ['bootstrap/scripts/spinphrase.mjs', './operator-cli.mjs'],
+    ['bootstrap/scripts/scattafrase.mjs', './operator-cli.mjs'],
     ['bootstrap/scripts/db.mjs', './db-cli.mjs']
   ] as const) {
     it(`${entry} is plain JavaScript that checks Node.js before loading any TypeScript`, () => {

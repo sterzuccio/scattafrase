@@ -9,9 +9,9 @@
  * plain HTTP and a Secure cookie would never be sent back there.
  */
 
-export const PAIR_COOKIE = 'wg_pairing'
-export const HOST_SESSION_COOKIE = 'wg_host_session'
-export const PLAYER_SESSION_COOKIE = 'wg_player_session'
+export const PAIR_COOKIE = 'sf_pairing'
+export const HOST_SESSION_COOKIE = 'sf_host_session'
+export const PLAYER_SESSION_COOKIE = 'sf_player_session'
 export const SESSION_COOKIE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60
 
 export type SessionCookieOptions = {

@@ -8,7 +8,7 @@ test('session cookies are HttpOnly, SameSite=Lax and persistent', async ({ reque
   const response = await request.post('/api/games', { data: {} })
   expect(response.status()).toBe(201)
   const cookie = response.headers()['set-cookie'] ?? ''
-  expect(cookie).toMatch(/^wg_host_session=[A-Za-z0-9_-]{43};/)
+  expect(cookie).toMatch(/^sf_host_session=[A-Za-z0-9_-]{43};/)
   expect(cookie).toMatch(/; HttpOnly/i)
   expect(cookie).toMatch(/; SameSite=Lax/i)
   expect(cookie).toMatch(/; Path=\//)
@@ -16,7 +16,7 @@ test('session cookies are HttpOnly, SameSite=Lax and persistent', async ({ reque
   expect(cookie).not.toMatch(/; Secure/i) // plain HTTP on the LAN
   const body = await response.json()
   expect(Object.keys(body).sort()).toEqual(['code', 'gameId'])
-  expect(JSON.stringify(body)).not.toContain(/^wg_host_session=([^;]+)/.exec(cookie)?.[1] ?? '__none__')
+  expect(JSON.stringify(body)).not.toContain(/^sf_host_session=([^;]+)/.exec(cookie)?.[1] ?? '__none__')
 })
 
 test('state-changing calls refuse foreign origins and non-JSON bodies', async ({ request }) => {

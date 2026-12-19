@@ -22,4 +22,4 @@ Manifest e registro servono agli strumenti del checkout. Il gioco legge soltanto
 
 ## Licenza dei contenuti
 
-Frasi e indizi originali scritti per Caccia alla Frase: PolyForm Noncommercial 1.0.0, come il software, entro i diritti effettivamente detenuti dal titolare, che può offrire licenze commerciali separate. Fatti, materiale di pubblico dominio, proverbi tradizionali, titoli e nomi propri restano separati, non se ne rivendicano diritti e vanno usati a titolo nominativo. Vedi `NOTICE.md`.
+Frasi e indizi originali scritti per ScattaFrase: PolyForm Noncommercial 1.0.0, come il software, entro i diritti effettivamente detenuti dal titolare, che può offrire licenze commerciali separate. Fatti, materiale di pubblico dominio, proverbi tradizionali, titoli e nomi propri restano separati, non se ne rivendicano diritti e vanno usati a titolo nominativo. Vedi `NOTICE.md`.

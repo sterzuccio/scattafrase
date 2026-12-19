@@ -32,23 +32,23 @@ const host = (env: Record<string, string | undefined> = {}, cwd = '/') => ({ pla
 describe('operator data directory', () => {
   it('a release installation defaults to the per-OS root; a development checkout keeps ./data', () => {
     const release = releaseApp()
-    expect(resolveDataDir(release, undefined, host())).toEqual({ dataDir: '/home/pi/.local/share/spinphrase', release: true, source: 'default' })
+    expect(resolveDataDir(release, undefined, host())).toEqual({ dataDir: '/home/pi/.local/share/scattafrase', release: true, source: 'default' })
     const dev = temp.create()
     expect(resolveDataDir(dev, undefined, host())).toEqual({ dataDir: join(dev, 'data'), release: false, source: 'default' })
   })
 
-  it('--data-dir wins over SPINPHRASE_DATA_DIR, relative to the current directory', () => {
+  it('--data-dir wins over SCATTAFRASE_DATA_DIR, relative to the current directory', () => {
     const release = releaseApp()
     const outside = temp.create()
-    expect(resolveDataDir(release, 'wg', host({ SPINPHRASE_DATA_DIR: '/srv/other' }, outside))).toMatchObject({ dataDir: join(outside, 'wg'), source: 'argument' })
-    expect(resolveDataDir(release, undefined, host({ SPINPHRASE_DATA_DIR: outside }))).toMatchObject({ dataDir: outside, source: 'environment' })
+    expect(resolveDataDir(release, 'wg', host({ SCATTAFRASE_DATA_DIR: '/srv/other' }, outside))).toMatchObject({ dataDir: join(outside, 'wg'), source: 'argument' })
+    expect(resolveDataDir(release, undefined, host({ SCATTAFRASE_DATA_DIR: outside }))).toMatchObject({ dataDir: outside, source: 'environment' })
   })
 
   it('a release refuses a data directory inside the application or a relative environment value', () => {
     const release = releaseApp()
     expect(() => resolveDataDir(release, join(release, 'data'), host())).toThrow(DataRootError)
-    expect(() => resolveDataDir(release, undefined, host({ SPINPHRASE_DATA_DIR: './data' }))).toThrow(/assoluto/)
-    expect(() => resolveDataDir(release, undefined, host({ SPINPHRASE_DATA_DIR: release }))).toThrow(DataRootError)
+    expect(() => resolveDataDir(release, undefined, host({ SCATTAFRASE_DATA_DIR: './data' }))).toThrow(/assoluto/)
+    expect(() => resolveDataDir(release, undefined, host({ SCATTAFRASE_DATA_DIR: release }))).toThrow(DataRootError)
   })
 })
 
@@ -59,28 +59,28 @@ describe('installation configuration (config.env)', () => {
     expect(first.created).toBe(true)
     expect(readConfigFile(dataDir)).toEqual({ NUXT_SESSION_SECRET: 'generated-secret-generated-secret-0123' })
     if (process.platform !== 'win32') expect(statSync(first.path).mode & 0o777).toBe(0o600)
-    writeFileSync(first.path, 'NUXT_SESSION_SECRET=operator-edited-value-operator-edited\nSPINPHRASE_EDITOR_PASSWORD=una-password-lunga\n')
+    writeFileSync(first.path, 'NUXT_SESSION_SECRET=operator-edited-value-operator-edited\nSCATTAFRASE_EDITOR_PASSWORD=una-password-lunga\n')
     expect(ensureConfigFile(dataDir, () => 'other').created).toBe(false)
     expect(readFileSync(first.path, 'utf8')).toContain('operator-edited-value')
   })
 
   it('refuses keys that would move the data elsewhere', () => {
     const dataDir = temp.create()
-    writeFileSync(join(dataDir, 'config.env'), 'SPINPHRASE_DB=/tmp/elsewhere.sqlite\n')
+    writeFileSync(join(dataDir, 'config.env'), 'SCATTAFRASE_DB=/tmp/elsewhere.sqlite\n')
     expect(() => readConfigFile(dataDir)).toThrow(OperatorConfigError)
-    writeFileSync(join(dataDir, 'config.env'), 'SPINPHRASE_DATA_DIR=/tmp\n')
+    writeFileSync(join(dataDir, 'config.env'), 'SCATTAFRASE_DATA_DIR=/tmp\n')
     expect(() => readConfigFile(dataDir)).toThrow(OperatorConfigError)
   })
 
   it('builds the server environment: file, then explicit variables, then the data directory', () => {
     const dataDir = temp.create()
     writeFileSync(join(dataDir, 'config.env'), 'NUXT_SESSION_SECRET=from-file-from-file-from-file-0123\nPORT=4000\n')
-    const env = serverEnvironment({ PORT: '5000', SPINPHRASE_DATA_DIR: '/ignored' }, dataDir, true)
-    expect(env).toMatchObject({ NUXT_SESSION_SECRET: 'from-file-from-file-from-file-0123', PORT: '5000', SPINPHRASE_DATA_DIR: dataDir, NODE_ENV: 'production' })
+    const env = serverEnvironment({ PORT: '5000', SCATTAFRASE_DATA_DIR: '/ignored' }, dataDir, true)
+    expect(env).toMatchObject({ NUXT_SESSION_SECRET: 'from-file-from-file-from-file-0123', PORT: '5000', SCATTAFRASE_DATA_DIR: dataDir, NODE_ENV: 'production' })
     expect(serverPort(env)).toBe(5000)
     expect(serverPort({})).toBe(3000)
     expect(() => serverPort({ PORT: 'abc' })).toThrow(OperatorConfigError)
-    expect(() => serverEnvironment({ SPINPHRASE_DB: '/x.sqlite' }, dataDir, true)).toThrow(OperatorConfigError)
+    expect(() => serverEnvironment({ SCATTAFRASE_DB: '/x.sqlite' }, dataDir, true)).toThrow(OperatorConfigError)
   })
 })
 
@@ -115,19 +115,19 @@ describe('LAN addresses and build freshness', () => {
 })
 
 describe('optional systemd unit', () => {
-  const input = { user: 'pi', appDir: '/home/pi/spinphrase/app', dataDir: '/home/pi/.local/share/spinphrase', nodePath: '/usr/bin/node', version: '1.0.0-rc.1' }
+  const input = { user: 'pi', appDir: '/home/pi/scattafrase/app', dataDir: '/home/pi/.local/share/scattafrase', nodePath: '/usr/bin/node', version: '1.0.0-rc.1' }
 
   it('runs the built server as an unprivileged user with the explicit data directory and no secrets', () => {
     const unit = renderSystemdUnit(input)
     expect(unit).toContain('User=pi')
-    expect(unit).toContain('WorkingDirectory=/home/pi/spinphrase/app')
-    expect(unit).toContain('EnvironmentFile=/home/pi/.local/share/spinphrase/config.env')
-    expect(unit).toContain('Environment=SPINPHRASE_DATA_DIR=/home/pi/.local/share/spinphrase')
-    expect(unit).toContain('ExecStart=/usr/bin/node /home/pi/spinphrase/app/.output/server/index.mjs')
+    expect(unit).toContain('WorkingDirectory=/home/pi/scattafrase/app')
+    expect(unit).toContain('EnvironmentFile=/home/pi/.local/share/scattafrase/config.env')
+    expect(unit).toContain('Environment=SCATTAFRASE_DATA_DIR=/home/pi/.local/share/scattafrase')
+    expect(unit).toContain('ExecStart=/usr/bin/node /home/pi/scattafrase/app/.output/server/index.mjs')
     expect(unit).toContain('KillSignal=SIGTERM')
     expect(unit).toContain('StartLimitBurst=5')
     expect(unit).toContain('NoNewPrivileges=yes')
-    expect(unit).toContain('ReadWritePaths=/home/pi/.local/share/spinphrase')
+    expect(unit).toContain('ReadWritePaths=/home/pi/.local/share/scattafrase')
     expect(unit).not.toMatch(/SECRET|PASSWORD/)
   })
 
@@ -143,13 +143,13 @@ describe('optional systemd unit', () => {
 describe('review round 1 regressions', () => {
   it('config.env accepts only values that Node.js and systemd read the same way', () => {
     expect(parseConfigText('# commento\n\nNUXT_SESSION_SECRET=AbC-12_xyz\r\nPORT=3000\n')).toEqual({ NUXT_SESSION_SECRET: 'AbC-12_xyz', PORT: '3000' })
-    for (const line of ['SPINPHRASE_EDITOR_PASSWORD=Pass#2026word', 'X="quoted"', "X='q'", 'X=a b', 'X=back\\slash', 'not a line', ' X=leading', 'X=trailing ']) {
+    for (const line of ['SCATTAFRASE_EDITOR_PASSWORD=Pass#2026word', 'X="quoted"', "X='q'", 'X=a b', 'X=back\\slash', 'not a line', ' X=leading', 'X=trailing ']) {
       expect(() => parseConfigText(line), line).toThrow(OperatorConfigError)
     }
     try {
-      parseConfigText('SPINPHRASE_EDITOR_PASSWORD=Secret#Value')
+      parseConfigText('SCATTAFRASE_EDITOR_PASSWORD=Secret#Value')
     } catch (error) {
-      expect((error as Error).message).toContain('SPINPHRASE_EDITOR_PASSWORD')
+      expect((error as Error).message).toContain('SCATTAFRASE_EDITOR_PASSWORD')
       expect((error as Error).message).not.toContain('Secret')
     }
   })

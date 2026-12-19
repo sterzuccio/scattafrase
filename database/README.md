@@ -37,7 +37,7 @@ Codice: `server/lib/db/connection.ts` (apertura, PRAGMA, `withTransaction`) e `s
 - `npm run db:status`: mostra migrazioni applicate e pendenti; apre il database in sola lettura e non lo crea.
 - Il server applica comunque le migrazioni pendenti all'avvio.
 
-Percorso: `SPINPHRASE_DB` oppure `<SPINPHRASE_DATA_DIR>/spinphrase.sqlite` (default `./data/spinphrase.sqlite`). I file runtime (`*.sqlite`, `-wal`, `-shm`) sono ignorati da Git. I test usano database temporanei isolati, rimossi a fine test.
+Percorso: `SCATTAFRASE_DB` oppure `<SCATTAFRASE_DATA_DIR>/scattafrase.sqlite` (default `./data/scattafrase.sqlite`). I file runtime (`*.sqlite`, `-wal`, `-shm`) sono ignorati da Git. I test usano database temporanei isolati, rimossi a fine test.
 
 ## Stato
 - Base: infrastruttura (connessione, migrazioni, transazioni) e baseline `0001_baseline` = schema canonico della foundation (`games`, `players`, `rounds`, `phrase_usage`, `hint_usage`, `actions`).

@@ -21,7 +21,7 @@ function seeded(): string {
   // Not managed content: never backed up.
   mkdirSync(join(data, 'presets'), { recursive: true })
   writeFileSync(join(data, 'presets', 'serata.json'), '{}')
-  writeFileSync(join(data, 'spinphrase.sqlite'), 'db')
+  writeFileSync(join(data, 'scattafrase.sqlite'), 'db')
   return data
 }
 
@@ -73,7 +73,7 @@ describe('content backups', () => {
 
     const outside = createBackup(data, 'test', Date.now())
     const outsideManifest = JSON.parse(readFileSync(join(data, BACKUPS_DIR, outside, 'manifest.json'), 'utf8'))
-    outsideManifest.files[0].path = '../../spinphrase.sqlite'
+    outsideManifest.files[0].path = '../../scattafrase.sqlite'
     writeFileSync(join(data, BACKUPS_DIR, outside, 'manifest.json'), JSON.stringify(outsideManifest))
     expect(() => loadBackup(data, outside)).toThrow()
 

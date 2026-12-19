@@ -32,4 +32,4 @@ export const PlanChangeSchema = z.discriminatedUnion('action', [
 ])
 export type PlanChange = z.infer<typeof PlanChangeSchema>
 export type PlanLibrary = { revision: number; plans: EveningPlan[] }
-export const PlanFileSchema = z.strictObject({ format: z.literal('wheel-game-plan'), version: z.literal(1), plan: EveningPlanSchema })
+export const PlanFileSchema = z.strictObject({ format: z.literal('scattafrase-plan'), version: z.literal(1), plan: EveningPlanSchema })

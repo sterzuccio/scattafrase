@@ -275,9 +275,9 @@ describe('lobby realtime: authorization', () => {
     const game = await createGame(server)
     await expect(connectError(server, { auth: { view: 'host' } })).resolves.toBe('UNAUTHORIZED')
     await expect(connectError(server, { auth: { view: 'player' } })).resolves.toBe('UNAUTHORIZED')
-    await expect(connectError(server, { auth: { view: 'player' }, cookie: 'wg_player_session=forged-token' })).resolves.toBe('UNAUTHORIZED')
+    await expect(connectError(server, { auth: { view: 'player' }, cookie: 'sf_player_session=forged-token' })).resolves.toBe('UNAUTHORIZED')
     // A Host cookie does not authenticate a Player and vice versa.
-    await expect(connectError(server, { auth: { view: 'player' }, cookie: game.hostCookie.replace('wg_host_session', 'wg_player_session') })).resolves.toBe(
+    await expect(connectError(server, { auth: { view: 'player' }, cookie: game.hostCookie.replace('sf_host_session', 'sf_player_session') })).resolves.toBe(
       'UNAUTHORIZED'
     )
     await expect(connectError(server, { auth: { view: 'board', code: 'ABCDE' } })).resolves.toBe('INVALID_CODE')
@@ -314,7 +314,7 @@ describe('lobby realtime: authorization', () => {
   })
 
   it('accepts the configured public URL origin', async () => {
-    const server = await start({ env: { SPINPHRASE_PUBLIC_URL: 'http://wheel.party:8080' } })
+    const server = await start({ env: { SCATTAFRASE_PUBLIC_URL: 'http://wheel.party:8080' } })
     const game = await createGame(server)
     const board = await connectClient(server, { auth: { view: 'board', code: game.code }, origin: 'http://wheel.party:8080' })
     expect(lastSnapshot<BoardLobbySnapshot>(board.snapshots).joinUrl).toBe(`http://wheel.party:8080/join?code=${game.code}`)
@@ -384,7 +384,7 @@ describe('lobby realtime: logging', () => {
     const mario = hostPlayers(host.snapshots)[0]
     await hostIntent(host, 'player:eliminate', { playerId: mario?.id })
     await connectError(server, { auth: { view: 'player' }, cookie: p1.playerCookie })
-    await connectError(server, { auth: { view: 'host' }, cookie: 'wg_host_session=forged' })
+    await connectError(server, { auth: { view: 'host' }, cookie: 'sf_host_session=forged' })
     const tokens = [game.hostCookie, p1.playerCookie, p2.playerCookie].map((cookie) => cookie.split('=')[1] as string)
     const hashes = (server.runtime.db.prepare('SELECT token_hash FROM host_sessions UNION ALL SELECT token_hash FROM player_sessions').all() as Array<{ token_hash: string }>).map(
       (row) => row.token_hash

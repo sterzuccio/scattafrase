@@ -10,9 +10,8 @@ import type { SetupConfig, HostSend } from '../../composables/hostActions'
 
 const props = defineProps<{ catalog: HostCatalog; ordinal: number; config: SetupConfig; settings: HostSettings; send: HostSend }>()
 const emit = defineEmits<{ apply: [config: SetupConfig] }>()
-const storageKey = 'spinphrase.host.plans.v1'
+const storageKey = 'scattafrase.host.plans.v1'
 // Plans saved in this browser under the previous storage key remain readable (the next save uses the current key).
-const legacyStorageKey = 'wheel-game.host.plans.v1'
 const draft = ref<EveningPlan>({ name: '', rows: [] })
 const saved = ref<EveningPlan[]>([])
 const message = ref('')
@@ -22,7 +21,7 @@ const confirm = ref('')
 const name = computed(() => draft.value.name.trim())
 const checks = computed(() => draft.value.rows.map(row => planProblem(row, props.catalog, t)))
 function read() {
-  const data: unknown = JSON.parse(localStorage.getItem(storageKey) ?? localStorage.getItem(legacyStorageKey) ?? '[]')
+  const data: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
   return EveningPlanSchema.array().parse(data)
 }
 defineExpose({ draft, checks })
@@ -62,7 +61,7 @@ function load(plan: EveningPlan) {
   message.value = t('setup.pickRow')
 }
 function fileData(plan: EveningPlan) {
-  const blob = new Blob([JSON.stringify({ format: 'wheel-game-plan', version: 1, plan })], { type: 'application/json' })
+  const blob = new Blob([JSON.stringify({ format: 'scattafrase-plan', version: 1, plan })], { type: 'application/json' })
   if (blob.size > PLAN_BYTES) throw Error()
   return blob
 }

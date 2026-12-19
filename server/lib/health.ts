@@ -6,7 +6,7 @@ export type CheckState = 'ok' | 'error' | 'pending'
 
 export type HealthReport = {
   ok: boolean
-  service: 'spinphrase'
+  service: 'scattafrase'
   version: string
   status: 'starting' | 'ready' | 'error'
   checks: { config: CheckState; database: CheckState; migrations: CheckState }
@@ -25,7 +25,7 @@ export function buildHealthReport(input: {
   db?: SqliteDatabase | undefined
   schemaVersion?: number | undefined
 }): { statusCode: 200 | 503; body: HealthReport } {
-  const base = { service: 'spinphrase' as const, version: input.version }
+  const base = { service: 'scattafrase' as const, version: input.version }
 
   if (input.readiness.status === 'starting') {
     return {

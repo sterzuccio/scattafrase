@@ -74,7 +74,7 @@ const commands = {
   },
   consistency() {
     const version = validateVersion(env('VERSION'))
-    const sbomPath = 'docs/sbom/spinphrase.cdx.json'
+    const sbomPath = 'docs/sbom/scattafrase.cdx.json'
     const problems = versionProblems(version, {
       pkg: JSON.parse(read('package.json')),
       lock: JSON.parse(read('package-lock.json')),
@@ -91,7 +91,7 @@ const commands = {
     const dist = resolve(env('DIST_DIR'))
     const names = assetNames(version)
     if (!existsSync(join(dist, names.archive))) throw new ReleaseCheckError(`Missing ${names.archive}; run npm run release:pack first.`)
-    copyFileSync(join(root, 'docs/sbom/spinphrase.cdx.json'), join(dist, names.sbom))
+    copyFileSync(join(root, 'docs/sbom/scattafrase.cdx.json'), join(dist, names.sbom))
     const files = { [names.archive]: readFileSync(join(dist, names.archive)), [names.sbom]: readFileSync(join(dist, names.sbom)) }
     writeFileSync(join(dist, names.sums), buildChecksums(files))
     console.log(`OK assemble: ${names.sums} lists ${Object.keys(files).join(', ')}`)

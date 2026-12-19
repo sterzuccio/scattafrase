@@ -35,9 +35,9 @@ export const EDITOR_LIMITS = {
 } as const
 
 /** Version of the export bundle format. */
-export const CONTENT_BUNDLE_FORMAT = 'wheel-game-content'
+export const CONTENT_BUNDLE_FORMAT = 'scattafrase-content'
 export const CONTENT_BUNDLE_VERSION = 1
-export const CONTENT_BUNDLE_FILE_NAME = 'spinphrase-content.json'
+export const CONTENT_BUNDLE_FILE_NAME = 'scattafrase-content.json'
 
 export type FieldIssue = { path: string; message: string }
 

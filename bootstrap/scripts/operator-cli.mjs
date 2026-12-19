@@ -1,7 +1,7 @@
-// Caccia alla Frase operator CLI commands, loaded by spinphrase.mjs after
+// ScattaFrase operator CLI commands, loaded by scattafrase.mjs after
 // the Node.js and platform check. The wrappers bootstrap/install.* and
 // bootstrap/start.* and the npm scripts (backup, restore, ...) call
-// spinphrase.mjs. Data directory: --data-dir, else SPINPHRASE_DATA_DIR, else
+// scattafrase.mjs. Data directory: --data-dir, else SCATTAFRASE_DATA_DIR, else
 // the per-OS default in a release installation (./data in a development
 // checkout). See docs/INSTALL.md and docs/OPERATIONS.md.
 import { spawn, spawnSync } from 'node:child_process'
@@ -70,9 +70,9 @@ function existingDataDir(values) {
 
 function databasePathOf(resolved) {
   // A development checkout may still point the database elsewhere (.env); a release keeps it in the data directory.
-  if (!resolved.release && process.env.SPINPHRASE_DB && process.env.SPINPHRASE_DB !== ':memory:') return resolve(appDir, process.env.SPINPHRASE_DB)
-  if (resolved.release && process.env.SPINPHRASE_DB !== undefined) throw new CliError('SPINPHRASE_DB non è ammesso in un\'installazione di release: il database sta nella directory dati.')
-  return join(resolved.dataDir, 'spinphrase.sqlite')
+  if (!resolved.release && process.env.SCATTAFRASE_DB && process.env.SCATTAFRASE_DB !== ':memory:') return resolve(appDir, process.env.SCATTAFRASE_DB)
+  if (resolved.release && process.env.SCATTAFRASE_DB !== undefined) throw new CliError('SCATTAFRASE_DB non è ammesso in un\'installazione di release: il database sta nella directory dati.')
+  return join(resolved.dataDir, 'scattafrase.sqlite')
 }
 
 function run(title, command, args) {
@@ -89,7 +89,7 @@ function toolchain() {
 function refuseWhileRunning(dataDir, action) {
   const lock = inspectServerLock(dataDir)
   if (lock.state === 'active') {
-    throw new CliError(`Un server Caccia alla Frase sta usando questa directory dati${lock.info ? ` (pid ${lock.info.pid} su ${lock.info.hostname})` : ''}: fermarlo ${action}.`)
+    throw new CliError(`Un server ScattaFrase sta usando questa directory dati${lock.info ? ` (pid ${lock.info.pid} su ${lock.info.hostname})` : ''}: fermarlo ${action}.`)
   }
 }
 
@@ -103,7 +103,7 @@ function build() {
   writeBuildStamp(appDir)
 }
 
-/** Creates or adopts the data directory; a release adopts only an empty or Caccia alla Frase folder. */
+/** Creates or adopts the data directory; a release adopts only an empty or ScattaFrase folder. */
 function prepareDataDir(resolved) {
   if (resolved.release) checkDedicatedDataRoot(resolved.dataDir)
   ensureDataRoot(resolved.dataDir)
@@ -220,16 +220,16 @@ const launchLabels = {
   es: ['Presentador', 'Tablero', 'Entrar', 'Contenidos', 'también en la red local con contraseña', 'solo en este equipo', 'Sin dirección IPv4 en la red. Los enlaces locales solo funcionan en este equipo.', 'limita las interfaces de escucha', 'Iniciar', 'Carpeta de datos'],
   de: ['Spielleitung', 'Tafel', 'Mitspielen', 'Inhalte', 'auch im LAN mit Passwort', 'nur auf diesem Computer', 'Keine IPv4-Adresse im LAN gefunden. Lokale Links funktionieren nur auf diesem Computer.', 'beschränkt die Netzwerkschnittstellen', 'Starten', 'Datenordner']
 }
-const locale = process.env.SPINPHRASE_CLI_LANG
+const locale = process.env.SCATTAFRASE_CLI_LANG
 const labels = Object.hasOwn(launchLabels, locale) ? launchLabels[locale] : launchLabels.it
 
 function printAddresses(env) {
   const port = serverPort(env)
   const urls = lanAddresses(readInterfaces(networkInterfaces), port)
   say('')
-  say(`Caccia alla Frase ${version}`)
+  say(`ScattaFrase ${version}`)
   for (const [i, url] of [urls.host, urls.board, urls.join, urls.editor].entries()) {
-    const access = i === 3 ? ' (' + labels[env.SPINPHRASE_EDITOR_PASSWORD ? 4 : 5] + ')' : ''
+    const access = i === 3 ? ' (' + labels[env.SCATTAFRASE_EDITOR_PASSWORD ? 4 : 5] + ')' : ''
     say('  ' + (labels[i] + ':').padEnd(19) + url + access)
   }
   if (!urls.lan) say('  ' + labels[6])
@@ -240,7 +240,7 @@ function printAddresses(env) {
 const commands = {
   async install(argv) {
     const { values } = parse(argv, { 'no-check': { type: 'boolean' } })
-    say(`Caccia alla Frase ${version}: installazione in ${appDir}`)
+    say(`ScattaFrase ${version}: installazione in ${appDir}`)
     toolchain()
     const resolved = dataDirFrom(values)
     say(`\n> ${labels[9]}: ${resolved.dataDir}`)
@@ -374,7 +374,7 @@ function archiveFrom(positionals, resolved, findDataBackup) {
 
 const [command, ...rest] = process.argv.slice(2)
 if (!command || !Object.hasOwn(commands, command)) {
-  console.error(`Uso: node bootstrap/scripts/spinphrase.mjs <${Object.keys(commands).join('|')}> [opzioni]`)
+  console.error(`Uso: node bootstrap/scripts/scattafrase.mjs <${Object.keys(commands).join('|')}> [opzioni]`)
   process.exit(2)
 }
 try {

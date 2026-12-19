@@ -19,7 +19,7 @@ const tones: Record<BoardCue, [number[], number, number]> = {
   final: [[294, 440, 587, 740, 659, 880, 1175], .115, .45],
   end: [[440, 330, 294], .09, .25]
 }
-const key = 'wg.board.volume'
+const key = 'sf.board.volume'
 const volume = ref(45)
 const enabled = ref(false)
 const blocked = ref(false)

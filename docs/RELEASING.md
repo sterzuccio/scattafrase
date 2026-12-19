@@ -9,7 +9,7 @@ This guide is for maintainers. Releases are manual, protected and separate from 
 - Accepted input: `X.Y.Z` and `X.Y.Z-rc.N` only. These are rejected: `2.0.0rc1`, a `v` prefix, leading zeros (`02.0.0`, `rc.01`), `rc.0`, build metadata (`+build`) and any other suffix.
 - The first public-distribution candidate is `2.0.0-rc.1`, the first stable public release is `2.0.0`, and the next development line is `2.1.0`. Older versions belong to the private history and are not republished.
 - Tags are `v<version>` (for example `v2.0.0` or `v2.0.0-rc.1`), annotated, and created only by the release workflow on the approved commit.
-- The version has one source, `package.json`. It must match `package-lock.json`, the top entry of `CHANGELOG.md`, the SBOM (`docs/sbom/spinphrase.cdx.json`) and the version the server reports at `/api/health`.
+- The version has one source, `package.json`. It must match `package-lock.json`, the top entry of `CHANGELOG.md`, the SBOM (`docs/sbom/scattafrase.cdx.json`) and the version the server reports at `/api/health`.
 - A change of environment variables, data directory or archive name is a breaking change and needs a new MAJOR version (or a documented migration while the major version is 0 or in a release candidate).
 
 ## Which CI jobs run
@@ -44,9 +44,9 @@ The `changes` job classifies the changed paths (`scripts/release/ci-changes.mjs`
 3. The `build` job fails closed if any of these is wrong: invalid version, mismatched prerelease flag, a commit that is not on `main` or differs from the checked-out one, a dirty tree, an existing tag, a version mismatch, a failing gate, a failing dataset, SBOM or package check, or a finding in the package scan.
 4. When `build` succeeds, the `release` job waits for approval of the `release` environment. Review the build log, then approve.
 5. The `release` job re-verifies checksums, attests the assets where the repository supports it, creates the annotated tag on the exact commit and creates a **draft** release with three assets:
-   - `spinphrase-<version>.tar.gz`: the official package;
+   - `scattafrase-<version>.tar.gz`: the official package;
    - `SHA256SUMS`: checksums of the package and the SBOM;
-   - `spinphrase-<version>.cdx.json`: the CycloneDX SBOM.
+   - `scattafrase-<version>.cdx.json`: the CycloneDX SBOM.
 6. Read the draft, then publish it by hand. Tick **Set as the latest release** only for a stable version. Leave it unticked for release candidates.
 
 The official package is the attached `.tar.gz`. GitHub's automatic "Source code" archives are not official packages and are not covered by the checksums.
@@ -70,7 +70,7 @@ The official package is the attached `.tar.gz`. GitHub's automatic "Source code"
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
-gh attestation verify spinphrase-<version>.tar.gz --repo <owner>/<repository>
+gh attestation verify scattafrase-<version>.tar.gz --repo <owner>/<repository>
 ```
 
 On macOS use `shasum -a 256 --check --ignore-missing SHA256SUMS`.

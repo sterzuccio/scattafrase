@@ -98,7 +98,7 @@ export function runDrill({ source = here, version: versionOverride, keep = false
     const verified = check(ctx, 'verify-assets', { DIST_DIR: dist })
     if (!verified.ok) throw new DrillFailure(`verify-assets: ${verified.out.trim()}`)
     const tag = tagName(ctx.version)
-    gitIn(ctx.work, 'tag', '-a', tag, ctx.sha, '-m', `Caccia alla Frase ${ctx.version}`)
+    gitIn(ctx.work, 'tag', '-a', tag, ctx.sha, '-m', `ScattaFrase ${ctx.version}`)
     gitIn(ctx.work, 'push', '-q', 'origin', `refs/tags/${tag}`)
     events.push('tag')
     const names = assetNames(ctx.version)
@@ -176,7 +176,7 @@ export function runDrill({ source = here, version: versionOverride, keep = false
     rmSync(join(ctx.work, 'stray.txt'))
 
     // inconsistent SBOM in the tree
-    const sbomPath = join(ctx.work, 'docs/sbom/spinphrase.cdx.json')
+    const sbomPath = join(ctx.work, 'docs/sbom/scattafrase.cdx.json')
     const sbomOriginal = readFileSync(sbomPath, 'utf8')
     const sbomJson = JSON.parse(sbomOriginal)
     sbomJson.metadata.component.version = '0.0.1'

@@ -201,7 +201,7 @@ test('French editor imports, edits, exports and reimports two languages', async 
     await id('content-password').fill(E2E_EDITOR_PASSWORD)
     await id('content-login-submit').click()
     await id('content-tab-transfer').click()
-    const source = {format:'wheel-game-content', version:1, exportedAt:'2026-10-11T00:00:00.000Z', wheels:[],
+    const source = {format:'scattafrase-content', version:1, exportedAt:'2026-10-11T00:00:00.000Z', wheels:[],
       phrases: ['it','en'].map(language => ({language,difficulty:'qa',phrases:[
         { id:'qa-'+language, text:language==='it' ? 'ARIA FRESCA' : 'FRESH AIR', tags:['qa'], enabled:true, notes:null, hints:[] }
       ]}))}

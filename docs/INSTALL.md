@@ -1,8 +1,8 @@
-# Installazione di Caccia alla Frase
+# Installazione di ScattaFrase
 
 **Italiano** · [English](en/INSTALL.md) · [Français](fr/INSTALL.md) · [Español](es/INSTALL.md) · [Deutsch](de/INSTALL.md)
 
-Questa guida è per chi **usa** il gioco da un pacchetto di release (`spinphrase-<versione>.tar.gz`). Per sviluppare sul codice si usa invece il repository con `npm run setup` e `npm run dev` (vedi `README.md`).
+Questa guida è per chi **usa** il gioco da un pacchetto di release (`scattafrase-<versione>.tar.gz`). Per sviluppare sul codice si usa invece il repository con `npm run setup` e `npm run dev` (vedi `README.md`).
 
 Versione: **2.0.0-rc.1**. Per usare il gioco una volta installato: [`USER_GUIDE.md`](USER_GUIDE.md).
 
@@ -42,19 +42,19 @@ sha256sum -c SHA256SUMS          # Linux, Raspberry Pi OS
 Su Windows (PowerShell) confrontare a vista il valore con la riga di `SHA256SUMS`:
 
 ```powershell
-Get-FileHash .\spinphrase-2.0.0-rc.1.tar.gz -Algorithm SHA256
+Get-FileHash .\scattafrase-2.0.0-rc.1.tar.gz -Algorithm SHA256
 ```
 
 Se l'impronta non coincide, non installare: il file è danneggiato o modificato.
 
 ## 3. Estrarre
 
-L'archivio contiene una sola cartella, `spinphrase-<versione>/`. Conviene una cartella per ogni versione, una accanto all'altra, così la precedente resta disponibile per un rollback:
+L'archivio contiene una sola cartella, `scattafrase-<versione>/`. Conviene una cartella per ogni versione, una accanto all'altra, così la precedente resta disponibile per un rollback:
 
 ```bash
-mkdir -p ~/spinphrase
-tar -xzf spinphrase-2.0.0-rc.1.tar.gz -C ~/spinphrase
-cd ~/spinphrase/spinphrase-2.0.0-rc.1
+mkdir -p ~/scattafrase
+tar -xzf scattafrase-2.0.0-rc.1.tar.gz -C ~/scattafrase
+cd ~/scattafrase/scattafrase-2.0.0-rc.1
 ```
 
 Su Windows 10/11 `tar` è già presente nel prompt dei comandi e in PowerShell (`tar -xzf ...`).
@@ -84,7 +84,7 @@ L'installazione, nell'ordine:
 6. crea o aggiorna il database: se esiste già ed è da migrare, prima fa un **backup completo automatico**; se il backup non riesce, si ferma senza migrare;
 7. avvia un server temporaneo su `127.0.0.1`, controlla `/api/health` (versione, schema, database), lo ferma con SIGTERM.
 
-Non avvia il gioco e non installa servizi. Si ferma se un server Caccia alla Frase sta già usando la stessa directory dati.
+Non avvia il gioco e non installa servizi. Si ferma se un server ScattaFrase sta già usando la stessa directory dati.
 
 Opzioni: `--data-dir <cartella>` per scegliere la directory dati; `--no-check` salta il punto 7.
 
@@ -94,16 +94,16 @@ Tutto ciò che il gioco crea e conserva sta in **una sola directory dati**, fuor
 
 | Sistema | Directory dati predefinita |
 |---|---|
-| Linux, Raspberry Pi OS | `~/.local/share/spinphrase` (oppure `$XDG_DATA_HOME/spinphrase`) |
-| macOS | `~/Library/Application Support/spinphrase` |
-| Windows | `%APPDATA%\spinphrase` |
+| Linux, Raspberry Pi OS | `~/.local/share/scattafrase` (oppure `$XDG_DATA_HOME/scattafrase`) |
+| macOS | `~/Library/Application Support/scattafrase` |
+| Windows | `%APPDATA%\scattafrase` |
 
 Contiene:
 
 | Elemento | Contenuto |
 |---|---|
 | `config.env` | configurazione con il segreto di sessione (e l'eventuale password dell'editor) |
-| `spinphrase.sqlite` (+ `-wal`, `-shm` mentre il server gira) | partite, giocatori, sessioni, manche |
+| `scattafrase.sqlite` (+ `-wal`, `-shm` mentre il server gira) | partite, giocatori, sessioni, manche |
 | `phrases/`, `wheels/`, `games/`, `presets/` | contenuti creati o importati dall'editor **Contenuti** |
 | `.editor/` | metadati e journal dell'editor |
 | `backups/content/` | backup automatici dell'editor dei contenuti |
@@ -112,19 +112,19 @@ Contiene:
 
 La directory dati può stare anche su un disco esterno, purché sempre collegato quando il gioco è avviato. Su dischi formattati exFAT o FAT32 il gioco funziona (provato con exFAT su macOS), ma questi file system non hanno permessi per utente: gli script lo segnalano con un avviso e chiunque usi il computer può leggere i dati.
 
-Per usare un'altra cartella: `--data-dir <percorso assoluto>` su ogni comando, oppure la variabile `SPINPHRASE_DATA_DIR` con un percorso assoluto. La cartella deve stare fuori da quella dell'applicazione (anche passando da collegamenti simbolici) e deve essere vuota o già una directory dati di Caccia alla Frase: gli script lo verificano e rifiutano percorsi non validi. Gli script avvisano se la cartella o `config.env` sono accessibili ad altri utenti. Usare sempre la stessa directory per installazione, avvio, backup, ripristino e servizio.
+Per usare un'altra cartella: `--data-dir <percorso assoluto>` su ogni comando, oppure la variabile `SCATTAFRASE_DATA_DIR` con un percorso assoluto. La cartella deve stare fuori da quella dell'applicazione (anche passando da collegamenti simbolici) e deve essere vuota o già una directory dati di ScattaFrase: gli script lo verificano e rifiutano percorsi non validi. Gli script avvisano se la cartella o `config.env` sono accessibili ad altri utenti. Usare sempre la stessa directory per installazione, avvio, backup, ripristino e servizio.
 
 `config.env` (creato una volta, mai sovrascritto da installazioni o aggiornamenti):
 
 | Variabile | Uso |
 |---|---|
 | `NUXT_SESSION_SECRET` | segreto di firma delle sessioni, generato localmente. Non condividerlo. |
-| `SPINPHRASE_EDITOR_PASSWORD` | facoltativa, almeno 10 caratteri: con la password l'editor **Contenuti** si apre anche dalla LAN; senza, solo da questo computer |
+| `SCATTAFRASE_EDITOR_PASSWORD` | facoltativa, almeno 10 caratteri: con la password l'editor **Contenuti** si apre anche dalla LAN; senza, solo da questo computer |
 | `PORT`, `HOST` | porta (predefinita 3000) e interfaccia; senza `HOST` il server ascolta su tutte le interfacce, come serve per giocare in LAN |
-| `SPINPHRASE_PUBLIC_URL` | facoltativa: indirizzo per link e QR di accesso, se i telefoni raggiungono il computer con un nome diverso dal suo IP |
-| `SPINPHRASE_LOG_LEVEL` | `debug`, `info` (predefinito), `warn`, `error` |
+| `SCATTAFRASE_PUBLIC_URL` | facoltativa: indirizzo per link e QR di accesso, se i telefoni raggiungono il computer con un nome diverso dal suo IP |
+| `SCATTAFRASE_LOG_LEVEL` | `debug`, `info` (predefinito), `warn`, `error` |
 
-`SPINPHRASE_DATA_DIR` e `SPINPHRASE_DB` non vanno messi in `config.env`: la directory dati è la cartella che contiene il file.
+`SCATTAFRASE_DATA_DIR` e `SCATTAFRASE_DB` non vanno messi in `config.env`: la directory dati è la cartella che contiene il file.
 
 Formato: una riga `NOME=valore` per variabile, senza virgolette, senza spazi, senza `#` e senza `\` nei valori (le righe che iniziano con `#` sono commenti). Così il file è letto allo stesso modo dall'avvio in primo piano e dal servizio systemd; un valore con quei caratteri viene rifiutato con un messaggio chiaro. Per la password dell'editor usare lettere, cifre e simboli come `-_.,:;!?@%+=`.
 
@@ -142,7 +142,7 @@ powershell -ExecutionPolicy Bypass -File .\bootstrap\start.ps1     # Windows Pow
 Il server resta in primo piano e stampa gli indirizzi:
 
 ```text
-Caccia alla Frase 2.0.0-rc.1
+ScattaFrase 2.0.0-rc.1
   Host (regia):      http://192.168.1.50:3000/host
   Board (schermo):   http://192.168.1.50:3000/board
   Join (giocatori):  http://192.168.1.50:3000/join
@@ -173,23 +173,23 @@ Per l'avvio automatico all'accensione su Linux e Raspberry Pi c'è un servizio s
 
 ## 8. Windows
 
-Gli script `install.ps1`, `install.cmd`, `start.ps1` e `start.cmd` esistono e sono controllati staticamente, ma non sono mai stati eseguiti su Windows. La directory dati predefinita è `%APPDATA%\spinphrase`. Il servizio systemd non esiste su Windows: avviare il gioco con `start` quando serve.
+Gli script `install.ps1`, `install.cmd`, `start.ps1` e `start.cmd` esistono e sono controllati staticamente, ma non sono mai stati eseguiti su Windows. La directory dati predefinita è `%APPDATA%\scattafrase`. Il servizio systemd non esiste su Windows: avviare il gioco con `start` quando serve.
 
 ## 9. Risoluzione dei problemi
 
 | Messaggio o sintomo | Cosa fare |
 |---|---|
 | `Node.js 24 LTS (>= 24.15.0) richiesto` | installare Node.js 24 LTS e riaprire il terminale |
-| `Un server Caccia alla Frase sta usando questa directory dati` | un altro server è già avviato sulla stessa directory: fermarlo (Ctrl+C o `systemctl stop`) o usare l'altro. Se si è sicuri che nessun server Caccia alla Frase sia in esecuzione (per esempio dopo un'interruzione di corrente con un processo che ha ripreso lo stesso numero), cancellare il file `.server.lock` nella directory dati e riprovare |
+| `Un server ScattaFrase sta usando questa directory dati` | un altro server è già avviato sulla stessa directory: fermarlo (Ctrl+C o `systemctl stop`) o usare l'altro. Se si è sicuri che nessun server ScattaFrase sia in esecuzione (per esempio dopo un'interruzione di corrente con un processo che ha ripreso lo stesso numero), cancellare il file `.server.lock` nella directory dati e riprovare |
 | `An interrupted data restore was found` all'avvio | un ripristino si è fermato a metà (per esempio per mancanza di corrente): seguire `OPERATIONS.md`, sezione 3, "Se il ripristino non riesce" |
 | `config.env: valore non ammesso per ...` | togliere virgolette, spazi, `#` o `\` dal valore indicato |
 | `La directory dati deve stare fuori dalla cartella dell'applicazione` | scegliere una cartella esterna con `--data-dir` |
-| `non è vuota e non contiene dati di Caccia alla Frase` | la cartella indicata con `--data-dir` contiene altro: usare una cartella vuota o dedicata (per esempio una sottocartella `spinphrase`) |
+| `non è vuota e non contiene dati di ScattaFrase` | la cartella indicata con `--data-dir` contiene altro: usare una cartella vuota o dedicata (per esempio una sottocartella `scattafrase`) |
 | `Release installation: start the server with bootstrap/start` | in un'installazione di release il server non si avvia con `npm run start` o `node .output/...`: usare `bootstrap/start` o il servizio systemd |
-| `config.env non deve impostare SPINPHRASE_DATA_DIR` | togliere quella riga da `config.env` |
+| `config.env non deve impostare SCATTAFRASE_DATA_DIR` | togliere quella riga da `config.env` |
 | `NUXT_SESSION_SECRET ... production requires` | `config.env` è stato modificato male: rimettere un valore casuale di almeno 32 caratteri |
 | porta occupata (`EADDRINUSE`) | un altro programma usa la porta: impostare `PORT` in `config.env` |
-| i telefoni non si collegano | stessa rete Wi-Fi, firewall (sopra), indirizzo stampato da `start`; provare `SPINPHRASE_PUBLIC_URL` |
+| i telefoni non si collegano | stessa rete Wi-Fi, firewall (sopra), indirizzo stampato da `start`; provare `SCATTAFRASE_PUBLIC_URL` |
 | `architettura non supportata`, oppure errore su `better-sqlite3` durante `npm ci` o all'avvio | sistema non supportato (32 bit, armv7) o Node.js non 24: vedi la tabella delle piattaforme |
 | l'installazione si ferma prima della migrazione | il backup automatico non è riuscito (spazio su disco, permessi): risolvere e ripetere; il database non è stato toccato |
 
@@ -197,4 +197,4 @@ Gli script `install.ps1`, `install.cmd`, `start.ps1` e `start.cmd` esistono e so
 
 Il pacchetto 2.0.0-rc.1 include la V4 italiana. Su dati nuovi scegli Italiano e il livello desiderato in Host. Per dati esistenti consulta [Gestione del catalogo](OPERATIONS.md#catalogo-italiano-v4) prima di importare.
 
-Per scegliere la lingua degli indirizzi di avvio, imposta la variabile di ambiente `SPINPHRASE_CLI_LANG` su `it` (predefinita), `en`, `fr`, `es` o `de`. I messaggi di manutenzione restano in italiano. Ogni schermo ha la propria preferenza.
+Per scegliere la lingua degli indirizzi di avvio, imposta la variabile di ambiente `SCATTAFRASE_CLI_LANG` su `it` (predefinita), `en`, `fr`, `es` o `de`. I messaggi di manutenzione restano in italiano. Ogni schermo ha la propria preferenza.

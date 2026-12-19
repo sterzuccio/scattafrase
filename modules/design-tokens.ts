@@ -8,12 +8,12 @@ import { designTokensToCss, parseDesignTokens } from '../shared/design-tokens.ts
  * other stylesheet. Invalid tokens fail the build with a readable message.
  */
 export default defineNuxtModule({
-  meta: { name: 'spinphrase-design-tokens' },
+  meta: { name: 'scattafrase-design-tokens' },
   setup(_options, nuxt) {
     const source = join(nuxt.options.rootDir, 'shared', 'design-tokens.json')
     const tokens = parseDesignTokens(JSON.parse(readFileSync(source, 'utf8')))
     const template = addTemplate({
-      filename: 'spinphrase/design-tokens.css',
+      filename: 'scattafrase/design-tokens.css',
       getContents: () => designTokensToCss(tokens),
       write: true
     })

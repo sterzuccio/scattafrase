@@ -167,18 +167,18 @@ test('a Player session cannot run Host mutations', async ({ browser, baseURL }) 
 
   // The Player's own (HttpOnly) cookie, replayed by a scripted client.
   const cookies = await player.context.cookies()
-  const playerCookie = cookies.find((cookie) => cookie.name === 'wg_player_session')
+  const playerCookie = cookies.find((cookie) => cookie.name === 'sf_player_session')
   expect(playerCookie?.httpOnly).toBe(true)
   expect(playerCookie?.sameSite).toBe('Lax')
   // Persistent (not a session cookie): it survives closing and reopening the browser.
   expect(playerCookie?.expires ?? -1).toBeGreaterThan(Date.now() / 1000 + 7 * 24 * 60 * 60)
-  expect(await player.page.evaluate(() => document.cookie)).not.toContain('wg_player_session')
+  expect(await player.page.evaluate(() => document.cookie)).not.toContain('sf_player_session')
 
   const socket = io(baseURL as string, {
     transports: ['websocket'],
     reconnection: false,
     auth: { view: 'player' },
-    extraHeaders: { cookie: `wg_player_session=${playerCookie?.value}` }
+    extraHeaders: { cookie: `sf_player_session=${playerCookie?.value}` }
   })
   try {
     const snapshot = await new Promise<{ gameId: string; revision: number }>((resolve, reject) => {
@@ -200,7 +200,7 @@ test('a Player session cannot run Host mutations', async ({ browser, baseURL }) 
       transports: ['websocket'],
       reconnection: false,
       auth: { view: 'host' },
-      extraHeaders: { cookie: `wg_player_session=${playerCookie?.value}` }
+      extraHeaders: { cookie: `sf_player_session=${playerCookie?.value}` }
     })
     const refused = await new Promise<string>((resolve) => hostAttempt.once('connect_error', (error) => resolve((error as Error & { data?: { code: string } }).data?.code ?? '')))
     hostAttempt.disconnect()
@@ -217,7 +217,7 @@ test('QR and links never carry session tokens', async ({ browser }) => {
   const host = await openRole(browser, PHONE)
   const board = await openRole(browser, TV)
   const lobby = await createLobby(host.page)
-  const hostCookie = (await host.context.cookies()).find((cookie) => cookie.name === 'wg_host_session')
+  const hostCookie = (await host.context.cookies()).find((cookie) => cookie.name === 'sf_host_session')
   expect(hostCookie?.httpOnly).toBe(true)
   expect(hostCookie?.value).toMatch(/^[A-Za-z0-9_-]{43}$/)
 

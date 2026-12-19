@@ -81,7 +81,7 @@ export async function startLobbyTestServer(options: {
 }): Promise<LobbyTestServer> {
   const logs: LogRecord[] = []
   const runtime = startServerRuntime({
-    env: { NUXT_SESSION_SECRET: TEST_SECRET, SPINPHRASE_DATA_DIR: options.dataDir, SPINPHRASE_LOG_LEVEL: 'debug', ...options.env },
+    env: { NUXT_SESSION_SECRET: TEST_SECRET, SCATTAFRASE_DATA_DIR: options.dataDir, SCATTAFRASE_LOG_LEVEL: 'debug', ...options.env },
     mode: 'production',
     cwd: options.dataDir,
     ...(options.clock ? { clock: options.clock } : {}),

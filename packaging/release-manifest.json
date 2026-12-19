@@ -1,7 +1,7 @@
 {
-  "format": "spinphrase-release-manifest",
+  "format": "scattafrase-release-manifest",
   "version": 1,
-  "description": "Deliberate content of the Caccia alla Frase source release package. Only tracked files of a clean commit, selected here, are packed. Directory entries end with '/'.",
+  "description": "Deliberate content of the ScattaFrase source release package. Only tracked files of a clean commit, selected here, are packed. Directory entries end with '/'.",
   "include": [
     "app/",
     "server/",
@@ -70,7 +70,7 @@
     "bootstrap/start.sh",
     "bootstrap/start.ps1",
     "bootstrap/start.cmd",
-    "bootstrap/scripts/spinphrase.mjs",
+    "bootstrap/scripts/scattafrase.mjs",
     "bootstrap/scripts/operator-cli.mjs",
     "bootstrap/scripts/package-policy.mjs",
     "bootstrap/scripts/db.mjs",

@@ -39,9 +39,9 @@ export function checkPrereleaseFlag(version, prerelease) {
 }
 
 export const assetNames = (version) => ({
-  archive: `spinphrase-${version}.tar.gz`,
+  archive: `scattafrase-${version}.tar.gz`,
   sums: 'SHA256SUMS',
-  sbom: `spinphrase-${version}.cdx.json`
+  sbom: `scattafrase-${version}.cdx.json`
 })
 
 export const sha256 = (data) => createHash('sha256').update(data).digest('hex')

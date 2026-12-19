@@ -1,14 +1,14 @@
-# Caccia alla Frase
+# ScattaFrase
 
 [Italiano](../../README.md) · **English** · [Français](../fr/README.md) · [Español](../es/README.md) · [Deutsch](../de/README.md)
 
-> Spin the wheel. Reveal the letters. Solve the phrase.
+> Spin the wheel. Reveal the letters. Guess the phrase.
 
 An offline multiplayer word game for TV, computers and smartphones, played on your local network.
 
 ![The Board during a round](../images/board-round.png)
 
-Caccia alla Frase is an independent project with its own design. It is not affiliated with, sponsored or endorsed by any TV show, broadcaster or trademark owner. The name stays Italian in every language.
+ScattaFrase is an independent project with its own design. It is not affiliated with, sponsored or endorsed by any TV show, broadcaster or trademark owner. The name stays Italian in every language.
 
 [Download](#download) · [Installation](#installation) · [How to play](#how-to-play) · [Documentation](#documentation) · [Reports](#reports-and-suggestions) · [License](#license)
 
@@ -56,7 +56,7 @@ Real screenshots with sample data (Italian interface).
 
 ## Download
 
-Release archives (`spinphrase-<version>.tar.gz` with a `SHA256SUMS` file) will be listed on the [Releases](https://github.com/sterzuccio/caccia-alla-frase/releases) page once available. Until a release is published, you can build the game from source (see below).
+Release archives (`scattafrase-<version>.tar.gz` with a `SHA256SUMS` file) will be listed on the [Releases](https://github.com/sterzuccio/scattafrase/releases) page once available. Until a release is published, you can build the game from source (see below).
 
 ## Installation
 
@@ -74,9 +74,9 @@ With the archive and `SHA256SUMS` in the same folder (Linux; on macOS use `shasu
 
 ```bash
 sha256sum -c SHA256SUMS &&
-  mkdir -p "$HOME/spinphrase" &&
-  tar -xzf spinphrase-<version>.tar.gz -C "$HOME/spinphrase" &&
-  cd "$HOME/spinphrase/spinphrase-<version>" &&
+  mkdir -p "$HOME/scattafrase" &&
+  tar -xzf scattafrase-<version>.tar.gz -C "$HOME/scattafrase" &&
+  cd "$HOME/scattafrase/scattafrase-<version>" &&
   ./bootstrap/install.sh &&
   ./bootstrap/start.sh
 ```
@@ -86,11 +86,11 @@ To start again later, run `./bootstrap/start.sh` from the same folder. For Windo
 ### From source
 
 ```bash
-git clone https://github.com/sterzuccio/caccia-alla-frase.git
-cd caccia-alla-frase
+git clone https://github.com/sterzuccio/scattafrase.git
+cd scattafrase
 npm ci --omit=dev --no-audit --no-fund
 npm run release:pack
-npm run release:verify -- dist/spinphrase-<version>.tar.gz
+npm run release:verify -- dist/scattafrase-<version>.tar.gz
 cd dist
 ```
 
@@ -108,7 +108,7 @@ On the server computer you can use `localhost`; other devices need the local net
 
 ## Available catalogue
 
-The bundled catalogue is **Italian only**: 3,000 phrases with four hints each, in 30 categories and three difficulty levels. The **Content** page lets you add your own phrases and wheels, including in other languages; the Italian catalogue is the only one distributed. Information and rights scope: [catalogue](https://github.com/sterzuccio/caccia-alla-frase/blob/main/docs/content/README.md).
+The bundled catalogue is **Italian only**: 3,000 phrases with four hints each, in 30 categories and three difficulty levels. The **Content** page lets you add your own phrases and wheels, including in other languages; the Italian catalogue is the only one distributed. Information and rights scope: [catalogue](https://github.com/sterzuccio/scattafrase/blob/main/docs/content/README.md).
 
 ## Documentation
 
@@ -139,20 +139,20 @@ A full evening on a real TV and real phones has not yet been validated. Reports 
 
 ## Reports and suggestions
 
-For a malfunction, a proposal, a suggestion, a catalogue error or a documentation error, open an [issue](https://github.com/sterzuccio/caccia-alla-frase/issues/new/choose) with the matching form. Include the version (from `/api/health`), system, browser, device and game mode. Do not attach passwords, tokens, databases, backups, `config.env` or private addresses.
+For a malfunction, a proposal, a suggestion, a catalogue error or a documentation error, open an [issue](https://github.com/sterzuccio/scattafrase/issues/new/choose) with the matching form. Include the version (from `/api/health`), system, browser, device and game mode. Do not attach passwords, tokens, databases, backups, `config.env` or private addresses.
 
 ## Security
 
-- Use Caccia alla Frase only on a **trusted local network**. It is not designed to be exposed to the Internet: no port forwarding on your router, tunnels or remote access.
+- Use ScattaFrase only on a **trusted local network**. It is not designed to be exposed to the Internet: no port forwarding on your router, tunnels or remote access.
 - There are no accounts: anyone on the network who knows the address can open the Board and the lobby; Host and player identity is decided by the server through browser sessions.
-- Without `SPINPHRASE_EDITOR_PASSWORD` the content editor opens only from the server computer; with the password (at least 10 characters) every access requires it. With a local reverse proxy, set the password first.
+- Without `SCATTAFRASE_EDITOR_PASSWORD` the content editor opens only from the server computer; with the password (at least 10 characters) every access requires it. With a local reverse proxy, set the password first.
 - `config.env` holds the session secret and backups contain game data: do not publish them.
 
-To report a vulnerability use GitHub private vulnerability reporting (once enabled), never a public issue: see [SECURITY.md](https://github.com/sterzuccio/caccia-alla-frase/blob/main/SECURITY.md).
+To report a vulnerability use GitHub private vulnerability reporting (once enabled), never a public issue: see [SECURITY.md](https://github.com/sterzuccio/scattafrase/blob/main/SECURITY.md).
 
 ## Contributing
 
-In this first phase, reports, proposals and suggestions are welcome. External code, catalogue and translation contributions are not ordinarily accepted. Details in [CONTRIBUTING.md](https://github.com/sterzuccio/caccia-alla-frase/blob/main/CONTRIBUTING.md).
+In this first phase, reports, proposals and suggestions are welcome. External code, catalogue and translation contributions are not ordinarily accepted. Details in [CONTRIBUTING.md](https://github.com/sterzuccio/scattafrase/blob/main/CONTRIBUTING.md).
 
 ## Development
 
@@ -168,7 +168,7 @@ Do not expose the development server outside your local network.
 
 ## License
 
-Caccia alla Frase is **source-available for non-commercial use** under the **PolyForm Noncommercial License 1.0.0** (it is not an OSI-approved open-source license). Commercial use requires separate permission from the copyright holder. Full text: [`LICENSE`](../../LICENSE); details and scope: [`NOTICE.md`](../../NOTICE.md). Third-party dependencies keep their own licenses: [third-party licenses](../THIRD_PARTY_LICENSES.md).
+ScattaFrase is **source-available for non-commercial use** under the **PolyForm Noncommercial License 1.0.0** (it is not an OSI-approved open-source license). Commercial use requires separate permission from the copyright holder. Full text: [`LICENSE`](../../LICENSE); details and scope: [`NOTICE.md`](../../NOTICE.md). Third-party dependencies keep their own licenses: [third-party licenses](../THIRD_PARTY_LICENSES.md).
 
 The original catalogue of phrases and hints and the other original components are offered under the same license, within the rights actually held by the copyright holder, who may grant separate commercial licenses. Facts, public-domain material, traditional proverbs, titles and proper names, third-party material, fonts and icons stay outside it. No trademark license is granted.
 

@@ -1,14 +1,14 @@
-// Caccia alla Frase operator CLI entry. Production install and start,
+// ScattaFrase operator CLI entry. Production install and start,
 // health check, full data backup and offline restore, optional systemd unit:
 //
-//   node bootstrap/scripts/spinphrase.mjs install  [--data-dir DIR] [--no-check]
-//   node bootstrap/scripts/spinphrase.mjs start    [--data-dir DIR]
-//   node bootstrap/scripts/spinphrase.mjs check    [--data-dir DIR]
-//   node bootstrap/scripts/spinphrase.mjs backup   [--data-dir DIR]
-//   node bootstrap/scripts/spinphrase.mjs backups  [--data-dir DIR]
-//   node bootstrap/scripts/spinphrase.mjs verify   <archivio|id> [--data-dir DIR]
-//   node bootstrap/scripts/spinphrase.mjs restore  <archivio|id> [--data-dir DIR] [--yes]
-//   node bootstrap/scripts/spinphrase.mjs service  [--data-dir DIR] [--user UTENTE]
+//   node bootstrap/scripts/scattafrase.mjs install  [--data-dir DIR] [--no-check]
+//   node bootstrap/scripts/scattafrase.mjs start    [--data-dir DIR]
+//   node bootstrap/scripts/scattafrase.mjs check    [--data-dir DIR]
+//   node bootstrap/scripts/scattafrase.mjs backup   [--data-dir DIR]
+//   node bootstrap/scripts/scattafrase.mjs backups  [--data-dir DIR]
+//   node bootstrap/scripts/scattafrase.mjs verify   <archivio|id> [--data-dir DIR]
+//   node bootstrap/scripts/scattafrase.mjs restore  <archivio|id> [--data-dir DIR] [--yes]
+//   node bootstrap/scripts/scattafrase.mjs service  [--data-dir DIR] [--user UTENTE]
 //
 // Plain JavaScript with Node.js builtins only: an unsupported Node.js version
 // or platform gets a clear message here, before any TypeScript module is

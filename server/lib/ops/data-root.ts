@@ -9,7 +9,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
  * with the secrets). It lives outside the replaceable application folder, so
  * replacing or upgrading the application never touches user data.
  *
- * One mechanism: `SPINPHRASE_DATA_DIR` (set by the release scripts from
+ * One mechanism: `SCATTAFRASE_DATA_DIR` (set by the release scripts from
  * `--data-dir` or the per-OS default below). Development checkouts keep
  * `./data` (no release script involved).
  */
@@ -18,10 +18,10 @@ export const CONFIG_FILE_NAME = 'config.env'
 
 /** Safe default per operating system (user-owned, outside any application folder). */
 export function defaultDataRoot(platform: NodeJS.Platform = process.platform, env: Record<string, string | undefined> = process.env, home = homedir()): string {
-  if (platform === 'win32') return join(env.APPDATA && isAbsolute(env.APPDATA) ? env.APPDATA : join(home, 'AppData', 'Roaming'), 'spinphrase')
-  if (platform === 'darwin') return join(home, 'Library', 'Application Support', 'spinphrase')
+  if (platform === 'win32') return join(env.APPDATA && isAbsolute(env.APPDATA) ? env.APPDATA : join(home, 'AppData', 'Roaming'), 'scattafrase')
+  if (platform === 'darwin') return join(home, 'Library', 'Application Support', 'scattafrase')
   const xdg = env.XDG_DATA_HOME && isAbsolute(env.XDG_DATA_HOME) ? env.XDG_DATA_HOME : join(home, '.local', 'share')
-  return join(xdg, 'spinphrase')
+  return join(xdg, 'scattafrase')
 }
 
 export class DataRootError extends Error {
@@ -83,18 +83,18 @@ export function ensureDataRoot(root: string): void {
   }
 }
 
-/** Entries only a Caccia alla Frase data directory has (including the file names of earlier versions; generic names such as `games/` or `backups/` alone are not enough). */
-const SPINPHRASE_ENTRIES = ['config.env', 'spinphrase.sqlite', 'spinphrase.sqlite-wal', 'wheel-game.sqlite', 'wheel-game.sqlite-wal', '.editor', '.server.lock', '.restore-in-progress', join('backups', 'data')]
+/** Entries only a ScattaFrase data directory has ( generic names such as `games/` or `backups/` alone are not enough). */
+const SCATTAFRASE_ENTRIES = ['config.env', 'scattafrase.sqlite', 'scattafrase.sqlite-wal', '.editor', '.server.lock', '.restore-in-progress', join('backups', 'data')]
 const OS_METADATA = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini', '.localized'])
 
 /**
  * A release installation adopts only an empty folder or one that already
- * holds Caccia alla Frase data: never a general-purpose folder (a restore replaces
+ * holds ScattaFrase data: never a general-purpose folder (a restore replaces
  * whole `phrases/`, `wheels/`, `games/`, `presets/` folders).
  */
 export function checkDedicatedDataRoot(root: string): void {
   if (!existsSync(root)) return
   const names = readdirSync(root).filter((name) => !OS_METADATA.has(name))
-  if (names.length === 0 || SPINPHRASE_ENTRIES.some((entry) => existsSync(join(root, entry)))) return
-  throw new DataRootError(`La cartella ${root} non è vuota e non contiene dati di Caccia alla Frase: scegliere una cartella vuota o dedicata (per esempio una sottocartella "spinphrase").`)
+  if (names.length === 0 || SCATTAFRASE_ENTRIES.some((entry) => existsSync(join(root, entry)))) return
+  throw new DataRootError(`La cartella ${root} non è vuota e non contiene dati di ScattaFrase: scegliere una cartella vuota o dedicata (per esempio una sottocartella "scattafrase").`)
 }
