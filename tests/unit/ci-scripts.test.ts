@@ -210,7 +210,10 @@ describe('changed-file resolution', () => {
 describe('release workflow hardening', () => {
   it('does not restore a dependency cache in the job that builds the release assets', () => {
     const dir = existsSync(new URL('../../.github/workflows/ci.yml', import.meta.url)) ? '.github/workflows' : 'export/overlay/.github/workflows'
-    expect(readFileSync(new URL(`../../${dir}/release.yml`, import.meta.url), 'utf8')).not.toMatch(/\n\s+cache:\s/)
+    const release = readFileSync(new URL(`../../${dir}/release.yml`, import.meta.url), 'utf8')
+    expect(release).not.toMatch(/\n\s+cache:\s/)
+    // setup-node enables an automatic npm cache by default; every use in this workflow switches it off.
+    expect(release.match(/actions\/setup-node@/g)?.length).toBe(release.match(/package-manager-cache: false/g)?.length)
   })
 })
 

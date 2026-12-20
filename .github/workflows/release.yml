@@ -85,6 +85,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false
       - name: Version consistency
         run: node scripts/release/release-check.mjs consistency
       - run: npm ci
@@ -146,6 +147,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false
       - name: Re-check commit and tag
         env:
           TAG_LOOKUP: gh
