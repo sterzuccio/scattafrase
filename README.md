@@ -8,7 +8,9 @@ Gioco di parole multigiocatore offline per TV, computer e smartphone, da giocare
 
 ![Il Board durante una manche](docs/images/board-round.png)
 
-[![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Licenza: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licenza-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
+[![Release](https://img.shields.io/github/v/release/sterzuccio/scattafrase?include_prereleases&sort=semver&label=release)](https://github.com/sterzuccio/scattafrase/releases) [![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Licenza: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licenza-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
+
+> **Release candidate 2.0.0-rc.1** — [scarica la pre-release](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.1). Non è ancora la versione stabile.
 
 ScattaFrase è un progetto indipendente con un proprio design: non è affiliato, sponsorizzato o approvato da programmi televisivi, emittenti o titolari di marchi.
 
@@ -72,7 +74,14 @@ Schermate reali con dati di esempio (interfaccia in italiano).
 
 ## Download
 
-Gli archivi di release (`scattafrase-<versione>.tar.gz` con il file `SHA256SUMS`) saranno elencati nella pagina [Releases](https://github.com/sterzuccio/scattafrase/releases) non appena disponibili. Finché non è pubblicata una release, il gioco si può preparare dai sorgenti (vedi sotto).
+**Disponibile la prima release candidate pubblica: [ScattaFrase 2.0.0-rc.1](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.1)** (pre-release, non ancora la versione stabile).
+
+- Pacchetto ufficiale: [`scattafrase-2.0.0-rc.1.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.1/scattafrase-2.0.0-rc.1.tar.gz) e [`SHA256SUMS`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.1/SHA256SUMS). È un pacchetto sorgente da installare con gli script inclusi, non un installer eseguibile.
+- I download automatici «Source code» di GitHub contengono l'intero repository e **non** sono il pacchetto ufficiale.
+- Verifica: `sha256sum --check --ignore-missing SHA256SUMS` (macOS: `shasum -a 256 --check --ignore-missing SHA256SUMS`).
+- Installazione: estrai l'archivio, poi `./bootstrap/install.sh` e `./bootstrap/start.sh` (vedi [Installazione](#installazione)).
+
+È una release candidate: segnala problemi e suggerimenti con le [segnalazioni](https://github.com/sterzuccio/scattafrase/issues/new/choose).
 
 ## Installazione
 
