@@ -207,6 +207,13 @@ describe('changed-file resolution', () => {
   })
 })
 
+describe('release workflow hardening', () => {
+  it('does not restore a dependency cache in the job that builds the release assets', () => {
+    const dir = existsSync(new URL('../../.github/workflows/ci.yml', import.meta.url)) ? '.github/workflows' : 'export/overlay/.github/workflows'
+    expect(readFileSync(new URL(`../../${dir}/release.yml`, import.meta.url), 'utf8')).not.toMatch(/\n\s+cache:\s/)
+  })
+})
+
 describe('local test gate', () => {
   it('runs the canonical dataset validation, so an inconsistent catalogue cannot be reported as PASS', () => {
     const gate = readFileSync(new URL('../../bootstrap/scripts/test-gate.mjs', import.meta.url), 'utf8')

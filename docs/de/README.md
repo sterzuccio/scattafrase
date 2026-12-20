@@ -8,6 +8,8 @@ Ein Offline-Mehrspieler-Wortspiel für Fernseher, Computer und Smartphone, gespi
 
 ![Das Board während einer Runde](../images/board-round.png)
 
+[![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Lizenz: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/lizenz-PolyForm%20Noncommercial%201.0.0-blue)](../../LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
+
 ScattaFrase ist ein unabhängiges Projekt mit eigenem Design. Es gibt keine Verbindung zu Fernsehsendungen, Sendern oder Markeninhabern und keine Förderung oder Billigung durch diese. Der Name bleibt in allen Sprachen Italienisch.
 
 [Download](#download) · [Installation](#installation) · [So wird gespielt](#so-wird-gespielt) · [Dokumentation](#dokumentation) · [Meldungen](#meldungen-und-vorschläge) · [Lizenz](#lizenz)
@@ -148,7 +150,7 @@ Für eine Störung, einen Vorschlag, einen Katalogfehler oder einen Dokumentatio
 - Ohne `SCATTAFRASE_EDITOR_PASSWORD` öffnet sich der Inhaltseditor nur auf dem Servercomputer; mit dem Passwort (mindestens 10 Zeichen) verlangt jeder Zugriff es. Bei einem lokalen Reverse-Proxy zuerst das Passwort setzen.
 - `config.env` enthält das Sitzungsgeheimnis und Sicherungen enthalten Spieldaten: nicht veröffentlichen.
 
-Eine Sicherheitslücke melde über die private Meldung von GitHub (sobald aktiviert), niemals über ein öffentliches Issue: siehe [SECURITY.md](https://github.com/sterzuccio/scattafrase/blob/main/SECURITY.md).
+Eine Sicherheitslücke melde über die private Meldung von GitHub, niemals über ein öffentliches Issue: siehe [SECURITY.md](https://github.com/sterzuccio/scattafrase/blob/main/SECURITY.md).
 
 ## Mitwirken
 

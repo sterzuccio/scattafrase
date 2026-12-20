@@ -8,6 +8,8 @@ Un juego de palabras multijugador sin conexión para televisor, ordenador y smar
 
 ![El Board durante una manga](../images/board-round.png)
 
+[![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Licencia: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licencia-PolyForm%20Noncommercial%201.0.0-blue)](../../LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
+
 ScattaFrase es un proyecto independiente con diseño propio. No está afiliado, patrocinado ni respaldado por ningún programa de televisión, cadena o titular de marcas. El nombre se mantiene en italiano en todos los idiomas.
 
 [Descarga](#descarga) · [Instalación](#instalación) · [Cómo se juega](#cómo-se-juega) · [Documentación](#documentación) · [Avisos](#avisos-y-sugerencias) · [Licencia](#licencia)
@@ -148,7 +150,7 @@ Para un fallo, una propuesta, una sugerencia, un error del catálogo o de la doc
 - Sin `SCATTAFRASE_EDITOR_PASSWORD` el editor de contenidos solo se abre desde el ordenador servidor; con la contraseña (al menos 10 caracteres) todo acceso la exige. Con un proxy inverso local, define antes la contraseña.
 - `config.env` contiene el secreto de las sesiones y las copias de seguridad contienen datos de juego: no las publiques.
 
-Para comunicar una vulnerabilidad usa el aviso privado de GitHub (cuando esté habilitado), nunca una incidencia pública: véase [SECURITY.md](https://github.com/sterzuccio/scattafrase/blob/main/SECURITY.md).
+Para comunicar una vulnerabilidad usa el aviso privado de GitHub, nunca una incidencia pública: véase [SECURITY.md](https://github.com/sterzuccio/scattafrase/blob/main/SECURITY.md).
 
 ## Contribuir
 

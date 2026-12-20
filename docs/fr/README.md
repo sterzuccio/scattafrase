@@ -8,6 +8,8 @@ Un jeu de mots multijoueur hors ligne pour la télévision, l'ordinateur et le s
 
 ![Le Board pendant une manche](../images/board-round.png)
 
+[![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Licence: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-blue)](../../LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
+
 ScattaFrase est un projet indépendant avec son propre design. Il n'est affilié à aucune émission de télévision, chaîne ou titulaire de marque, et n'est ni parrainé ni approuvé par eux. Le nom reste italien dans toutes les langues.
 
 [Téléchargement](#téléchargement) · [Installation](#installation) · [Comment jouer](#comment-jouer) · [Documentation](#documentation) · [Signalements](#signalements-et-suggestions) · [Licence](#licence)
@@ -148,7 +150,7 @@ Pour un dysfonctionnement, une proposition, une suggestion, une erreur de catalo
 - Sans `SCATTAFRASE_EDITOR_PASSWORD`, l'éditeur de contenus ne s'ouvre que depuis l'ordinateur serveur ; avec le mot de passe (au moins 10 caractères), chaque accès l'exige. Avec un proxy inverse local, définissez d'abord le mot de passe.
 - `config.env` contient le secret des sessions et les sauvegardes contiennent des données de jeu : ne les publiez pas.
 
-Pour signaler une vulnérabilité, utilisez le signalement privé de GitHub (une fois activé), jamais un ticket public : voir [SECURITY.md](https://github.com/sterzuccio/scattafrase/blob/main/SECURITY.md).
+Pour signaler une vulnérabilité, utilisez le signalement privé de GitHub, jamais un ticket public : voir [SECURITY.md](https://github.com/sterzuccio/scattafrase/blob/main/SECURITY.md).
 
 ## Contribuer
 
