@@ -40,6 +40,7 @@ export function runDrill({ source = here, version: versionOverride, keep = false
   }
   const sourceHead = gitIn(source, 'rev-parse', 'HEAD')
   const sourceStatusBefore = gitIn(source, 'status', '--porcelain', '--untracked-files=no')
+  const sourceTagsBefore = gitIn(source, 'tag', '--list')
   const tmp = mkdtempSync(join(tmpdir(), 'release-drill-'))
   const digests = {}
 
@@ -303,7 +304,7 @@ export function runDrill({ source = here, version: versionOverride, keep = false
 
     // ------------------------------------------------------------ the source repository was never touched
     const sourceStatusAfter = gitIn(source, 'status', '--porcelain', '--untracked-files=no')
-    record('source repository untouched (HEAD, tracked files, tags)', gitIn(source, 'rev-parse', 'HEAD') === sourceHead && sourceStatusAfter === sourceStatusBefore && !gitIn(source, 'tag', '--list', tagName(version), `v${stableVersion}`).includes(`v${stableVersion}`))
+    record('source repository untouched (HEAD, tracked files, tags)', gitIn(source, 'rev-parse', 'HEAD') === sourceHead && sourceStatusAfter === sourceStatusBefore && gitIn(source, 'tag', '--list') === sourceTagsBefore)
   } catch (error) {
     record('drill aborted', false, error instanceof Error ? error.message : String(error))
   } finally {
