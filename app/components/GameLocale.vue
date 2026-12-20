@@ -15,9 +15,9 @@ onMounted(() => {
 })
 </script>
 <template>
-  <label class="inline-flex max-w-full items-center gap-2 text-sm text-wg-text-secondary">
+  <label class="inline-flex max-w-full items-center gap-2 text-sm text-sf-text-secondary">
     <span>{{ $t('ui') }}</span>
-    <select :value="locale" data-testid="ui-locale" class="wg-touch-target rounded-lg border border-wg-border bg-wg-surface-2 px-2 text-wg-text-primary" @change="change(($event.target as HTMLSelectElement).value)">
+    <select :value="locale" data-testid="ui-locale" class="sf-touch-target rounded-lg border border-sf-border bg-sf-surface-2 px-2 text-sf-text-primary" @change="change(($event.target as HTMLSelectElement).value)">
       <option v-for="(label, code) in languages" :key="code" :value="code" :lang="code">{{ label }}</option>
     </select>
   </label>

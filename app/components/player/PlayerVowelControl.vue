@@ -54,8 +54,8 @@ function request(): void {
 </script>
 
 <template>
-  <section class="wg-surface flex flex-col gap-3 p-4" aria-labelledby="vowel-title" data-testid="player-vowel" :data-state="vowel.state">
-    <h3 id="vowel-title" class="text-sm font-semibold uppercase tracking-widest text-wg-text-secondary">{{ $t('player.vowel') }}</h3>
+  <section class="sf-surface flex flex-col gap-3 p-4" aria-labelledby="vowel-title" data-testid="player-vowel" :data-state="vowel.state">
+    <h3 id="vowel-title" class="text-sm font-semibold uppercase tracking-widest text-sf-text-secondary">{{ $t('player.vowel') }}</h3>
     <div class="grid grid-cols-5 gap-2" role="radiogroup" :aria-label="$t('player.chooseV')" @keydown="onKey">
       <button
         v-for="letter in keys"
@@ -66,8 +66,8 @@ function request(): void {
         :aria-checked="chosen === letter"
         :tabindex="chosen === letter || (chosen === null && letter === keys.find((item) => !vowel.usedVowels.includes(item))) ? 0 : -1"
         :aria-label="vowel.usedVowels.includes(letter) ? $t('player.already', { letter }) : letter"
-        class="wg-touch-target wg-display rounded-[var(--wg-radius-sm)] border-2 text-2xl disabled:opacity-40"
-        :class="chosen === letter ? 'border-wg-violet bg-wg-surface-2 text-wg-text-primary' : 'border-wg-border text-wg-text-primary'"
+        class="sf-touch-target sf-display rounded-[var(--sf-radius-sm)] border-2 text-2xl disabled:opacity-40"
+        :class="chosen === letter ? 'border-sf-violet bg-sf-surface-2 text-sf-text-primary' : 'border-sf-border text-sf-text-primary'"
         :disabled="vowel.state === 'unavailable' || vowel.usedVowels.includes(letter)"
         data-testid="player-vowel-letter"
         @click="chosen = letter"
@@ -75,32 +75,32 @@ function request(): void {
         {{ letter }}
       </button>
     </div>
-    <button v-if="special.length" type="button" class="wg-touch-target rounded-lg border border-wg-border"
+    <button v-if="special.length" type="button" class="sf-touch-target rounded-lg border border-sf-border"
       data-testid="vowel-page" :disabled="busy" @click="switchPage">
       {{ secondPage ? '← A E I O U' : special.join(' ') + ' →' }}
     </button>
     <div class="grid grid-cols-2 gap-2">
-      <div class="rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-1 p-3">
-        <p class="text-xs text-wg-text-secondary">{{ $t('player.current') }}</p>
-        <p class="wg-display text-xl" data-testid="player-vowel-balance">{{ formatPoints(roundScore) }} €</p>
+      <div class="rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-1 p-3">
+        <p class="text-xs text-sf-text-secondary">{{ $t('player.current') }}</p>
+        <p class="sf-display text-xl" data-testid="player-vowel-balance">{{ formatPoints(roundScore) }} €</p>
       </div>
-      <div class="rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-1 p-3">
-        <p class="text-xs text-wg-text-secondary">{{ $t('player.cost') }}</p>
-        <p class="wg-display text-xl text-wg-gold" data-testid="player-vowel-cost">{{ formatPoints(vowel.cost ?? 0) }} €</p>
+      <div class="rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-1 p-3">
+        <p class="text-xs text-sf-text-secondary">{{ $t('player.cost') }}</p>
+        <p class="sf-display text-xl text-sf-gold" data-testid="player-vowel-cost">{{ formatPoints(vowel.cost ?? 0) }} €</p>
       </div>
     </div>
-    <p v-if="free" class="flex items-center gap-2 rounded-[var(--wg-radius-sm)] border border-wg-success p-2 text-sm text-wg-success" data-testid="player-free-vowel">
+    <p v-if="free" class="flex items-center gap-2 rounded-[var(--sf-radius-sm)] border border-sf-success p-2 text-sm text-sf-success" data-testid="player-free-vowel">
       <Gift class="h-4 w-4" aria-hidden="true" /> {{ $t('player.freeCount') }} ({{ vowel.freeVowels }})
     </p>
     <button
       type="button"
-      class="wg-touch-target wg-display flex w-full items-center justify-center gap-2 rounded-[var(--wg-radius-md)] px-4 py-3 text-lg font-bold disabled:cursor-not-allowed"
+      class="sf-touch-target sf-display flex w-full items-center justify-center gap-2 rounded-[var(--sf-radius-md)] px-4 py-3 text-lg font-bold disabled:cursor-not-allowed"
       :class="
         free
-          ? 'border-2 border-wg-success bg-wg-surface-2 text-wg-success disabled:opacity-60'
+          ? 'border-2 border-sf-success bg-sf-surface-2 text-sf-success disabled:opacity-60'
           : vowel.state === 'affordable'
-            ? 'bg-wg-gold text-wg-background disabled:opacity-60'
-            : 'border border-wg-border bg-wg-surface-2 text-wg-text-secondary'
+            ? 'bg-sf-gold text-sf-background disabled:opacity-60'
+            : 'border border-sf-border bg-sf-surface-2 text-sf-text-secondary'
       "
       :disabled="!canRequest"
       :aria-busy="busy"
@@ -110,10 +110,10 @@ function request(): void {
       <Gift v-if="free" class="h-5 w-5" aria-hidden="true" />
       {{ label }}
     </button>
-    <p v-if="vowel.state === 'unaffordable'" class="flex items-center gap-2 text-sm text-wg-text-secondary" data-testid="player-vowel-helper">
+    <p v-if="vowel.state === 'unaffordable'" class="flex items-center gap-2 text-sm text-sf-text-secondary" data-testid="player-vowel-helper">
       <Info class="h-4 w-4 shrink-0" aria-hidden="true" /> {{ $t('player.funds') }}
     </p>
-    <p v-else-if="(vowel.state === 'affordable' || free) && chosen === null" class="text-sm text-wg-text-secondary">{{ $t('player.pickV') }}</p>
-    <p v-else-if="vowel.state === 'unavailable' && vowel.reason === 'LETTER_ALREADY_USED'" class="text-sm text-wg-text-secondary">{{ $t('player.allUsed') }}</p>
+    <p v-else-if="(vowel.state === 'affordable' || free) && chosen === null" class="text-sm text-sf-text-secondary">{{ $t('player.pickV') }}</p>
+    <p v-else-if="vowel.state === 'unavailable' && vowel.reason === 'LETTER_ALREADY_USED'" class="text-sm text-sf-text-secondary">{{ $t('player.allUsed') }}</p>
   </section>
 </template>

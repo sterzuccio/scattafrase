@@ -40,7 +40,7 @@ describe('operator data directory', () => {
   it('--data-dir wins over SCATTAFRASE_DATA_DIR, relative to the current directory', () => {
     const release = releaseApp()
     const outside = temp.create()
-    expect(resolveDataDir(release, 'wg', host({ SCATTAFRASE_DATA_DIR: '/srv/other' }, outside))).toMatchObject({ dataDir: join(outside, 'wg'), source: 'argument' })
+    expect(resolveDataDir(release, 'sf', host({ SCATTAFRASE_DATA_DIR: '/srv/other' }, outside))).toMatchObject({ dataDir: join(outside, 'sf'), source: 'argument' })
     expect(resolveDataDir(release, undefined, host({ SCATTAFRASE_DATA_DIR: outside }))).toMatchObject({ dataDir: outside, source: 'environment' })
   })
 

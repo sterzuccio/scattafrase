@@ -3,5 +3,5 @@ defineProps<{ code?: string | undefined }>()
 const { languageName } = useGameLocale()
 </script>
 <template>
-  <span v-if="code" data-testid="phrase-language" class="text-wg-cyan"> · {{ languageName(code) }}</span>
+  <span v-if="code" data-testid="phrase-language" class="text-sf-cyan"> · {{ languageName(code) }}</span>
 </template>

@@ -13,97 +13,97 @@ const state = computed(() => (!props.enabled ? 'off' : props.text ? 'on' : 'empt
 </script>
 
 <template>
-  <div class="wg-hint" :data-state="state" data-testid="hint-panel">
-    <section class="wg-hint-main" :class="{ 'wg-hint-main-on': state === 'on' }" :aria-label="$t('player.hint')" aria-live="polite">
-      <Transition name="wg-hint">
-        <div v-if="state === 'on'" class="wg-hint-body">
-          <Lightbulb class="wg-hint-icon" aria-hidden="true" />
+  <div class="sf-hint" :data-state="state" data-testid="hint-panel">
+    <section class="sf-hint-main" :class="{ 'sf-hint-main-on': state === 'on' }" :aria-label="$t('player.hint')" aria-live="polite">
+      <Transition name="sf-hint">
+        <div v-if="state === 'on'" class="sf-hint-body">
+          <Lightbulb class="sf-hint-icon" aria-hidden="true" />
           <div class="min-w-0">
-            <p class="wg-hint-label">{{ $t('player.hint') }}</p>
-            <p class="wg-hint-text" data-testid="hint-text">{{ text }}</p>
+            <p class="sf-hint-label">{{ $t('player.hint') }}</p>
+            <p class="sf-hint-text" data-testid="hint-text">{{ text }}</p>
           </div>
         </div>
       </Transition>
     </section>
-    <div v-if="vowelCost !== null" class="wg-hint-cost" data-testid="vowel-cost">
-      <p class="wg-hint-label">{{ $t('player.cost') }}</p>
-      <p class="wg-hint-cost-value">{{ formatPoints(vowelCost) }} €</p>
+    <div v-if="vowelCost !== null" class="sf-hint-cost" data-testid="vowel-cost">
+      <p class="sf-hint-label">{{ $t('player.cost') }}</p>
+      <p class="sf-hint-cost-value">{{ formatPoints(vowelCost) }} €</p>
     </div>
   </div>
 </template>
 
 <style scoped>
-.wg-hint {
+.sf-hint {
   display: flex;
   align-items: stretch;
   gap: 0.6em;
   min-height: 3.2em;
 }
-.wg-hint-main {
+.sf-hint-main {
   display: flex;
   flex: 1;
   min-width: 0;
   align-items: center;
-  border: 1px solid var(--wg-color-border);
-  border-radius: var(--wg-radius-md);
-  background-color: var(--wg-color-surface2);
+  border: 1px solid var(--sf-color-border);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-surface2);
   padding: 0.5em 1em;
 }
-.wg-hint-main-on {
-  border-color: var(--wg-color-cyan);
-  box-shadow: 0 0 0.6em color-mix(in srgb, var(--wg-color-cyan) 35%, transparent);
+.sf-hint-main-on {
+  border-color: var(--sf-color-cyan);
+  box-shadow: 0 0 0.6em color-mix(in srgb, var(--sf-color-cyan) 35%, transparent);
 }
-.wg-hint-body {
+.sf-hint-body {
   display: flex;
   align-items: center;
   gap: 0.8em;
   min-width: 0;
 }
-.wg-hint-icon {
+.sf-hint-icon {
   width: 1.8em;
   height: 1.8em;
   flex-shrink: 0;
-  color: var(--wg-color-gold);
+  color: var(--sf-color-gold);
 }
-.wg-hint-label {
-  color: var(--wg-color-gold);
+.sf-hint-label {
+  color: var(--sf-color-gold);
   font-size: 0.7em;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.wg-hint-text {
-  color: var(--wg-color-text-primary);
+.sf-hint-text {
+  color: var(--sf-color-text-primary);
   font-size: 1em;
   line-height: 1.25;
 }
-.wg-hint-cost {
+.sf-hint-cost {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  border: 1px solid var(--wg-color-border);
-  border-radius: var(--wg-radius-md);
-  background-color: var(--wg-color-surface1);
+  border: 1px solid var(--sf-color-border);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-surface1);
   padding: 0.4em 1em;
   text-align: center;
 }
-.wg-hint-cost .wg-hint-label {
-  color: var(--wg-color-text-secondary);
+.sf-hint-cost .sf-hint-label {
+  color: var(--sf-color-text-secondary);
 }
-.wg-hint-cost-value {
-  color: var(--wg-color-gold);
-  font-family: var(--wg-font-display);
+.sf-hint-cost-value {
+  color: var(--sf-color-gold);
+  font-family: var(--sf-font-display);
   font-size: 1.5em;
   font-weight: 700;
   line-height: 1.1;
   white-space: nowrap;
 }
-.wg-hint-enter-active {
+.sf-hint-enter-active {
   transition:
-    opacity var(--wg-motion-state) ease-out,
-    transform var(--wg-motion-state) ease-out;
+    opacity var(--sf-motion-state) ease-out,
+    transform var(--sf-motion-state) ease-out;
 }
-.wg-hint-enter-from {
+.sf-hint-enter-from {
   opacity: 0;
   transform: translateY(0.3em);
 }

@@ -93,8 +93,6 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Full test gate
         run: npm run test:gate
-      - name: Dataset validation
-        run: npm run content:validate
       - name: SBOM consistency
         run: npm run sbom:check
       - name: Package, checksums and SBOM asset

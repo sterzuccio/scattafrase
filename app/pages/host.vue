@@ -180,30 +180,30 @@ watch(
   <main v-else id="main" class="[overflow-wrap:anywhere] mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-5 p-4 sm:p-6" :class="{ 'host-playing': game }">
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p class="text-xs font-medium uppercase tracking-widest text-wg-text-secondary">ScattaFrase</p>
-        <h1 class="wg-display text-3xl">{{ $t('host.hostTitle') }}</h1>
+        <p class="text-xs font-medium uppercase tracking-widest text-sf-text-secondary">ScattaFrase</p>
+        <h1 class="sf-display text-3xl">{{ $t('host.hostTitle') }}</h1>
       </div>
-      <UButton v-if="round && canPauseRound(round)" class="wg-touch-target" variant="outline" :loading="pending" :disabled="connection.state.value !== 'connected'" data-testid="host-pause" @click="togglePause(false)">{{ $t('host.pause') }}</UButton>
+      <UButton v-if="round && canPauseRound(round)" class="sf-touch-target" variant="outline" :loading="pending" :disabled="connection.state.value !== 'connected'" data-testid="host-pause" @click="togglePause(false)">{{ $t('host.pause') }}</UButton>
       <LobbyConnectionNotice v-if="phase === 'game'" :state="connection.state.value" />
     </header>
     <GameLocale />
 
-    <p v-if="phase === 'loading'" role="status" class="text-wg-text-secondary">{{ $t('host.loading') }}</p>
+    <p v-if="phase === 'loading'" role="status" class="text-sf-text-secondary">{{ $t('host.loading') }}</p>
 
-    <section v-else-if="phase === 'none'" class="wg-surface flex flex-col gap-4 p-6" aria-labelledby="host-create-title">
-      <h2 id="host-create-title" class="wg-display text-2xl">{{ $t('host.new') }}</h2>
-      <p class="text-wg-text-secondary">{{ $t('host.createInfo') }}</p>
-      <p v-if="createError" role="alert" class="text-wg-danger">{{ createError }}</p>
-      <UButton size="xl" block class="wg-touch-target wg-display text-lg" :loading="creating" @click="createGame">{{ $t('host.create') }}</UButton>
+    <section v-else-if="phase === 'none'" class="sf-surface flex flex-col gap-4 p-6" aria-labelledby="host-create-title">
+      <h2 id="host-create-title" class="sf-display text-2xl">{{ $t('host.new') }}</h2>
+      <p class="text-sf-text-secondary">{{ $t('host.createInfo') }}</p>
+      <p v-if="createError" role="alert" class="text-sf-danger">{{ createError }}</p>
+      <UButton size="xl" block class="sf-touch-target sf-display text-lg" :loading="creating" @click="createGame">{{ $t('host.create') }}</UButton>
       <GameTransfer role="host" />
     </section>
 
     <template v-else>
-      <p v-if="connection.errorCode.value && connection.errorCode.value !== 'UNAUTHORIZED'" role="alert" class="text-wg-danger">
+      <p v-if="connection.errorCode.value && connection.errorCode.value !== 'UNAUTHORIZED'" role="alert" class="text-sf-danger">
         {{ lobbyErrorMessage(connection.errorCode.value) }}
       </p>
       <GamePause v-if="connection.paused.value">
-        <UButton class="wg-touch-target" size="xl" :loading="pending" :disabled="connection.state.value !== 'connected'" data-testid="host-resume" @click="togglePause(true)">{{ $t('host.resumeGame') }}</UButton>
+        <UButton class="sf-touch-target" size="xl" :loading="pending" :disabled="connection.state.value !== 'connected'" data-testid="host-resume" @click="togglePause(true)">{{ $t('host.resumeGame') }}</UButton>
         <HostTransfer v-if="connection.paused.value.view === 'host'" :game-id="connection.paused.value.gameId" :code="connection.paused.value.code" :players="connection.paused.value.players" />
       </GamePause>
       <GameFinalStandings v-else-if="final"  :result="final">
@@ -211,13 +211,13 @@ watch(
         <UButton size="xl" variant="outline" :disabled="pending" @click="finish(false)">{{ $t('host.new') }}</UButton>
         <HostHistory />
       </GameFinalStandings>
-      <p v-else-if="!snapshot"  role="status" class="text-wg-text-secondary">{{ $t('host.connecting') }}</p>
+      <p v-else-if="!snapshot"  role="status" class="text-sf-text-secondary">{{ $t('host.connecting') }}</p>
 
-      <div role="status" aria-live="polite" class="sticky top-0 z-10 min-h-0 bg-wg-background">
+      <div role="status" aria-live="polite" class="sticky top-0 z-10 min-h-0 bg-sf-background">
         <p
           v-if="feedback && (snapshot || final || connection.paused.value)"
-          class="rounded-[var(--wg-radius-sm)] border p-3 text-sm"
-          :class="feedback.tone === 'success' ? 'border-wg-success text-wg-success' : 'border-wg-danger text-wg-danger'"
+          class="rounded-[var(--sf-radius-sm)] border p-3 text-sm"
+          :class="feedback.tone === 'success' ? 'border-sf-success text-sf-success' : 'border-sf-danger text-sf-danger'"
           data-testid="host-feedback"
         >
           {{ feedback.text }}
@@ -237,7 +237,7 @@ watch(
           v-if="lobby.undo.available"
           variant="outline"
           color="neutral"
-          class="wg-touch-target justify-center"
+          class="sf-touch-target justify-center"
           data-testid="host-lobby-undo"
           @click="undo(lobby.undo.label)"
         >
@@ -247,7 +247,7 @@ watch(
 
       <!-- Game in progress: dashboard tabs and command bar. -->
       <template v-else-if="game">
-        <nav class="grid grid-cols-2 min-[450px]:grid-cols-4 gap-1 rounded-[var(--wg-radius-md)] border border-wg-border bg-wg-surface-1 p-1" role="tablist" :aria-label="$t('host.sections')">
+        <nav class="grid grid-cols-2 min-[450px]:grid-cols-4 gap-1 rounded-[var(--sf-radius-md)] border border-sf-border bg-sf-surface-1 p-1" role="tablist" :aria-label="$t('host.sections')">
           <button
             v-for="item in TABS"
             :id="`host-tab-${item.value}`"
@@ -257,8 +257,8 @@ watch(
             :aria-selected="tab === item.value"
             :aria-controls="`host-panel-${item.value}`"
             :tabindex="tab === item.value ? 0 : -1"
-            class="wg-touch-target rounded-[var(--wg-radius-sm)] px-1 text-xs font-semibold sm:text-sm"
-            :class="tab === item.value ? 'bg-wg-surface-2 text-wg-cyan' : 'text-wg-text-secondary'"
+            class="sf-touch-target rounded-[var(--sf-radius-sm)] px-1 text-xs font-semibold sm:text-sm"
+            :class="tab === item.value ? 'bg-sf-surface-2 text-sf-cyan' : 'text-sf-text-secondary'"
             :data-testid="`host-tab-${item.value}`"
             @click="tab = item.value"
             @keydown="onTabKey"
@@ -267,39 +267,39 @@ watch(
           </button>
         </nav>
 
-        <aside v-if="guide && connection.state.value === 'connected'" class="rounded-[var(--wg-radius-md)] border-l-4 bg-wg-surface-2 p-3 text-sm [overflow-wrap:anywhere]" :class="guide.roster ? 'border-wg-warning' : 'border-wg-cyan'" data-testid="host-guidance">
+        <aside v-if="guide && connection.state.value === 'connected'" class="rounded-[var(--sf-radius-md)] border-l-4 bg-sf-surface-2 p-3 text-sm [overflow-wrap:anywhere]" :class="guide.roster ? 'border-sf-warning' : 'border-sf-cyan'" data-testid="host-guidance">
           <div role="status" aria-atomic="true">
             <strong class="block text-base">{{ guide.title }}</strong>
-            <p class="text-wg-text-secondary">{{ guide.detail }}</p>
+            <p class="text-sf-text-secondary">{{ guide.detail }}</p>
           </div>
-          <UButton v-if="guide.roster && tab !== 'players'" class="wg-touch-target" variant="link" @click="showPanel('players')">{{ $t('host.openPlayers') }}</UButton>
-          <UButton v-else-if="tab !== 'round'" class="wg-touch-target" variant="link" @click="showPanel('round')">{{ $t('host.back') }}</UButton>
+          <UButton v-if="guide.roster && tab !== 'players'" class="sf-touch-target" variant="link" @click="showPanel('players')">{{ $t('host.openPlayers') }}</UButton>
+          <UButton v-else-if="tab !== 'round'" class="sf-touch-target" variant="link" @click="showPanel('round')">{{ $t('host.back') }}</UButton>
         </aside>
         <div v-show="tab === 'round'" id="host-panel-round" role="tabpanel" aria-labelledby="host-tab-round" class="flex flex-col gap-4">
-          <div v-if="game.roundUnavailable" role="alert" class="flex flex-col gap-3 rounded-[var(--wg-radius-md)] border border-wg-danger p-3 text-sm" data-testid="host-round-unavailable">
+          <div v-if="game.roundUnavailable" role="alert" class="flex flex-col gap-3 rounded-[var(--sf-radius-md)] border border-sf-danger p-3 text-sm" data-testid="host-round-unavailable">
             <p class="flex items-start gap-2">
-              <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-wg-danger" aria-hidden="true" />
+              <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-sf-danger" aria-hidden="true" />
               {{ $t('host.errorRound') }}
             </p>
-            <UButton color="error" class="wg-touch-target justify-center" @click="send('round:end', {}, $t('host.roundFinished'))">{{ $t('host.endRound') }}</UButton>
+            <UButton color="error" class="sf-touch-target justify-center" @click="send('round:end', {}, $t('host.roundFinished'))">{{ $t('host.endRound') }}</UButton>
           </div>
           <HostRoundPanel v-if="round" :round="round" :send="send" :server-now="game.serverNow" />
-          <p v-else-if="!game.roundUnavailable" class="text-wg-text-secondary" data-testid="host-between-rounds">{{ $t('host.noRound') }}</p>
+          <p v-else-if="!game.roundUnavailable" class="text-sf-text-secondary" data-testid="host-between-rounds">{{ $t('host.noRound') }}</p>
           <template v-if="round?.status === 'ended'">
-            <section v-if="game.admissions" class="wg-surface flex flex-col gap-3 p-4" aria-labelledby="admission-title">
-              <h3 id="admission-title" class="wg-display text-xl" role="status">{{ game.admissions.open ? $t('host.open') : $t('host.closedNow') }}</h3>
-              <p v-if="game.admissions.reserved" class="text-wg-warning">{{ $t('host.private') }}</p>
+            <section v-if="game.admissions" class="sf-surface flex flex-col gap-3 p-4" aria-labelledby="admission-title">
+              <h3 id="admission-title" class="sf-display text-xl" role="status">{{ game.admissions.open ? $t('host.open') : $t('host.closedNow') }}</h3>
+              <p v-if="game.admissions.reserved" class="text-sf-warning">{{ $t('host.private') }}</p>
               <p class="text-sm">{{ $t('host.joinHelp') }}</p>
-              <UButton class="wg-touch-target justify-center" variant="outline" :disabled="pending || connection.state.value !== 'connected'" data-testid="host-admissions" @click="setAdmissions(!game.admissions.open)">
+              <UButton class="sf-touch-target justify-center" variant="outline" :disabled="pending || connection.state.value !== 'connected'" data-testid="host-admissions" @click="setAdmissions(!game.admissions.open)">
                 {{ game.admissions.open ? $t('host.closeJoining') : $t('host.openJoining') }}
               </UButton>
               <div v-if="game.admissions.open" class="flex flex-col items-center gap-2">
                 <LobbyJoinQr :url="game.joinUrl" :size="160" />
-                <strong class="wg-display text-2xl tracking-widest">{{ game.code }}</strong>
+                <strong class="sf-display text-2xl tracking-widest">{{ game.code }}</strong>
                 <p class="text-center text-sm">{{ game.players.filter(p => p.status !== 'eliminated').map(p => p.username).join(' · ') }}</p>
               </div>
             </section>
-            <UButton class="wg-touch-target" color="error" variant="outline" :disabled="pending" data-testid="host-end-game" @click="confirmEnd = true">{{ $t('host.endGame') }}</UButton>
+            <UButton class="sf-touch-target" color="error" variant="outline" :disabled="pending" data-testid="host-end-game" @click="confirmEnd = true">{{ $t('host.endGame') }}</UButton>
             <UModal v-model:open="confirmEnd" :title="$t('host.endGameConfirm')" :description="$t('host.endGameHint')">
               <template #footer>
                 <UButton variant="outline" @click="confirmEnd = false">{{ $t('host.cancel') }}</UButton>
@@ -333,12 +333,12 @@ watch(
     </template>
 
     <!-- One-hand command bar: always reachable during the game. -->
-    <div v-if="game" class="host-command-bar fixed inset-x-0 bottom-0 border-t border-wg-border bg-wg-surface-1 p-3" data-testid="host-command-bar">
+    <div v-if="game" class="host-command-bar fixed inset-x-0 bottom-0 border-t border-sf-border bg-sf-surface-1 p-3" data-testid="host-command-bar">
       <div class="mx-auto grid max-w-2xl grid-cols-2 gap-2">
         <UButton
           variant="outline"
           color="neutral"
-          class="wg-touch-target justify-center"
+          class="sf-touch-target justify-center"
           :disabled="!game.undo.available"
           :aria-label="game.undo.label ? $t('host.undo') + ' ' + localizedUndo(game.undo.label) : $t('host.undoLast')"
           data-testid="host-undo"
@@ -347,7 +347,7 @@ watch(
           <Undo2 class="h-4 w-4" aria-hidden="true" /> {{ $t('host.cancel') }}
         </UButton>
         <UButton
-          class="wg-touch-target justify-center"
+          class="sf-touch-target justify-center"
           :class="{ 'opacity-50': !guide?.canPass }"
           :disabled="!guide?.canPass || passing || connection.state.value !== 'connected'"
           data-testid="host-pass-turn"
@@ -356,7 +356,7 @@ watch(
           <ChevronsRight class="h-4 w-4" aria-hidden="true" /> {{ guide?.canPass && !round?.currentTurn ? $t('host.assign') : $t('host.pass') }}
         </UButton>
       </div>
-      <p v-if="game.undo.label" class="mx-auto mt-1 max-w-2xl truncate text-center text-xs text-wg-text-secondary" data-testid="host-undo-label">{{ $t('host.undo') }} {{ localizedUndo(game.undo.label) }}</p>
+      <p v-if="game.undo.label" class="mx-auto mt-1 max-w-2xl truncate text-center text-xs text-sf-text-secondary" data-testid="host-undo-label">{{ $t('host.undo') }} {{ localizedUndo(game.undo.label) }}</p>
     </div>
   </main>
 </template>

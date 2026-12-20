@@ -78,17 +78,17 @@ onMounted(() => {
 
 <template>
   <main id="main" class="board-stage" :class="{ embedded: sessionCode }">
-    <GameLocale class="fixed right-2 top-2 z-20 rounded-lg bg-wg-surface-1 px-2 opacity-70 hover:opacity-100 focus-within:opacity-100" />
+    <GameLocale class="fixed right-2 top-2 z-20 rounded-lg bg-sf-surface-1 px-2 opacity-70 hover:opacity-100 focus-within:opacity-100" />
     <BoardSound v-if="code && !connection.errorCode.value" ref="sound" />
     <section v-if="!code || connection.errorCode.value" class="mx-auto flex w-full max-w-xl flex-col gap-6 p-6" aria-labelledby="board-open-title">
-      <h1 id="board-open-title" class="wg-display text-4xl">{{ $t('board') }}</h1>
-      <p v-if="connection.errorCode.value" class="text-wg-danger" role="alert">{{ lobbyErrorMessage(connection.errorCode.value) }}</p>
-      <p class="text-wg-text-secondary">{{ $t('boardView.openBoard') }}</p>
+      <h1 id="board-open-title" class="sf-display text-4xl">{{ $t('board') }}</h1>
+      <p v-if="connection.errorCode.value" class="text-sf-danger" role="alert">{{ lobbyErrorMessage(connection.errorCode.value) }}</p>
+      <p class="text-sf-text-secondary">{{ $t('boardView.openBoard') }}</p>
       <form class="flex flex-col gap-3 sm:flex-row sm:items-start" novalidate @submit.prevent="openLobby">
         <UFormField :label="$t('boardView.code')" name="code" :error="codeError ? $t('boardView.codeError') : false" class="flex-1">
           <UInput v-model="codeInput" size="xl" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" class="w-full" />
         </UFormField>
-        <UButton type="submit" size="xl" class="wg-touch-target sm:mt-6">{{ $t('boardView.openLobby') }}</UButton>
+        <UButton type="submit" size="xl" class="sf-touch-target sm:mt-6">{{ $t('boardView.openLobby') }}</UButton>
       </form>
     </section>
 
@@ -108,7 +108,7 @@ onMounted(() => {
   min-height: 100dvh;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(ellipse at top, var(--wg-color-surface2), var(--wg-color-background) 70%);
+  background: radial-gradient(ellipse at top, var(--sf-color-surface2), var(--sf-color-background) 70%);
 }
 .board-stage.embedded { min-height: 0; flex: 1; container-type: size; }
 .embedded :deep(.round-frame) { width: min(100cqw, calc(100cqh * 16 / 9)); }

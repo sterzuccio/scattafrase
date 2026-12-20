@@ -123,67 +123,67 @@ function onTabKey(event: KeyboardEvent): void {
   <main id="main" class="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-5 p-4 sm:p-6">
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p class="text-xs font-medium uppercase tracking-widest text-wg-text-secondary">ScattaFrase</p>
-        <h1 class="wg-display text-3xl">{{ $t('editor.title') }}</h1>
+        <p class="text-xs font-medium uppercase tracking-widest text-sf-text-secondary">ScattaFrase</p>
+        <h1 class="sf-display text-3xl">{{ $t('editor.title') }}</h1>
       </div>
-      <UButton v-if="session?.access === 'unlocked'" variant="outline" color="neutral" class="wg-touch-target" data-testid="content-logout" @click="logout">
+      <UButton v-if="session?.access === 'unlocked'" variant="outline" color="neutral" class="sf-touch-target" data-testid="content-logout" @click="logout">
         <LogOut class="h-4 w-4" aria-hidden="true" />{{ $t('editor.exit') }}
       </UButton>
     </header>
     <GameLocale />
 
-    <section v-if="framed" role="alert" class="wg-surface p-6 text-wg-warning" data-testid="content-framed">{{ $t('editor.framed') }}</section>
+    <section v-if="framed" role="alert" class="sf-surface p-6 text-sf-warning" data-testid="content-framed">{{ $t('editor.framed') }}</section>
 
     <template v-else>
-    <p v-if="!session && !sessionError" role="status" class="text-wg-text-secondary">{{ $t('editor.loading') }}</p>
-    <p v-if="sessionError" role="alert" class="text-wg-danger">{{ sessionError }}</p>
+    <p v-if="!session && !sessionError" role="status" class="text-sf-text-secondary">{{ $t('editor.loading') }}</p>
+    <p v-if="sessionError" role="alert" class="text-sf-danger">{{ sessionError }}</p>
 
-    <section v-if="session?.access === 'local_only'" class="wg-surface flex flex-col gap-3 p-6" data-testid="content-local-only">
-      <h2 class="wg-display flex items-center gap-2 text-2xl"><MonitorSmartphone class="h-6 w-6" aria-hidden="true" />{{ $t('editor.local') }}</h2>
-      <p class="text-wg-text-secondary">
+    <section v-if="session?.access === 'local_only'" class="sf-surface flex flex-col gap-3 p-6" data-testid="content-local-only">
+      <h2 class="sf-display flex items-center gap-2 text-2xl"><MonitorSmartphone class="h-6 w-6" aria-hidden="true" />{{ $t('editor.local') }}</h2>
+      <p class="text-sf-text-secondary">
         {{ $t('editor.localHelp') }}
         <code class="break-all font-mono">SCATTAFRASE_EDITOR_PASSWORD</code> {{ $t('editor.restart') }}
       </p>
     </section>
 
-    <section v-else-if="session?.access === 'locked'" class="wg-surface flex flex-col gap-4 p-6" aria-labelledby="content-login-title" data-testid="content-login">
-      <h2 id="content-login-title" class="wg-display flex items-center gap-2 text-2xl"><LockKeyhole class="h-6 w-6" aria-hidden="true" />{{ $t('editor.loginTitle') }}</h2>
-      <p class="text-wg-text-secondary">{{ $t('editor.loginHelp') }}</p>
+    <section v-else-if="session?.access === 'locked'" class="sf-surface flex flex-col gap-4 p-6" aria-labelledby="content-login-title" data-testid="content-login">
+      <h2 id="content-login-title" class="sf-display flex items-center gap-2 text-2xl"><LockKeyhole class="h-6 w-6" aria-hidden="true" />{{ $t('editor.loginTitle') }}</h2>
+      <p class="text-sf-text-secondary">{{ $t('editor.loginHelp') }}</p>
       <form class="flex flex-col gap-3" novalidate @submit.prevent="login">
         <div class="flex flex-col gap-1">
           <label for="content-password" class="text-sm font-medium">{{ $t('editor.password') }}</label>
-          <input id="content-password" v-model="password" type="password" autocomplete="current-password" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" :aria-invalid="!!loginError" data-testid="content-password" />
+          <input id="content-password" v-model="password" type="password" autocomplete="current-password" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" :aria-invalid="!!loginError" data-testid="content-password" />
         </div>
-        <p v-if="loginError" role="alert" class="text-sm text-wg-danger" data-testid="content-login-error">{{ loginError }}</p>
-        <UButton type="submit" size="xl" block class="wg-touch-target wg-display" :loading="loggingIn" :disabled="password === ''" data-testid="content-login-submit">{{ $t('editor.login') }}</UButton>
+        <p v-if="loginError" role="alert" class="text-sm text-sf-danger" data-testid="content-login-error">{{ loginError }}</p>
+        <UButton type="submit" size="xl" block class="sf-touch-target sf-display" :loading="loggingIn" :disabled="password === ''" data-testid="content-login-submit">{{ $t('editor.login') }}</UButton>
       </form>
     </section>
 
     <template v-else-if="allowed">
-      <p v-if="!content && !loadError" role="status" class="text-wg-text-secondary">{{ $t('editor.loadingContent') }}</p>
-      <p v-if="loadError" role="alert" class="text-wg-danger">{{ loadError }}</p>
+      <p v-if="!content && !loadError" role="status" class="text-sf-text-secondary">{{ $t('editor.loadingContent') }}</p>
+      <p v-if="loadError" role="alert" class="text-sf-danger">{{ loadError }}</p>
 
       <template v-if="content">
-        <div role="status" aria-live="polite" class="sticky top-0 z-10 min-h-0 bg-wg-background">
+        <div role="status" aria-live="polite" class="sticky top-0 z-10 min-h-0 bg-sf-background">
           <p
             v-if="feedback"
-            class="rounded-[var(--wg-radius-sm)] border p-3 text-sm"
-            :class="feedback.tone === 'success' ? 'border-wg-success text-wg-success' : 'border-wg-danger text-wg-danger'"
+            class="rounded-[var(--sf-radius-sm)] border p-3 text-sm"
+            :class="feedback.tone === 'success' ? 'border-sf-success text-sf-success' : 'border-sf-danger text-sf-danger'"
             data-testid="content-feedback"
           >
             {{ feedback.text }}
           </p>
         </div>
 
-        <p v-if="content.phrases.origin === 'examples' || content.wheels.origin === 'examples'" class="rounded-[var(--wg-radius-sm)] border border-wg-border p-3 text-sm text-wg-text-secondary" data-testid="content-examples-note">
+        <p v-if="content.phrases.origin === 'examples' || content.wheels.origin === 'examples'" class="rounded-[var(--sf-radius-sm)] border border-sf-border p-3 text-sm text-sf-text-secondary" data-testid="content-examples-note">
           {{ $t('editor.examples') }}
         </p>
-        <div v-if="content.issues.length > 0" role="alert" class="flex flex-col gap-1 rounded-[var(--wg-radius-sm)] border border-wg-warning p-3 text-sm text-wg-warning" data-testid="content-issues">
+        <div v-if="content.issues.length > 0" role="alert" class="flex flex-col gap-1 rounded-[var(--sf-radius-sm)] border border-sf-warning p-3 text-sm text-sf-warning" data-testid="content-issues">
           <p class="flex items-center gap-2 font-medium"><TriangleAlert class="h-4 w-4" aria-hidden="true" />{{ $t('editor.unreadable') }}</p>
           <p v-for="item in content.issues" :key="item.file" class="break-all"><span class="font-mono">{{ item.file }}</span>: {{ detail(item.message) }}</p>
         </div>
 
-        <nav class="grid grid-cols-2 gap-1 rounded-[var(--wg-radius-md)] border border-wg-border bg-wg-surface-1 p-1 sm:grid-cols-4" role="tablist" :aria-label="$t('editor.sections')">
+        <nav class="grid grid-cols-2 gap-1 rounded-[var(--sf-radius-md)] border border-sf-border bg-sf-surface-1 p-1 sm:grid-cols-4" role="tablist" :aria-label="$t('editor.sections')">
           <button
             v-for="item in TABS"
             :id="`content-tab-${item.value}`"
@@ -193,8 +193,8 @@ function onTabKey(event: KeyboardEvent): void {
             :aria-selected="tab === item.value"
             :aria-controls="`content-panel-${item.value}`"
             :tabindex="tab === item.value ? 0 : -1"
-            class="wg-touch-target rounded-[var(--wg-radius-sm)] px-2 text-sm font-semibold [overflow-wrap:anywhere]"
-            :class="tab === item.value ? 'bg-wg-surface-2 text-wg-cyan' : 'text-wg-text-secondary'"
+            class="sf-touch-target rounded-[var(--sf-radius-sm)] px-2 text-sm font-semibold [overflow-wrap:anywhere]"
+            :class="tab === item.value ? 'bg-sf-surface-2 text-sf-cyan' : 'text-sf-text-secondary'"
             :data-testid="`content-tab-${item.value}`"
             @click="tab = item.value"
             @keydown="onTabKey"

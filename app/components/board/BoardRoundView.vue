@@ -168,7 +168,7 @@ const roundLabel = computed(() => {
         <p class="round-mode-name">{{ $t('modes.' + round.mode) }}</p>
         <p class="round-mode-round">{{ roundLabel }}<PhraseLanguage :code="round.language" /></p>
       </template>
-      <p v-else class="round-brand wg-display"><span class="text-wg-gold">WHEEL</span> GAME</p>
+      <p v-else class="round-brand sf-display"><span class="text-sf-gold">WHEEL</span> GAME</p>
     </header>
 
     <section v-if="round?.category" :key="ordinal" class="round-category" :class="{ entering: opening }" :aria-label="$t('boardView.category')" data-testid="board-category">
@@ -185,7 +185,7 @@ const roundLabel = computed(() => {
 
     <section class="round-phrase" :aria-label="$t('boardView.board')">
       <GamePhraseBoard v-if="round" :key="ordinal" :class="{ wave: !round.flash }" :phrase="phrase ?? round.phrase" :numbered="engine?.phase === 'joker_select_tile'" />
-      <p v-else class="round-waiting wg-display" role="status" data-testid="board-between-rounds">{{ $t('boardView.next') }}</p>
+      <p v-else class="round-waiting sf-display" role="status" data-testid="board-between-rounds">{{ $t('boardView.next') }}</p>
     </section>
 
     <section v-if="spinning && round?.wheel" class="round-wheel" :aria-label="$t('boardView.wheel')" data-testid="board-wheel">
@@ -217,7 +217,7 @@ const roundLabel = computed(() => {
       <p v-else-if="timed.started" class="round-timed-line">
         <span>{{ $t('boardView.phraseNumber', { n: timed.phraseIndex, max: timed.rules.phraseLimit }) }}</span>
         <span>{{ $t('boardView.solved', { n: timed.solved }) }}</span>
-        <span class="text-wg-gold">+{{ formatPoints(timed.points) }} €</span>
+        <span class="text-sf-gold">+{{ formatPoints(timed.points) }} €</span>
       </p>
       <p v-if="lastSolved" class="round-timed-solved" data-testid="board-timed-solved">{{ $t('boardView.last', { phrase: lastSolved }) }}</p>
     </section>
@@ -294,21 +294,21 @@ const roundLabel = computed(() => {
   grid-area: mode;
   align-self: start;
   justify-self: start;
-  border: 1px solid var(--wg-color-border);
-  border-radius: var(--wg-radius-md);
-  background-color: var(--wg-color-surface1);
+  border: 1px solid var(--sf-color-border);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-surface1);
   padding: 0.5cqw 1.4cqw;
   text-align: center;
 }
 .round-mode-name {
-  font-family: var(--wg-font-display);
+  font-family: var(--sf-font-display);
   font-size: 1.8cqw;
   font-weight: 700;
   line-height: 1.1;
   text-transform: uppercase;
 }
 .round-mode-round {
-  color: var(--wg-color-text-secondary);
+  color: var(--sf-color-text-secondary);
   font-size: 1.1cqw;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -323,21 +323,21 @@ const roundLabel = computed(() => {
   align-self: start;
   justify-self: center;
   max-width: 100%;
-  border: 2px solid var(--wg-color-gold);
-  border-radius: var(--wg-radius-md);
-  background-color: var(--wg-color-surface1);
+  border: 2px solid var(--sf-color-gold);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-surface1);
   padding: 0.4cqw 2.4cqw;
   text-align: center;
 }
 .round-category-label {
-  color: var(--wg-color-text-secondary);
+  color: var(--sf-color-text-secondary);
   font-size: 1cqw;
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 .round-category-value {
   overflow: hidden;
-  font-family: var(--wg-font-display);
+  font-family: var(--sf-font-display);
   font-size: 2.2cqw;
   font-weight: 700;
   line-height: 1.1;
@@ -353,14 +353,14 @@ const roundLabel = computed(() => {
   justify-content: flex-end;
   gap: 1cqw;
 }
-.round-timer :deep(.wg-timer) {
+.round-timer :deep(.sf-timer) {
   font-size: 1.2cqw;
 }
 .round-host {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
-  color: var(--wg-color-warning);
+  color: var(--sf-color-warning);
   font-size: 1cqw;
   font-weight: 600;
 }
@@ -378,7 +378,7 @@ const roundLabel = computed(() => {
   justify-content: center;
 }
 .round-waiting {
-  color: var(--wg-color-text-secondary);
+  color: var(--sf-color-text-secondary);
   font-size: 3.2cqw;
 }
 
@@ -393,16 +393,16 @@ const roundLabel = computed(() => {
 }
 .round-used-label {
   margin-right: 0.6cqw;
-  color: var(--wg-color-text-secondary);
+  color: var(--sf-color-text-secondary);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 .round-used-letter {
   min-width: 1.8em;
-  border: 1px solid var(--wg-color-border);
-  border-radius: var(--wg-radius-sm);
-  background-color: var(--wg-color-surface1);
-  font-family: var(--wg-font-display);
+  border: 1px solid var(--sf-color-border);
+  border-radius: var(--sf-radius-sm);
+  background-color: var(--sf-color-surface1);
+  font-family: var(--sf-font-display);
   font-size: 1.3cqw;
   font-weight: 700;
   text-align: center;
@@ -421,8 +421,8 @@ const roundLabel = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
-  color: var(--wg-color-gold);
-  font-family: var(--wg-font-display);
+  color: var(--sf-color-gold);
+  font-family: var(--sf-font-display);
   font-size: 2.4cqw;
   font-weight: 700;
 }
@@ -432,17 +432,17 @@ const roundLabel = computed(() => {
   height: 1em;
 }
 .round-flash-prize {
-  border: 2px solid var(--wg-color-gold);
-  border-radius: var(--wg-radius-md);
-  background-color: var(--wg-color-surface1);
-  font-family: var(--wg-font-display);
+  border: 2px solid var(--sf-color-gold);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-surface1);
+  font-family: var(--sf-font-display);
   font-size: 2.4cqw;
   font-weight: 700;
   padding: 0.2cqw 1.6cqw;
 }
 .round-flash-prize span {
-  color: var(--wg-color-text-secondary);
-  font-family: var(--wg-font-ui);
+  color: var(--sf-color-text-secondary);
+  font-family: var(--sf-font-ui);
   font-size: 0.45em;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -469,23 +469,23 @@ const roundLabel = computed(() => {
 .round-flash-arrow {
   width: 2cqw;
   height: 2cqw;
-  color: var(--wg-color-cyan);
+  color: var(--sf-color-cyan);
 }
 .round-flash-step {
   display: flex;
   align-items: baseline;
   gap: 0.6em;
-  border: 2px solid var(--wg-color-border);
-  border-radius: var(--wg-radius-md);
-  background-color: var(--wg-color-surface1);
+  border: 2px solid var(--sf-color-border);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-surface1);
   padding: 0.3cqw 1.2cqw;
 }
 .round-flash-step-current {
-  border-color: var(--wg-color-gold);
-  color: var(--wg-color-gold);
+  border-color: var(--sf-color-gold);
+  color: var(--sf-color-gold);
 }
 .round-flash-step-done {
-  color: var(--wg-color-text-secondary);
+  color: var(--sf-color-text-secondary);
 }
 .round-flash-step-name {
   font-size: 0.8em;
@@ -494,7 +494,7 @@ const roundLabel = computed(() => {
   text-transform: uppercase;
 }
 .round-flash-step-prize {
-  font-family: var(--wg-font-display);
+  font-family: var(--sf-font-display);
   font-size: 1.5em;
   font-weight: 700;
 }
@@ -505,14 +505,14 @@ const roundLabel = computed(() => {
 .round-timed-line {
   display: flex;
   gap: 2cqw;
-  font-family: var(--wg-font-display);
+  font-family: var(--sf-font-display);
   font-size: 1.9cqw;
   font-weight: 700;
 }
 .round-timed-solved {
   max-width: 90cqw;
   overflow: hidden;
-  color: var(--wg-color-success);
+  color: var(--sf-color-success);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -536,8 +536,8 @@ const roundLabel = computed(() => {
 .round-status {
   max-width: 90cqw;
   overflow: hidden;
-  color: var(--wg-color-cyan);
-  font-family: var(--wg-font-display);
+  color: var(--sf-color-cyan);
+  font-family: var(--sf-font-display);
   font-size: 1.6cqw;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -545,9 +545,9 @@ const roundLabel = computed(() => {
 }
 .round-status-x2 {
   margin-right: 0.6em;
-  border: 2px solid var(--wg-color-warning);
+  border: 2px solid var(--sf-color-warning);
   border-radius: 999px;
-  color: var(--wg-color-warning);
+  color: var(--sf-color-warning);
   padding: 0 0.5em;
 }
 
@@ -576,15 +576,15 @@ const roundLabel = computed(() => {
 .round-wheel-disc {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 100%, var(--wg-color-surface2), transparent 70%);
+  background: radial-gradient(ellipse at 50% 100%, var(--sf-color-surface2), transparent 70%);
   container-type: size;
 }
 .round-ended {
-  border: 1px solid var(--wg-color-gold);
+  border: 1px solid var(--sf-color-gold);
   border-radius: 999px;
-  background-color: var(--wg-color-surface1);
-  color: var(--wg-color-gold);
-  font-family: var(--wg-font-display);
+  background-color: var(--sf-color-surface1);
+  color: var(--sf-color-gold);
+  font-family: var(--sf-font-display);
   font-size: 1.4em;
   font-weight: 700;
   padding: 0.1em 1.2em;
@@ -611,12 +611,12 @@ const roundLabel = computed(() => {
 
 .round-frame[data-accent="win"] .round-ended,
 .round-frame[data-accent="bonus"] .round-status,
-.round-frame[data-accent="shield"] .round-status { color: var(--wg-color-gold); }
-.round-frame:is([data-accent="bankrupt"], [data-accent="wipeout"], [data-accent="miss"]) .round-status { color: var(--wg-color-danger); }
-.round-frame:is([data-accent="bankrupt"], [data-accent="wipeout"]) { box-shadow: inset 0 0 4cqw color-mix(in srgb, var(--wg-color-danger) 32%, transparent); }
-.round-frame[data-accent="win"] { box-shadow: inset 0 0 4cqw color-mix(in srgb, var(--wg-color-gold) 28%, transparent); }
+.round-frame[data-accent="shield"] .round-status { color: var(--sf-color-gold); }
+.round-frame:is([data-accent="bankrupt"], [data-accent="wipeout"], [data-accent="miss"]) .round-status { color: var(--sf-color-danger); }
+.round-frame:is([data-accent="bankrupt"], [data-accent="wipeout"]) { box-shadow: inset 0 0 4cqw color-mix(in srgb, var(--sf-color-danger) 32%, transparent); }
+.round-frame[data-accent="win"] { box-shadow: inset 0 0 4cqw color-mix(in srgb, var(--sf-color-gold) 28%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
-  .wave :deep(.wg-tile-flash) { animation: lift .36s ease-out calc(var(--wave, 0) * 45ms); }
+  .wave :deep(.sf-tile-flash) { animation: lift .36s ease-out calc(var(--wave, 0) * 45ms); }
   .entering, [data-accent="win"] .round-ended, [data-accent="bonus"] .round-status { animation: salute .52s ease-out; }
   [data-accent="wipeout"] .round-status, [data-accent="bankrupt"] .round-status { animation: strike .4s ease-out; }
 }

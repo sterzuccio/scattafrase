@@ -413,6 +413,6 @@ test('blocked audio does not prevent reduced-motion play or score feedback', asy
   await expect(board.getByTestId('board-engine-status')).toContainText('sceglie una consonante')
   await callConsonant(t.stefano.page, 'P')
   await expect(board.getByTestId('score-change')).toContainText('+')
-  await expect(board.locator('.wg-tile-flash').first()).toHaveCSS('animation-name', 'none')
+  await expect(board.locator('.sf-tile-flash').first()).toHaveCSS('animation-name', 'none')
   await t.close()
 })

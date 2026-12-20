@@ -9,44 +9,44 @@ defineProps<{ username: string | null; label?: string; emptyLabel?: string }>()
 </script>
 
 <template>
-  <p class="wg-turn" role="status" aria-live="polite" data-testid="current-turn">
+  <p class="sf-turn" role="status" aria-live="polite" data-testid="current-turn">
     <template v-if="username">
-      <ChevronsRight class="wg-turn-icon" aria-hidden="true" />
-      <span class="wg-turn-label">{{ label ?? $t('player.turn') }}</span>
-      <span class="wg-turn-name" data-testid="current-turn-name">{{ username }}</span>
+      <ChevronsRight class="sf-turn-icon" aria-hidden="true" />
+      <span class="sf-turn-label">{{ label ?? $t('player.turn') }}</span>
+      <span class="sf-turn-name" data-testid="current-turn-name">{{ username }}</span>
     </template>
-    <span v-else class="wg-turn-label">{{ emptyLabel ?? $t('player.turnWait') }}</span>
+    <span v-else class="sf-turn-label">{{ emptyLabel ?? $t('player.turnWait') }}</span>
   </p>
 </template>
 
 <style scoped>
-.wg-turn {
+.sf-turn {
   display: inline-flex;
   max-width: 100%;
   align-items: center;
   gap: 0.5em;
-  border: 1px solid var(--wg-color-gold);
+  border: 1px solid var(--sf-color-gold);
   border-radius: 999px;
-  background-color: var(--wg-color-surface1);
+  background-color: var(--sf-color-surface1);
   padding: 0.25em 1.1em;
 }
-.wg-turn-icon {
+.sf-turn-icon {
   width: 1.2em;
   height: 1.2em;
   flex-shrink: 0;
-  color: var(--wg-color-gold);
+  color: var(--sf-color-gold);
 }
-.wg-turn-label {
-  color: var(--wg-color-text-secondary);
+.sf-turn-label {
+  color: var(--sf-color-text-secondary);
   font-size: 0.8em;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-.wg-turn-name {
+.sf-turn-name {
   min-width: 0;
   overflow: hidden;
-  font-family: var(--wg-font-display);
+  font-family: var(--sf-font-display);
   font-size: 1.3em;
   font-weight: 700;
   text-overflow: ellipsis;

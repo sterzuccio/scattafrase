@@ -7,11 +7,11 @@ const { t } = useI18n()
 const props = defineProps<{ connected: boolean; status?: PlayerStatus }>()
 
 const badge = computed(() => {
-  if (props.status === 'eliminated') return { icon: UserX, label: t('boardView.eliminated'), tone: 'text-wg-danger' }
-  if (props.status === 'disabled') return { icon: Ban, label: t('boardView.disabled'), tone: 'text-wg-warning' }
+  if (props.status === 'eliminated') return { icon: UserX, label: t('boardView.eliminated'), tone: 'text-sf-danger' }
+  if (props.status === 'disabled') return { icon: Ban, label: t('boardView.disabled'), tone: 'text-sf-warning' }
   return props.connected
-    ? { icon: Wifi, label: t('boardView.connected'), tone: 'text-wg-success' }
-    : { icon: WifiOff, label: t('boardView.disconnected'), tone: 'text-wg-text-secondary' }
+    ? { icon: Wifi, label: t('boardView.connected'), tone: 'text-sf-success' }
+    : { icon: WifiOff, label: t('boardView.disconnected'), tone: 'text-sf-text-secondary' }
 })
 </script>
 

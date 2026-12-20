@@ -207,6 +207,14 @@ describe('changed-file resolution', () => {
   })
 })
 
+describe('local test gate', () => {
+  it('runs the canonical dataset validation, so an inconsistent catalogue cannot be reported as PASS', () => {
+    const gate = readFileSync(new URL('../../bootstrap/scripts/test-gate.mjs', import.meta.url), 'utf8')
+    expect(gate).toContain("'npm run content:validate'")
+    expect(gate.indexOf('content:validate')).toBeLessThan(gate.indexOf("'npm run build'"))
+  })
+})
+
 describe('CI aggregate status', () => {
   const ok = { result: 'success' }
   const skipped = { result: 'skipped' }

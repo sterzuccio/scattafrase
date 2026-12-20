@@ -23,22 +23,22 @@ async function approve() {
 </script>
 
 <template>
-  <details class="wg-surface w-full p-4 text-left text-sm">
-    <summary class="cursor-pointer py-3 font-semibold text-wg-cyan">{{ $t('host.transferDevice') }}</summary>
+  <details class="sf-surface w-full p-4 text-left text-sm">
+    <summary class="cursor-pointer py-3 font-semibold text-sf-cyan">{{ $t('host.transferDevice') }}</summary>
     <form class="flex flex-col gap-3" @submit.prevent="approve">
       <p>{{ $t('host.transferHelp') }} <strong>{{ code }}</strong>{{ $t('host.checkDevice') }}</p>
       <label>{{ $t('host.seat') }}
-        <select v-model="target" required class="block w-full rounded bg-wg-surface-2 p-3">
+        <select v-model="target" required class="block w-full rounded bg-sf-surface-2 p-3">
           <option value="">{{ $t('host.chooseSeat') }}</option>
           <option value="host">{{ $t('host.hostSeat') }}</option>
           <option v-for="p in players.filter(p => p.status !== 'eliminated')" :key="p.id" :value="p.id">{{ $t('host.playerSeat') }} {{ p.username }}</option>
         </select>
       </label>
       <label>{{ $t('host.transferCode') }}
-        <input v-model="pairing" autocomplete="off" required maxlength="16" class="block w-full rounded border border-wg-border bg-wg-surface-2 p-3 uppercase" />
+        <input v-model="pairing" autocomplete="off" required maxlength="16" class="block w-full rounded border border-sf-border bg-sf-surface-2 p-3 uppercase" />
       </label>
       <label v-if="selected" class="py-2"><input v-model="confirm" required type="checkbox" /> {{ $t('host.approve') }} {{ selected }}{{ $t('host.revoke') }}</label>
-      <UButton type="submit" class="wg-touch-target justify-center" :disabled="!confirm" :loading="busy">{{ $t('host.authorize') }}</UButton>
+      <UButton type="submit" class="sf-touch-target justify-center" :disabled="!confirm" :loading="busy">{{ $t('host.authorize') }}</UButton>
       <p role="status">{{ message }}</p>
     </form>
   </details>

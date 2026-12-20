@@ -16,7 +16,7 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
 <template>
   <div class="board-frame" data-testid="board-lobby">
     <header class="board-header">
-      <p class="board-title wg-display uppercase"><BrandWordmark /></p>
+      <p class="board-title sf-display uppercase"><BrandWordmark /></p>
       <p class="board-tagline">{{ $t('boardView.tagline') }}</p>
     </header>
 
@@ -26,7 +26,7 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
       <section class="board-panel board-players" aria-labelledby="board-players-title">
         <h2 id="board-players-title" class="board-panel-title">
           <span>{{ $t('boardView.players') }}</span>
-          <span class="text-wg-cyan" data-testid="board-player-count">{{ lobby.players.length }}</span>
+          <span class="text-sf-cyan" data-testid="board-player-count">{{ lobby.players.length }}</span>
         </h2>
         <ul class="board-player-list" aria-live="polite">
           <li
@@ -45,7 +45,7 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
       </section>
 
       <section class="board-join" aria-labelledby="board-join-title">
-        <h1 id="board-join-title" class="board-join-title wg-display"><span class="text-wg-gold">{{ $t('boardView.join') }}</span> {{ $t('boardView.game') }}</h1>
+        <h1 id="board-join-title" class="board-join-title sf-display"><span class="text-sf-gold">{{ $t('boardView.join') }}</span> {{ $t('boardView.game') }}</h1>
         <p class="board-join-hint">{{ $t('boardView.link') }}</p>
         <p class="board-url" data-testid="board-join-url">
           <Link2 class="board-url-icon" aria-hidden="true" />
@@ -68,19 +68,19 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
 
       <footer class="board-footer">
         <p class="board-footer-item">
-          <Wifi class="board-footer-icon text-wg-success" aria-hidden="true" />
-          <span><strong>{{ $t('boardView.network') }}</strong><br /><span class="text-wg-text-secondary" data-testid="board-network">{{ networkHost }}</span></span>
+          <Wifi class="board-footer-icon text-sf-success" aria-hidden="true" />
+          <span><strong>{{ $t('boardView.network') }}</strong><br /><span class="text-sf-text-secondary" data-testid="board-network">{{ networkHost }}</span></span>
         </p>
         <p class="board-footer-item" data-testid="board-host-status">
-          <Server class="board-footer-icon" :class="lobby.hostConnected ? 'text-wg-success' : 'text-wg-text-secondary'" aria-hidden="true" />
+          <Server class="board-footer-icon" :class="lobby.hostConnected ? 'text-sf-success' : 'text-sf-text-secondary'" aria-hidden="true" />
           <span>
             <strong>{{ $t(lobby.hostConnected ? 'boardView.online' : 'boardView.offline') }}</strong><br />
-            <span class="text-wg-text-secondary">{{ $t('boardView.waitingPlayers') }}</span>
+            <span class="text-sf-text-secondary">{{ $t('boardView.waitingPlayers') }}</span>
           </span>
         </p>
         <p class="board-footer-item">
-          <Users class="board-footer-icon text-wg-cyan" aria-hidden="true" />
-          <span><strong>{{ lobby.players.length }}</strong><br /><span class="text-wg-text-secondary">{{ $t('boardView.players') }}</span></span>
+          <Users class="board-footer-icon text-sf-cyan" aria-hidden="true" />
+          <span><strong>{{ lobby.players.length }}</strong><br /><span class="text-sf-text-secondary">{{ $t('boardView.players') }}</span></span>
         </p>
       </footer>
     </template>
@@ -119,7 +119,7 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
 }
 .board-tagline {
   margin-top: 0.4cqw;
-  color: var(--wg-color-text-secondary);
+  color: var(--sf-color-text-secondary);
   font-size: 1cqw;
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -128,20 +128,20 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
   grid-area: join;
   align-self: center;
   text-align: center;
-  color: var(--wg-color-text-secondary);
+  color: var(--sf-color-text-secondary);
 }
 
 .board-panel {
   min-height: 0;
   padding: 1.2cqw;
-  border: 1px solid var(--wg-color-border);
-  border-radius: var(--wg-radius-lg);
-  background-color: var(--wg-color-surface1);
+  border: 1px solid var(--sf-color-border);
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-color-surface1);
 }
 .board-panel-title {
   display: flex;
   justify-content: space-between;
-  font-family: var(--wg-font-display);
+  font-family: var(--sf-font-display);
   font-size: 1.3cqw;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -169,9 +169,9 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
   align-items: center;
   gap: 0.8cqw;
   padding: 0.6cqw 0.8cqw;
-  border: 1px solid var(--wg-color-border);
-  border-radius: var(--wg-radius-md);
-  background-color: var(--wg-color-surface2);
+  border: 1px solid var(--sf-color-border);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-surface2);
 }
 .board-player-muted {
   opacity: 0.7;
@@ -180,7 +180,7 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-family: var(--wg-font-display);
+  font-family: var(--sf-font-display);
   font-size: 1.6cqw;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -193,7 +193,7 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
   justify-content: center;
   border-style: dashed;
   background: transparent;
-  color: var(--wg-color-text-secondary);
+  color: var(--sf-color-text-secondary);
 }
 
 .board-join {
@@ -211,7 +211,7 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
   line-height: 1.05;
 }
 .board-join-hint {
-  color: var(--wg-color-cyan);
+  color: var(--sf-color-cyan);
   font-size: 1.4cqw;
 }
 .board-url {
@@ -220,10 +220,10 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
   gap: 0.8cqw;
   max-width: 100%;
   padding: 0.8cqw 1.4cqw;
-  border: 2px solid var(--wg-color-cyan);
-  border-radius: var(--wg-radius-md);
-  background-color: var(--wg-color-surface1);
-  font-family: var(--wg-font-display);
+  border: 2px solid var(--sf-color-cyan);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-surface1);
+  font-family: var(--sf-font-display);
   font-size: 1.9cqw;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -232,15 +232,15 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
   width: 2cqw;
   height: 2cqw;
   flex-shrink: 0;
-  color: var(--wg-color-cyan);
+  color: var(--sf-color-cyan);
 }
 .board-code-label {
-  color: var(--wg-color-text-secondary);
+  color: var(--sf-color-text-secondary);
   font-size: 1.1cqw;
   letter-spacing: 0.4em;
   text-transform: uppercase;
 }
-.board-join :deep(.wg-code-xl) {
+.board-join :deep(.sf-code-xl) {
   font-size: 4.2cqw;
 }
 
@@ -258,7 +258,7 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
   height: 15cqw;
 }
 .board-qr-hint {
-  color: var(--wg-color-text-secondary);
+  color: var(--sf-color-text-secondary);
   font-size: 1cqw;
 }
 
@@ -269,13 +269,13 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
   justify-content: center;
 }
 .board-next-label {
-  color: var(--wg-color-text-secondary);
+  color: var(--sf-color-text-secondary);
   font-size: 0.9cqw;
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 .board-next-text {
-  font-family: var(--wg-font-display);
+  font-family: var(--sf-font-display);
   font-size: 1.5cqw;
   font-weight: 600;
 }
@@ -286,7 +286,7 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
   grid-template-columns: repeat(3, 1fr);
   gap: 1.2cqw;
   padding-top: 0.8cqw;
-  border-top: 1px solid var(--wg-color-border);
+  border-top: 1px solid var(--sf-color-border);
 }
 .board-footer-item {
   display: flex;

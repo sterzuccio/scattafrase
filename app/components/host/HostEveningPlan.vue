@@ -132,8 +132,8 @@ async function fromFile(event: Event) {
 </script>
 
 <template>
-  <details class="rounded-xl border border-wg-border bg-wg-surface-2 p-3" data-testid="evening-plan">
-    <summary class="wg-touch-target cursor-pointer font-semibold">{{ $t('setup.playlist') }} {{ draft.rows.length }} {{ $t('setup.rounds') }} {{ dirty ? t('setup.dirty') : '' }}</summary>
+  <details class="rounded-xl border border-sf-border bg-sf-surface-2 p-3" data-testid="evening-plan">
+    <summary class="sf-touch-target cursor-pointer font-semibold">{{ $t('setup.playlist') }} {{ draft.rows.length }} {{ $t('setup.rounds') }} {{ dirty ? t('setup.dirty') : '' }}</summary>
     <fieldset :disabled="saving" class="mt-2 grid min-w-0 gap-3 text-sm">
       <p>{{ $t('setup.how') }}</p>
       <p class="break-all" data-testid="template-sources">{{ $t('setup.template') }} {{ sources }}</p>
@@ -148,21 +148,21 @@ async function fromFile(event: Event) {
         <input type="file" data-testid="plan-import" accept=".json" class="block w-full" :disabled="dirty" @change="fromFile" />
       </label>
       <label>{{ $t('setup.name') }}
-        <input v-model="draft.name" maxlength="60" class="wg-touch-target block w-full rounded-lg border border-wg-border bg-wg-background px-2" data-testid="plan-name" @input="change" />
+        <input v-model="draft.name" maxlength="60" class="sf-touch-target block w-full rounded-lg border border-sf-border bg-sf-background px-2" data-testid="plan-name" @input="change" />
       </label>
       <div v-if="draft.cost !== undefined || draft.hints !== undefined" class="flex flex-wrap gap-2">
         <UButton v-if="draft.cost !== undefined" variant="outline" :disabled="settings.vowelCost === draft.cost" @click="send('vowel:set-cost', { cost: draft.cost }, t('setup.costDone'))">{{ $t('setup.vowels') }} {{ draft.cost }} €</UButton>
         <UButton v-if="draft.hints !== undefined" variant="outline" :disabled="settings.showHints === draft.hints" @click="send('hint:toggle', { enabled: draft.hints }, t('setup.hintDone'))">{{ $t('setup.hints') }} {{ draft.hints ? t('setup.on') : t('setup.off') }}</UButton>
       </div>
       <ol class="grid gap-2">
-        <li v-for="(row,i) in draft.rows" :key="i" class="grid gap-2 rounded-lg border p-2" :class="i+1 === ordinal ? 'border-wg-gold' : 'border-wg-border'" data-testid="plan-row">
+        <li v-for="(row,i) in draft.rows" :key="i" class="grid gap-2 rounded-lg border p-2" :class="i+1 === ordinal ? 'border-sf-gold' : 'border-sf-border'" data-testid="plan-row">
           <strong>{{ i + 1 }} · {{ t('modes.' + row.mode) }} {{ i+1 === ordinal ? t('setup.scheduled') : '' }}</strong>
           <p class="break-all">{{ [row.sourceKey, ...(row.additionalSources ?? []).map(s => s.language + '/' + s.difficulty)].join(' + ') }} · {{ row.tag || t('setup.any') }}<template v-if="modeHasWheel(row.mode)"> · {{ row.wheelId }}</template>
             <template v-if="row.mode === 'timed'"> · {{ row.timeModes.timedPhraseLimit }} {{ $t('setup.phrases') }} {{ row.timeModes.timedDuration }} {{ $t('setup.second') }}</template>
             <template v-if="row.mode === 'reveal_rounds'"> · {{ row.revealPrize }} €</template>
           </p>
           <p v-for="item of planAvailability(row, catalog)" :key="item.key" class="break-all" data-testid="plan-availability">{{ item.key }} · {{ $t('count', item.unused) }} / {{ item.total }}</p>
-          <p v-if="checks[i]" class="text-wg-warning" role="alert">#{{ i + 1 }} · {{ checks[i] }}{{ $t('setup.replaceHelp') }}</p>
+          <p v-if="checks[i]" class="text-sf-warning" role="alert">#{{ i + 1 }} · {{ checks[i] }}{{ $t('setup.replaceHelp') }}</p>
           <div class="flex flex-wrap gap-2">
             <UButton :disabled="!!checks[i]" data-testid="plan-use" @click="apply(i)">{{ $t('setup.use') }}</UButton>
             <UButton variant="outline" @click="capture(i)">{{ $t('setup.replace') }}</UButton>
@@ -171,7 +171,7 @@ async function fromFile(event: Event) {
           </div>
         </li>
       </ol>
-      <UButton class="wg-touch-target justify-center" variant="outline" :disabled="draft.rows.length >= MAX_PLANNED_ROUNDS" data-testid="plan-add" @click="capture()">{{ $t('setup.add') }}</UButton>
+      <UButton class="sf-touch-target justify-center" variant="outline" :disabled="draft.rows.length >= MAX_PLANNED_ROUNDS" data-testid="plan-add" @click="capture()">{{ $t('setup.add') }}</UButton>
       <div class="flex flex-wrap gap-2">
         <UButton variant="outline" :disabled="!name || !draft.rows.length" data-testid="plan-export" @click="download">{{ $t('setup.export') }}</UButton>
         <UButton :disabled="!writable || !name || !draft.rows.length" data-testid="plan-save" @click="save()">{{ confirm === 'sostituisci' ? t('setup.overwrite') : t('setup.savePlan') }}</UButton>
@@ -179,7 +179,7 @@ async function fromFile(event: Event) {
         <UButton v-if="confirm" variant="ghost" @click="confirm = '';message = ''">{{ $t('setup.cancel') }}</UButton>
         <UButton v-if="dirty || draft.rows.length" variant="ghost" @click="draft = { name: '', rows: [] };dirty = false;confirm = '';message = ''">{{ dirty ? t('setup.discard') : t('setup.newPlan') }}</UButton>
       </div>
-      <p role="status" class="text-wg-cyan">{{ message }}</p>
+      <p role="status" class="text-sf-cyan">{{ message }}</p>
     </fieldset>
   </details>
 </template>

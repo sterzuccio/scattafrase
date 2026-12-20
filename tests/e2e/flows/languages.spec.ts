@@ -11,6 +11,8 @@ test('independent interface preferences and a bilingual Timed run', async ({ bro
   const h = host.page, p = player.page, b = board.page
   try {
     await p.goto('/')
+    // Selecting before hydration is lost: the stored language is re-applied when the app mounts.
+    await p.waitForLoadState('networkidle')
     for (const lang of ['de','es','fr','it','en']) {
       await p.getByTestId('ui-locale').selectOption(lang)
       await expect(p.locator('html')).toHaveAttribute('lang',lang)
@@ -18,7 +20,10 @@ test('independent interface preferences and a bilingual Timed run', async ({ bro
     await expect(p.getByText('Content',{ exact:true })).toBeVisible()
     const lobby = await createLobby(h)
     await b.goto(localPath(lobby.boardUrl))
+    // The Host link is live only once the Board is hydrated; a change made earlier is lost when hydration re-applies the stored language.
+    await expect(b.getByTestId('board-host-status')).toContainText('Host collegato')
     await b.getByTestId('ui-locale').selectOption('fr')
+    await expect(b.locator('html')).toHaveAttribute('lang','fr')
     await joinAs(p,localPath(lobby.joinUrl),'Ada')
     await expect(p.locator('html')).toHaveAttribute('lang','en')
     await expect(h.locator('html')).toHaveAttribute('lang','it')

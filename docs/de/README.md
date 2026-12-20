@@ -161,7 +161,7 @@ Stack: Node.js 24 LTS, Nuxt 4, Vue 3, TypeScript, Socket.IO, SQLite (`better-sql
 ```bash
 npm run setup        # .env mit erzeugtem Geheimnis, npm ci, Chromium für Tests, Prüfungen, Migrationen
 npm run dev          # Entwicklungsserver auf 0.0.0.0:3000, aus dem LAN erreichbar
-npm run test:gate    # Prüfungen, Typecheck, Unit- und Integrationstests, Build, E2E
+npm run test:gate    # Prüfungen, Katalog, Typecheck, Unit- und Integrationstests, Build, E2E
 ```
 
 Den Entwicklungsserver nicht außerhalb des lokalen Netzwerks bereitstellen.

@@ -7,7 +7,7 @@ defineProps<{ result: FinalResult }>()
 
 <template>
   <section class="finale" :class="{ tv: result.view === 'board' }" data-testid="final-result" aria-labelledby="final-title">
-    <h2 id="final-title" class="wg-display text-center">{{ $t('player.final') }}</h2>
+    <h2 id="final-title" class="sf-display text-center">{{ $t('player.final') }}</h2>
     <ol v-if="result.standings.length" :class="{ podium: result.standings[2]?.rank === 3 && result.standings[1]?.rank === 2 && result.standings[3]?.rank !== 3 }">
       <li v-for="row in result.standings" :key="row.username" :data-rank="row.rank">
         <strong>{{ $t('player.rank', { rank: row.rank }) }}</strong>
@@ -17,7 +17,7 @@ defineProps<{ result: FinalResult }>()
     </ol>
     <p v-else>{{ $t('player.empty') }}</p>
     <template v-if="result.eliminated.length">
-      <h3 class="text-wg-text-secondary">{{ $t('player.out') }}</h3>
+      <h3 class="text-sf-text-secondary">{{ $t('player.out') }}</h3>
       <ul>
         <li v-for="row in result.eliminated" :key="row.username">
           <span>{{ row.username }}</span><b>{{ formatPoints(row.score) }} €</b>
@@ -32,7 +32,7 @@ defineProps<{ result: FinalResult }>()
 .finale { width: 100%; display: grid; gap: 1em; padding: 1em 0; }
 .tv { max-width: 76vw; font-size: clamp(18px, 2.9vh, 60px); padding: .3em 0; gap: .55em; }
 h2 { font-size: 1.65em; }
-li { display: flex; align-items: center; gap: .6em; border-radius: .55em; background: var(--wg-color-surface2); padding: .42em .6em; margin-top: .25em; }
+li { display: flex; align-items: center; gap: .6em; border-radius: .55em; background: var(--sf-color-surface2); padding: .42em .6em; margin-top: .25em; }
 span { flex: 1; overflow-wrap: anywhere; }
 b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 [data-rank="1"] { --medal: #ffda72; }
@@ -40,7 +40,7 @@ b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 [data-rank="3"] { --medal: #ffb08a; }
 [data-rank] { border-inline-start: .22em solid var(--medal, transparent); }
 strong { color: var(--medal, inherit); }
-[data-rank="1"] { background: linear-gradient(105deg, #594117, var(--wg-color-surface2)); color: var(--medal); }
+[data-rank="1"] { background: linear-gradient(105deg, #594117, var(--sf-color-surface2)); color: var(--medal); }
 @media (min-width: 900px) {
   .tv .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35em; }
   .podium li { grid-column: 1 / -1; margin: 0; }

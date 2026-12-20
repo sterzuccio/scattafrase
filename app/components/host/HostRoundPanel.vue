@@ -51,39 +51,39 @@ async function endRound(): Promise<void> {
 <template>
   <section class="flex flex-col gap-4" aria-labelledby="round-title" data-testid="host-round" :data-round-status="round.status">
     <header class="flex flex-wrap items-center justify-between gap-2">
-      <h2 id="round-title" class="wg-display text-2xl">{{ roundLabel }} · {{ $t('modes.' + round.mode) }}<PhraseLanguage :code="round.language" /></h2>
-      <span v-if="round.status === 'ended'" class="rounded-full border border-wg-gold px-3 py-1 text-sm font-semibold text-wg-gold">{{ $t('host.ended') }}</span>
+      <h2 id="round-title" class="sf-display text-2xl">{{ roundLabel }} · {{ $t('modes.' + round.mode) }}<PhraseLanguage :code="round.language" /></h2>
+      <span v-if="round.status === 'ended'" class="rounded-full border border-sf-gold px-3 py-1 text-sm font-semibold text-sf-gold">{{ $t('host.ended') }}</span>
     </header>
-    <p v-if="round.category" class="text-sm text-wg-text-secondary">{{ $t('host.category') }} <strong class="text-wg-text-primary" data-testid="host-category">{{ round.category }}</strong></p>
+    <p v-if="round.category" class="text-sm text-sf-text-secondary">{{ $t('host.category') }} <strong class="text-sf-text-primary" data-testid="host-category">{{ round.category }}</strong></p>
 
-    <div class="wg-surface flex flex-col gap-2 border-wg-gold p-4" data-testid="host-solution-card">
+    <div class="sf-surface flex flex-col gap-2 border-sf-gold p-4" data-testid="host-solution-card">
       <div class="flex items-center justify-between gap-2">
-        <p class="text-xs font-semibold uppercase tracking-widest text-wg-gold">{{ $t('host.solution') }}</p>
-        <UButton variant="ghost" color="neutral" size="sm" class="wg-touch-target shrink-0 whitespace-nowrap" :aria-pressed="!solutionVisible" @click="solutionVisible = !solutionVisible">
+        <p class="text-xs font-semibold uppercase tracking-widest text-sf-gold">{{ $t('host.solution') }}</p>
+        <UButton variant="ghost" color="neutral" size="sm" class="sf-touch-target shrink-0 whitespace-nowrap" :aria-pressed="!solutionVisible" @click="solutionVisible = !solutionVisible">
           <component :is="solutionVisible ? EyeOff : Eye" class="h-4 w-4" aria-hidden="true" />
           {{ solutionVisible ? $t('host.hide') : $t('host.show') }}
         </UButton>
       </div>
-      <p v-if="solutionVisible" class="wg-display text-2xl tracking-wide" data-testid="host-solution">{{ round.solution }}</p>
-      <p v-else class="text-wg-text-secondary">{{ $t('host.concealed') }}</p>
+      <p v-if="solutionVisible" class="sf-display text-2xl tracking-wide" data-testid="host-solution">{{ round.solution }}</p>
+      <p v-else class="text-sf-text-secondary">{{ $t('host.concealed') }}</p>
     </div>
 
     <div class="flex flex-col gap-2">
-      <p class="text-xs font-semibold uppercase tracking-widest text-wg-text-secondary">{{ $t('host.preview') }}</p>
+      <p class="text-xs font-semibold uppercase tracking-widest text-sf-text-secondary">{{ $t('host.preview') }}</p>
       <div class="host-board-preview" data-testid="host-board-preview">
         <GamePhraseBoard :phrase="previewPhrase ?? round.phrase" :numbered="engine?.phase === 'joker_select_tile' || round.reveal?.phase === 'between_cycles'" />
       </div>
-      <p v-if="round.usedLetters.length > 0" class="text-sm text-wg-text-secondary">{{ $t('host.usedLetters') }} <strong class="text-wg-text-primary">{{ round.usedLetters.join(' ') }}</strong></p>
+      <p v-if="round.usedLetters.length > 0" class="text-sm text-sf-text-secondary">{{ $t('host.usedLetters') }} <strong class="text-sf-text-primary">{{ round.usedLetters.join(' ') }}</strong></p>
     </div>
 
     <p class="text-lg" data-testid="host-current-turn">
-      <template v-if="round.currentTurn && round.flash">{{ $t('host.answering') }} <strong class="wg-display text-xl">{{ round.currentTurn.username }}</strong></template>
-      <template v-else-if="round.currentTurn && round.timed">{{ $t('host.running') }} <strong class="wg-display text-xl">{{ round.currentTurn.username }}</strong></template>
-      <template v-else-if="round.currentTurn">{{ $t('host.currentTurn') }} <strong class="wg-display text-xl">{{ round.currentTurn.username }}</strong></template>
+      <template v-if="round.currentTurn && round.flash">{{ $t('host.answering') }} <strong class="sf-display text-xl">{{ round.currentTurn.username }}</strong></template>
+      <template v-else-if="round.currentTurn && round.timed">{{ $t('host.running') }} <strong class="sf-display text-xl">{{ round.currentTurn.username }}</strong></template>
+      <template v-else-if="round.currentTurn">{{ $t('host.currentTurn') }} <strong class="sf-display text-xl">{{ round.currentTurn.username }}</strong></template>
       <template v-else-if="round.status === 'active' && round.reveal">{{ $t('host.noCycle') }}</template>
       <template v-else-if="round.status === 'active' && round.flash">{{ $t('host.buzz') }}</template>
       <template v-else-if="round.status === 'active'">{{ $t('host.unassigned') }}</template>
-      <template v-else-if="round.winner">{{ $t('host.wins') }} <strong class="wg-display text-xl text-wg-gold" data-testid="host-winner">{{ round.winner.username }}</strong></template>
+      <template v-else-if="round.winner">{{ $t('host.wins') }} <strong class="sf-display text-xl text-sf-gold" data-testid="host-winner">{{ round.winner.username }}</strong></template>
     </p>
 
     <HostRevealPanel v-if="revealRound && round.status === 'active'" :round="revealRound" :send="send" :server-now="serverNow" />
@@ -91,33 +91,33 @@ async function endRound(): Promise<void> {
     <HostTimedPanel v-if="timedRound" :round="timedRound" :send="send" :server-now="serverNow" />
 
     <template v-if="engine">
-      <p v-if="phaseText" class="font-semibold text-wg-cyan" data-testid="host-engine-status" :data-phase="engine.phase">{{ phaseText }}</p>
-      <p v-if="lastEvent" class="text-sm text-wg-text-secondary" data-testid="host-last-event">{{ $t('host.latest') }} {{ lastEvent }}</p>
+      <p v-if="phaseText" class="font-semibold text-sf-cyan" data-testid="host-engine-status" :data-phase="engine.phase">{{ phaseText }}</p>
+      <p v-if="lastEvent" class="text-sm text-sf-text-secondary" data-testid="host-last-event">{{ $t('host.latest') }} {{ lastEvent }}</p>
 
       <!-- Spoken answer, judged by the Host with the solution beside the commands. -->
-      <section v-if="engine.phase === 'awaiting_judgement'" class="wg-surface flex flex-col gap-3 border-wg-cyan p-4" aria-labelledby="judge-title" data-testid="host-judgement">
-        <h3 id="judge-title" class="wg-display text-xl">{{ $t('host.answer') }} {{ round.currentTurn?.username }}</h3>
-        <p class="text-sm text-wg-text-secondary">{{ $t('host.compare') }}</p>
-        <p class="wg-display rounded-[var(--wg-radius-sm)] border border-wg-gold p-3 text-xl tracking-wide" data-testid="host-judgement-solution">{{ round.solution }}</p>
+      <section v-if="engine.phase === 'awaiting_judgement'" class="sf-surface flex flex-col gap-3 border-sf-cyan p-4" aria-labelledby="judge-title" data-testid="host-judgement">
+        <h3 id="judge-title" class="sf-display text-xl">{{ $t('host.answer') }} {{ round.currentTurn?.username }}</h3>
+        <p class="text-sm text-sf-text-secondary">{{ $t('host.compare') }}</p>
+        <p class="sf-display rounded-[var(--sf-radius-sm)] border border-sf-gold p-3 text-xl tracking-wide" data-testid="host-judgement-solution">{{ round.solution }}</p>
         <div class="grid grid-cols-2 gap-2">
-          <UButton color="success" size="xl" class="wg-touch-target wg-display justify-center" :loading="judging" data-testid="host-judge-correct" @click="judge('correct')">
+          <UButton color="success" size="xl" class="sf-touch-target sf-display justify-center" :loading="judging" data-testid="host-judge-correct" @click="judge('correct')">
             <Check class="h-5 w-5" aria-hidden="true" /> {{ $t('host.correct') }}
           </UButton>
-          <UButton color="error" size="xl" class="wg-touch-target wg-display justify-center" :loading="judging" data-testid="host-judge-wrong" @click="judge('wrong')">
+          <UButton color="error" size="xl" class="sf-touch-target sf-display justify-center" :loading="judging" data-testid="host-judge-wrong" @click="judge('wrong')">
             <X class="h-5 w-5" aria-hidden="true" /> {{ $t('host.wrong') }}
           </UButton>
         </div>
       </section>
 
       <!-- The Player may say the tile number aloud; the Host confirms it. -->
-      <section v-if="engine.phase === 'joker_select_tile'" class="wg-surface flex flex-col gap-3 border-wg-gold p-4" aria-labelledby="joker-host-title" data-testid="host-joker">
-        <h3 id="joker-host-title" class="wg-display text-xl text-wg-gold">{{ $t('host.jokerNumber') }}</h3>
-        <p class="text-sm text-wg-text-secondary">{{ $t('host.confirmNumber') }} {{ round.currentTurn?.username }}.</p>
+      <section v-if="engine.phase === 'joker_select_tile'" class="sf-surface flex flex-col gap-3 border-sf-gold p-4" aria-labelledby="joker-host-title" data-testid="host-joker">
+        <h3 id="joker-host-title" class="sf-display text-xl text-sf-gold">{{ $t('host.jokerNumber') }}</h3>
+        <p class="text-sm text-sf-text-secondary">{{ $t('host.confirmNumber') }} {{ round.currentTurn?.username }}.</p>
         <GameJokerPicker :phrase="round.phrase" :busy="false" :action-label="$t('host.confirmTile')" test-id="host-joker-picker" @select="(tile) => send('joker:confirm', { tile }, $t('host.jokerShown', { tile }))" />
       </section>
 
       <section class="flex flex-col gap-2" aria-labelledby="bonus-sectors-title" data-testid="host-bonus-sectors">
-        <h3 id="bonus-sectors-title" class="text-xs font-semibold uppercase tracking-widest text-wg-text-secondary">
+        <h3 id="bonus-sectors-title" class="text-xs font-semibold uppercase tracking-widest text-sf-text-secondary">
           {{ $t('host.bonuses') }}{{ round.wheel ? ` · ${round.wheel.name}` : '' }}
         </h3>
         <p class="text-sm" data-testid="host-active-bonuses">
@@ -128,30 +128,30 @@ async function endRound(): Promise<void> {
           <li
             v-for="sector in bonusSectors"
             :key="sector.index"
-            class="flex items-center justify-between gap-2 rounded-[var(--wg-radius-sm)] bg-wg-surface-1 px-3 py-2 text-sm"
+            class="flex items-center justify-between gap-2 rounded-[var(--sf-radius-sm)] bg-sf-surface-1 px-3 py-2 text-sm"
             data-testid="host-bonus-sector"
             :data-type="sector.type"
             :data-state="sector.state"
           >
             <span>{{ sector.type !== 'double' && BONUS_REGISTRY.get(sector.type) ? $t('bonus.' + sector.type) : sector.label }}</span>
-            <span :class="sector.state === 'available' ? 'text-wg-success' : 'text-wg-text-secondary'">{{ SECTOR_STATE[sector.state] }}</span>
+            <span :class="sector.state === 'available' ? 'text-sf-success' : 'text-sf-text-secondary'">{{ SECTOR_STATE[sector.state] }}</span>
           </li>
         </ul>
-        <p v-if="round.mode === 'hidden_used_letters'" class="text-xs text-wg-text-secondary" data-testid="host-duplicate-rule">
+        <p v-if="round.mode === 'hidden_used_letters'" class="text-xs text-sf-text-secondary" data-testid="host-duplicate-rule">
           {{ $t('host.duplicate') }} {{ engine.duplicateRule === 'avviso' ? $t('host.warning') : $t('host.lose') }}
         </p>
       </section>
     </template>
 
-    <UButton v-if="round.status === 'active'" variant="soft" color="error" class="wg-touch-target justify-center" data-testid="host-end-round" @click="endOpen = true">
+    <UButton v-if="round.status === 'active'" variant="soft" color="error" class="sf-touch-target justify-center" data-testid="host-end-round" @click="endOpen = true">
       <Flag class="h-4 w-4" aria-hidden="true" /> {{ $t('host.endRound') }}
     </UButton>
 
     <UModal v-model:open="endOpen" :title="$t('host.endConfirm')" :description="$t('host.endHelp')">
       <template #footer>
         <div class="flex w-full justify-end gap-2">
-          <UButton variant="ghost" color="neutral" class="wg-touch-target" @click="endOpen = false">{{ $t('host.cancel') }}</UButton>
-          <UButton color="error" class="wg-touch-target" data-testid="host-confirm-end-round" @click="endRound">{{ $t('host.end') }}</UButton>
+          <UButton variant="ghost" color="neutral" class="sf-touch-target" @click="endOpen = false">{{ $t('host.cancel') }}</UButton>
+          <UButton color="error" class="sf-touch-target" data-testid="host-confirm-end-round" @click="endRound">{{ $t('host.end') }}</UButton>
         </div>
       </template>
     </UModal>
@@ -163,9 +163,9 @@ async function endRound(): Promise<void> {
   container-type: size;
   width: 100%;
   aspect-ratio: 2.4;
-  border: 1px solid var(--wg-color-border);
-  border-radius: var(--wg-radius-md);
-  background-color: var(--wg-color-background);
-  padding: var(--wg-space-sm);
+  border: 1px solid var(--sf-color-border);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-background);
+  padding: var(--sf-space-sm);
 }
 </style>

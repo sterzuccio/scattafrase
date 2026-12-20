@@ -141,14 +141,14 @@ function addHint(): void {
 <template>
   <section class="flex flex-col gap-4" aria-labelledby="content-phrases-title" data-testid="content-phrases">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="content-phrases-title" class="wg-display text-2xl">{{ $t('editor.phrases') }} <span class="text-base text-wg-text-secondary">({{ total }})</span></h2>
-      <UButton class="wg-touch-target" data-testid="phrase-new" @click="openCreate"><Plus class="h-4 w-4" aria-hidden="true" />{{ $t('editor.newPhrase') }}</UButton>
+      <h2 id="content-phrases-title" class="sf-display text-2xl">{{ $t('editor.phrases') }} <span class="text-base text-sf-text-secondary">({{ total }})</span></h2>
+      <UButton class="sf-touch-target" data-testid="phrase-new" @click="openCreate"><Plus class="h-4 w-4" aria-hidden="true" />{{ $t('editor.newPhrase') }}</UButton>
     </div>
 
     <div class="grid gap-3 sm:grid-cols-2">
       <div class="flex flex-col gap-1">
         <label for="phrase-filter" class="text-sm font-medium">{{ $t('editor.filter') }}</label>
-        <select id="phrase-filter" v-model="filterKey" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" data-testid="phrase-filter">
+        <select id="phrase-filter" v-model="filterKey" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="phrase-filter">
           <option value="">{{ $t('editor.all') }}</option>
           <option v-for="file in files" :key="file.key" :value="file.key">{{ file.language.toUpperCase() }} · {{ file.difficulty }} ({{ file.phrases.length }})</option>
         </select>
@@ -156,34 +156,34 @@ function addHint(): void {
       <div class="flex flex-col gap-1">
         <label for="phrase-search" class="text-sm font-medium">{{ $t('editor.search') }}</label>
         <div class="relative">
-          <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-wg-text-secondary" aria-hidden="true" />
-          <input id="phrase-search" v-model="query" type="search" class="wg-touch-target w-full rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 pl-9 pr-3" :placeholder="$t('editor.searchFor')" data-testid="phrase-search" />
+          <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-sf-text-secondary" aria-hidden="true" />
+          <input id="phrase-search" v-model="query" type="search" class="sf-touch-target w-full rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 pl-9 pr-3" :placeholder="$t('editor.searchFor')" data-testid="phrase-search" />
         </div>
       </div>
     </div>
 
-    <p v-if="total === 0" class="wg-surface p-4 text-wg-text-secondary" data-testid="phrase-empty">{{ $t('editor.noPhrases') }}</p>
-    <p v-else-if="rows.length === 0" class="wg-surface p-4 text-wg-text-secondary">{{ $t('editor.noMatch') }}</p>
+    <p v-if="total === 0" class="sf-surface p-4 text-sf-text-secondary" data-testid="phrase-empty">{{ $t('editor.noPhrases') }}</p>
+    <p v-else-if="rows.length === 0" class="sf-surface p-4 text-sf-text-secondary">{{ $t('editor.noMatch') }}</p>
 
     <ul v-else class="flex flex-col gap-2" :aria-label="$t('editor.phraseList')">
-      <li v-for="{ file, phrase } in rows" :key="phrase.id" class="wg-surface flex flex-col gap-2 p-3" data-testid="phrase-row" :data-id="phrase.id">
+      <li v-for="{ file, phrase } in rows" :key="phrase.id" class="sf-surface flex flex-col gap-2 p-3" data-testid="phrase-row" :data-id="phrase.id">
         <div class="flex flex-wrap items-start justify-between gap-2">
-          <p class="wg-display min-w-0 flex-1 break-words text-lg uppercase" :class="{ 'text-wg-text-secondary line-through': !phrase.enabled }">{{ phrase.text }}</p>
+          <p class="sf-display min-w-0 flex-1 break-words text-lg uppercase" :class="{ 'text-sf-text-secondary line-through': !phrase.enabled }">{{ phrase.text }}</p>
           <div class="flex gap-2">
-            <UButton variant="outline" color="neutral" class="wg-touch-target" :aria-label="$t('editor.editItem', { id: phrase.id })" data-testid="phrase-edit" @click="openEdit(file.key, file.revision, phrase)">{{ $t('editor.edit') }}</UButton>
-            <UButton variant="outline" color="error" class="wg-touch-target" :aria-label="$t('editor.deleteItem', { id: phrase.id })" data-testid="phrase-delete" @click="deleteTarget = { phrase, key: file.key, revision: file.revision }">
+            <UButton variant="outline" color="neutral" class="sf-touch-target" :aria-label="$t('editor.editItem', { id: phrase.id })" data-testid="phrase-edit" @click="openEdit(file.key, file.revision, phrase)">{{ $t('editor.edit') }}</UButton>
+            <UButton variant="outline" color="error" class="sf-touch-target" :aria-label="$t('editor.deleteItem', { id: phrase.id })" data-testid="phrase-delete" @click="deleteTarget = { phrase, key: file.key, revision: file.revision }">
               <Trash2 class="h-4 w-4" aria-hidden="true" />
             </UButton>
           </div>
         </div>
-        <p class="flex flex-wrap items-center gap-2 text-xs text-wg-text-secondary">
+        <p class="flex flex-wrap items-center gap-2 text-xs text-sf-text-secondary">
           <span class="font-mono">{{ phrase.id }}</span>
           <span>{{ file.language.toUpperCase() }} · {{ file.difficulty }}</span>
-          <span v-for="tag in phrase.tags" :key="tag" class="rounded-full border border-wg-border px-2 py-0.5">{{ tag }}</span>
+          <span v-for="tag in phrase.tags" :key="tag" class="rounded-full border border-sf-border px-2 py-0.5">{{ tag }}</span>
           <span>{{ plural(phrase.hints.length, $t('editor.hintOne'), $t('editor.hintMany')) }}</span>
-          <span v-if="!phrase.enabled" class="rounded-full border border-wg-warning px-2 py-0.5 text-wg-warning">{{ $t('editor.disabled') }}</span>
+          <span v-if="!phrase.enabled" class="rounded-full border border-sf-warning px-2 py-0.5 text-sf-warning">{{ $t('editor.disabled') }}</span>
         </p>
-        <p v-for="problem in phrase.problems" :key="problem" class="flex items-start gap-2 text-sm text-wg-warning">
+        <p v-for="problem in phrase.problems" :key="problem" class="flex items-start gap-2 text-sm text-sf-warning">
           <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{{ detail(problem) }}
         </p>
       </li>
@@ -192,70 +192,70 @@ function addHint(): void {
     <UModal v-model:open="formOpen" :title="form?.id ? $t('editor.editPhrase', { id: form.id }) : $t('editor.newPhrase')" :description="$t('editor.validation')">
       <template #body>
         <form v-if="form" id="phrase-form" class="flex flex-col gap-4" novalidate data-testid="phrase-form" @submit.prevent="save">
-          <p v-if="formError" role="alert" class="text-sm text-wg-danger" data-testid="phrase-form-error">{{ formError }}</p>
+          <p v-if="formError" role="alert" class="text-sm text-sf-danger" data-testid="phrase-form-error">{{ formError }}</p>
           <div class="grid grid-cols-2 gap-3">
             <div class="flex flex-col gap-1">
               <label for="phrase-language" class="text-sm font-medium">{{ $t('editor.language') }}</label>
-              <input id="phrase-language" v-model="form.language" list="phrase-languages" autocomplete="off" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" :aria-invalid="!!issue('language')" data-testid="phrase-language" />
+              <input id="phrase-language" v-model="form.language" list="phrase-languages" autocomplete="off" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" :aria-invalid="!!issue('language')" data-testid="phrase-language" />
               <datalist id="phrase-languages"><option v-for="item in languages" :key="item" :value="item" /></datalist>
-              <p v-if="issue('language')" class="text-xs text-wg-danger">{{ issue('language') }}</p>
+              <p v-if="issue('language')" class="text-xs text-sf-danger">{{ issue('language') }}</p>
             </div>
             <div class="flex flex-col gap-1">
               <label for="phrase-difficulty" class="text-sm font-medium">{{ $t('editor.difficulty') }}</label>
-              <input id="phrase-difficulty" v-model="form.difficulty" list="phrase-difficulties" autocomplete="off" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" :aria-invalid="!!issue('difficulty')" data-testid="phrase-difficulty" />
+              <input id="phrase-difficulty" v-model="form.difficulty" list="phrase-difficulties" autocomplete="off" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" :aria-invalid="!!issue('difficulty')" data-testid="phrase-difficulty" />
               <datalist id="phrase-difficulties"><option v-for="item in difficulties" :key="item" :value="item" /></datalist>
-              <p v-if="issue('difficulty')" class="text-xs text-wg-danger">{{ issue('difficulty') }}</p>
+              <p v-if="issue('difficulty')" class="text-xs text-sf-danger">{{ issue('difficulty') }}</p>
             </div>
           </div>
-          <p class="-mt-2 text-xs text-wg-text-secondary">{{ $t('editor.move') }}</p>
+          <p class="-mt-2 text-xs text-sf-text-secondary">{{ $t('editor.move') }}</p>
 
           <div class="flex flex-col gap-1">
             <label for="phrase-text" class="text-sm font-medium">{{ $t('editor.solution') }}</label>
-            <textarea id="phrase-text" v-model="form.text" rows="2" :maxlength="EDITOR_LIMITS.phraseTextMax + 50" class="rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 p-3 text-lg" :aria-invalid="!!(issue('text') || fit)" data-testid="phrase-text" />
-            <p v-if="issue('text') || fit" class="text-xs text-wg-danger" data-testid="phrase-text-issue">{{ issue('text') ?? fit }}</p>
+            <textarea id="phrase-text" v-model="form.text" rows="2" :maxlength="EDITOR_LIMITS.phraseTextMax + 50" class="rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 p-3 text-lg" :aria-invalid="!!(issue('text') || fit)" data-testid="phrase-text" />
+            <p v-if="issue('text') || fit" class="text-xs text-sf-danger" data-testid="phrase-text-issue">{{ issue('text') ?? fit }}</p>
           </div>
 
           <div class="flex flex-col gap-1">
             <label for="phrase-tags" class="text-sm font-medium">{{ $t('editor.tags') }}</label>
-            <input id="phrase-tags" v-model="form.tags" autocomplete="off" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" :aria-invalid="!!issue('tags')" data-testid="phrase-tags" />
-            <p v-if="issue('tags')" class="text-xs text-wg-danger">{{ issue('tags') }}</p>
+            <input id="phrase-tags" v-model="form.tags" autocomplete="off" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" :aria-invalid="!!issue('tags')" data-testid="phrase-tags" />
+            <p v-if="issue('tags')" class="text-xs text-sf-danger">{{ issue('tags') }}</p>
           </div>
 
           <fieldset class="flex flex-col gap-2">
             <legend class="text-sm font-medium">{{ $t('editor.hints') }}{{ form.hints.length }}/{{ EDITOR_LIMITS.hintsMax }})</legend>
-            <div v-for="(hint, index) in form.hints" :key="hint.id ?? `new-${index}`" class="flex flex-col gap-1 rounded-[var(--wg-radius-sm)] border border-wg-border p-2" data-testid="hint-row">
+            <div v-for="(hint, index) in form.hints" :key="hint.id ?? `new-${index}`" class="flex flex-col gap-1 rounded-[var(--sf-radius-sm)] border border-sf-border p-2" data-testid="hint-row">
               <div class="flex items-center gap-2">
                 <label :for="`hint-text-${index}`" class="sr-only">{{ $t('editor.hint') }} {{ index + 1 }}</label>
-                <input :id="`hint-text-${index}`" v-model="hint.text" autocomplete="off" class="wg-touch-target min-w-0 flex-1 rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" :placeholder="`${$t('editor.hint')} ${index + 1}`" data-testid="hint-text" />
-                <UButton variant="ghost" color="neutral" class="wg-touch-target" :aria-label="$t('editor.removeHint', { n: index + 1 })" @click="form.hints.splice(index, 1)"><X class="h-4 w-4" aria-hidden="true" /></UButton>
+                <input :id="`hint-text-${index}`" v-model="hint.text" autocomplete="off" class="sf-touch-target min-w-0 flex-1 rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" :placeholder="`${$t('editor.hint')} ${index + 1}`" data-testid="hint-text" />
+                <UButton variant="ghost" color="neutral" class="sf-touch-target" :aria-label="$t('editor.removeHint', { n: index + 1 })" @click="form.hints.splice(index, 1)"><X class="h-4 w-4" aria-hidden="true" /></UButton>
               </div>
               <label class="flex items-center gap-2 text-sm">
-                <input v-model="hint.enabled" type="checkbox" class="h-5 w-5 accent-[var(--wg-color-gold)]" />{{ $t('editor.enabled') }}
-                <span v-if="hint.id" class="font-mono text-xs text-wg-text-secondary">{{ hint.id }}</span>
+                <input v-model="hint.enabled" type="checkbox" class="h-5 w-5 accent-[var(--sf-color-gold)]" />{{ $t('editor.enabled') }}
+                <span v-if="hint.id" class="font-mono text-xs text-sf-text-secondary">{{ hint.id }}</span>
               </label>
-              <p v-if="issue(`hints[${index}]`)" class="text-xs text-wg-danger">{{ issue(`hints[${index}]`) }}</p>
+              <p v-if="issue(`hints[${index}]`)" class="text-xs text-sf-danger">{{ issue(`hints[${index}]`) }}</p>
             </div>
-            <p v-if="exactIssue(formIssues, 'hints')" class="text-xs text-wg-danger">{{ exactIssue(formIssues, 'hints') }}</p>
-            <UButton variant="outline" color="neutral" class="wg-touch-target self-start" :disabled="form.hints.length >= EDITOR_LIMITS.hintsMax" data-testid="hint-add" @click="addHint">
+            <p v-if="exactIssue(formIssues, 'hints')" class="text-xs text-sf-danger">{{ exactIssue(formIssues, 'hints') }}</p>
+            <UButton variant="outline" color="neutral" class="sf-touch-target self-start" :disabled="form.hints.length >= EDITOR_LIMITS.hintsMax" data-testid="hint-add" @click="addHint">
               <Plus class="h-4 w-4" aria-hidden="true" />{{ $t('editor.addHint') }}
             </UButton>
           </fieldset>
 
-          <label class="wg-touch-target flex items-center gap-3 text-sm">
-            <input v-model="form.enabled" type="checkbox" class="h-5 w-5 accent-[var(--wg-color-gold)]" data-testid="phrase-enabled" />{{ $t('editor.active') }}
+          <label class="sf-touch-target flex items-center gap-3 text-sm">
+            <input v-model="form.enabled" type="checkbox" class="h-5 w-5 accent-[var(--sf-color-gold)]" data-testid="phrase-enabled" />{{ $t('editor.active') }}
           </label>
 
           <div class="flex flex-col gap-1">
             <label for="phrase-notes" class="text-sm font-medium">{{ $t('editor.notes') }}</label>
-            <textarea id="phrase-notes" v-model="form.notes" rows="2" :maxlength="EDITOR_LIMITS.notesMax + 50" class="rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 p-3" />
-            <p v-if="issue('notes')" class="text-xs text-wg-danger">{{ issue('notes') }}</p>
+            <textarea id="phrase-notes" v-model="form.notes" rows="2" :maxlength="EDITOR_LIMITS.notesMax + 50" class="rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 p-3" />
+            <p v-if="issue('notes')" class="text-xs text-sf-danger">{{ issue('notes') }}</p>
           </div>
         </form>
       </template>
       <template #footer>
         <div class="flex w-full justify-end gap-2">
-          <UButton variant="ghost" color="neutral" class="wg-touch-target" @click="form = null">{{ $t('editor.cancel') }}</UButton>
-          <UButton type="submit" form="phrase-form" class="wg-touch-target" :loading="saving" data-testid="phrase-save">{{ $t('editor.save') }}</UButton>
+          <UButton variant="ghost" color="neutral" class="sf-touch-target" @click="form = null">{{ $t('editor.cancel') }}</UButton>
+          <UButton type="submit" form="phrase-form" class="sf-touch-target" :loading="saving" data-testid="phrase-save">{{ $t('editor.save') }}</UButton>
         </div>
       </template>
     </UModal>
@@ -267,8 +267,8 @@ function addHint(): void {
     >
       <template #footer>
         <div class="flex w-full justify-end gap-2">
-          <UButton variant="ghost" color="neutral" class="wg-touch-target" @click="deleteTarget = null">{{ $t('editor.cancel') }}</UButton>
-          <UButton color="error" class="wg-touch-target" data-testid="phrase-delete-confirm" @click="confirmDelete">{{ $t('editor.delete') }}</UButton>
+          <UButton variant="ghost" color="neutral" class="sf-touch-target" @click="deleteTarget = null">{{ $t('editor.cancel') }}</UButton>
+          <UButton color="error" class="sf-touch-target" data-testid="phrase-delete-confirm" @click="confirmDelete">{{ $t('editor.delete') }}</UButton>
         </div>
       </template>
     </UModal>

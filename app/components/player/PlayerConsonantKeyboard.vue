@@ -35,11 +35,11 @@ function call(): void {
 </script>
 
 <template>
-  <section class="wg-surface flex flex-col gap-3 border-wg-gold p-4" aria-labelledby="consonant-title" data-testid="player-consonants">
-    <h3 id="consonant-title" class="wg-display text-xl">{{ $t('player.consonant') }}</h3>
-    <p class="text-sm text-wg-text-secondary">
-      {{ $t('player.each') }} <strong class="wg-display text-lg text-wg-gold" data-testid="player-consonant-value">{{ formatPoints(gain) }} €</strong>
-      <span v-if="doubled" class="ml-1 rounded-full border border-wg-warning px-2 text-xs font-semibold text-wg-warning">x2</span>
+  <section class="sf-surface flex flex-col gap-3 border-sf-gold p-4" aria-labelledby="consonant-title" data-testid="player-consonants">
+    <h3 id="consonant-title" class="sf-display text-xl">{{ $t('player.consonant') }}</h3>
+    <p class="text-sm text-sf-text-secondary">
+      {{ $t('player.each') }} <strong class="sf-display text-lg text-sf-gold" data-testid="player-consonant-value">{{ formatPoints(gain) }} €</strong>
+      <span v-if="doubled" class="ml-1 rounded-full border border-sf-warning px-2 text-xs font-semibold text-sf-warning">x2</span>
     </p>
     <div class="grid grid-cols-5 gap-2 sm:grid-cols-7" role="radiogroup" :aria-label="$t('player.consonants')" @keydown="onKey">
       <button
@@ -51,10 +51,10 @@ function call(): void {
         :aria-checked="chosen === letter"
         :tabindex="chosen === letter || (chosen === null && letter === 'B') ? 0 : -1"
         :aria-label="usedConsonants.includes(letter) ? $t('player.called', { letter }) : letter"
-        class="wg-touch-target wg-display rounded-[var(--wg-radius-sm)] border-2 text-2xl"
+        class="sf-touch-target sf-display rounded-[var(--sf-radius-sm)] border-2 text-2xl"
         :class="[
-          chosen === letter ? 'border-wg-gold bg-wg-surface-2 text-wg-text-primary' : 'border-wg-border text-wg-text-primary',
-          { 'line-through decoration-2 text-wg-text-secondary': usedConsonants.includes(letter) }
+          chosen === letter ? 'border-sf-gold bg-sf-surface-2 text-sf-text-primary' : 'border-sf-border text-sf-text-primary',
+          { 'line-through decoration-2 text-sf-text-secondary': usedConsonants.includes(letter) }
         ]"
         data-testid="player-consonant"
         :data-letter="letter"
@@ -64,10 +64,10 @@ function call(): void {
         {{ letter }}
       </button>
     </div>
-    <p v-if="chosenUsed" class="text-sm text-wg-warning" data-testid="player-consonant-used-warning">{{ $t('player.risk') }}</p>
+    <p v-if="chosenUsed" class="text-sm text-sf-warning" data-testid="player-consonant-used-warning">{{ $t('player.risk') }}</p>
     <button
       type="button"
-      class="wg-touch-target wg-display w-full rounded-[var(--wg-radius-md)] bg-wg-gold px-4 py-3 text-lg font-bold text-wg-background disabled:opacity-50"
+      class="sf-touch-target sf-display w-full rounded-[var(--sf-radius-md)] bg-sf-gold px-4 py-3 text-lg font-bold text-sf-background disabled:opacity-50"
       :disabled="chosen === null || busy"
       data-testid="player-consonant-cta"
       @click="call"

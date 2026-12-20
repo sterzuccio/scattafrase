@@ -39,13 +39,13 @@ async function apply(value: number | null): Promise<void> {
 </script>
 
 <template>
-  <section class="wg-surface flex flex-col gap-3 p-4" aria-labelledby="vowel-cost-title" data-testid="vowel-cost-control">
+  <section class="sf-surface flex flex-col gap-3 p-4" aria-labelledby="vowel-cost-title" data-testid="vowel-cost-control">
     <h3 id="vowel-cost-title" class="font-semibold">{{ $t('host.vowelCost') }}</h3>
     <div class="flex items-center gap-2">
       <UButton
         variant="outline"
         color="neutral"
-        class="wg-touch-target justify-center"
+        class="sf-touch-target justify-center"
         :aria-label="$t('host.reduce')"
         :disabled="busy || cost <= 0"
         @click="apply(Math.max(0, cost - VOWEL_COST_STEP))"
@@ -57,7 +57,7 @@ async function apply(value: number | null): Promise<void> {
         id="vowel-cost-input"
         v-model="draft"
         inputmode="numeric"
-        class="wg-touch-target w-28 rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3 text-center text-lg font-semibold"
+        class="sf-touch-target w-28 rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3 text-center text-lg font-semibold"
         data-testid="vowel-cost-input"
         :disabled="busy"
         @keydown.enter.prevent="apply(parseAmount(draft))"
@@ -67,7 +67,7 @@ async function apply(value: number | null): Promise<void> {
       <UButton
         variant="outline"
         color="neutral"
-        class="wg-touch-target justify-center"
+        class="sf-touch-target justify-center"
         :aria-label="$t('host.increase')"
         :disabled="busy || cost >= MAX_VOWEL_COST"
         @click="apply(Math.min(MAX_VOWEL_COST, cost + VOWEL_COST_STEP))"
@@ -75,7 +75,7 @@ async function apply(value: number | null): Promise<void> {
         <Plus class="h-4 w-4" aria-hidden="true" />
       </UButton>
     </div>
-    <p class="flex items-start gap-2 text-sm text-wg-text-secondary">
+    <p class="flex items-start gap-2 text-sm text-sf-text-secondary">
       <Info class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       {{ $t('host.costHelp') }}
     </p>
