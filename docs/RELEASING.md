@@ -99,5 +99,5 @@ npm run release:drill                        # offline release rehearsal
 ## Before the first release run
 
 - Create the GitHub Environment named `release` in the repository settings **before** the first dispatch, add the owner as required reviewer and restrict deployments to `main`. If the workflow runs first, GitHub creates the environment automatically **without** protection and the approval gate would be silently absent. Required reviewers are not available on a free private repository; configure them once the repository is public.
-- Dependabot version updates are set to `open-pull-requests-limit: 0` in `.github/dependabot.yml`. Raise the limits when the repository is opened.
-- Private vulnerability reporting must be enabled before `SECURITY.md` is relied upon; the advisory link answers 404 until then.
+- Dependabot version updates are weekly, grouped, minor and patch only, with small pull request limits (`.github/dependabot.yml`); there is no automerge and every proposal goes through the normal review.
+- Private vulnerability reporting is enabled on the public repository; check that the advisory link in `SECURITY.md` opens the report form.

@@ -8,10 +8,11 @@ const temp = useTempDirs()
 
 describe('production data root', () => {
   it('defaults outside any application folder, per operating system', () => {
-    expect(defaultDataRoot('linux', {}, '/home/pi')).toBe('/home/pi/.local/share/scattafrase')
-    expect(defaultDataRoot('linux', { XDG_DATA_HOME: '/srv/xdg' }, '/home/pi')).toBe('/srv/xdg/scattafrase')
-    expect(defaultDataRoot('linux', { XDG_DATA_HOME: 'relative' }, '/home/pi')).toBe('/home/pi/.local/share/scattafrase')
-    expect(defaultDataRoot('darwin', {}, '/Users/ana')).toBe('/Users/ana/Library/Application Support/scattafrase')
+    // The paths are composed with the host path module, so the expectations are too (the suite also runs on Windows).
+    expect(defaultDataRoot('linux', {}, '/home/pi')).toBe(join('/home/pi', '.local', 'share', 'scattafrase'))
+    expect(defaultDataRoot('linux', { XDG_DATA_HOME: '/srv/xdg' }, '/home/pi')).toBe(join('/srv/xdg', 'scattafrase'))
+    expect(defaultDataRoot('linux', { XDG_DATA_HOME: 'relative' }, '/home/pi')).toBe(join('/home/pi', '.local', 'share', 'scattafrase'))
+    expect(defaultDataRoot('darwin', {}, '/Users/ana')).toBe(join('/Users/ana', 'Library', 'Application Support', 'scattafrase'))
     expect(defaultDataRoot('win32', { APPDATA: 'C:\\Users\\ana\\AppData\\Roaming' }, 'C:\\Users\\ana')).toMatch(/scattafrase$/)
   })
 

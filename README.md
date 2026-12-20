@@ -8,12 +8,7 @@ Gioco di parole multigiocatore offline per TV, computer e smartphone, da giocare
 
 ![Il Board durante una manche](docs/images/board-round.png)
 
-<!--
-Badge da attivare solo quando le risorse esistono (CI, release, licenza):
-[![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/sterzuccio/scattafrase)](https://github.com/sterzuccio/scattafrase/releases)
-[![Licenza: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licenza-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
--->
+[![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Licenza: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licenza-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
 
 ScattaFrase è un progetto indipendente con un proprio design: non è affiliato, sponsorizzato o approvato da programmi televisivi, emittenti o titolari di marchi.
 
@@ -169,7 +164,7 @@ Per un malfunzionamento, una proposta, un suggerimento, un errore nel catalogo o
 - L'editor dei contenuti senza `SCATTAFRASE_EDITOR_PASSWORD` si apre solo dal computer del server; con la password (almeno 10 caratteri) serve l'accesso ovunque. Con un proxy inverso locale imposta prima la password.
 - `config.env` contiene il segreto delle sessioni e i backup contengono dati di gioco: non pubblicarli.
 
-Per segnalare una vulnerabilità usa la segnalazione privata di GitHub (Private Vulnerability Reporting, quando abilitata), senza aprire una segnalazione pubblica: vedi [SECURITY.md](https://github.com/sterzuccio/scattafrase/blob/main/SECURITY.md).
+Per segnalare una vulnerabilità usa la segnalazione privata di GitHub (Private Vulnerability Reporting), senza aprire una segnalazione pubblica: vedi [SECURITY.md](https://github.com/sterzuccio/scattafrase/blob/main/SECURITY.md).
 
 ## Contribuire
 

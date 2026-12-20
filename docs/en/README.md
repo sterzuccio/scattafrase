@@ -8,6 +8,8 @@ An offline multiplayer word game for TV, computers and smartphones, played on yo
 
 ![The Board during a round](../images/board-round.png)
 
+[![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Licence: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-blue)](../../LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
+
 ScattaFrase is an independent project with its own design. It is not affiliated with, sponsored or endorsed by any TV show, broadcaster or trademark owner. The name stays Italian in every language.
 
 [Download](#download) · [Installation](#installation) · [How to play](#how-to-play) · [Documentation](#documentation) · [Reports](#reports-and-suggestions) · [License](#license)
@@ -148,7 +150,7 @@ For a malfunction, a proposal, a suggestion, a catalogue error or a documentatio
 - Without `SCATTAFRASE_EDITOR_PASSWORD` the content editor opens only from the server computer; with the password (at least 10 characters) every access requires it. With a local reverse proxy, set the password first.
 - `config.env` holds the session secret and backups contain game data: do not publish them.
 
-To report a vulnerability use GitHub private vulnerability reporting (once enabled), never a public issue: see [SECURITY.md](https://github.com/sterzuccio/scattafrase/blob/main/SECURITY.md).
+To report a vulnerability use GitHub private vulnerability reporting, never a public issue: see [SECURITY.md](https://github.com/sterzuccio/scattafrase/blob/main/SECURITY.md).
 
 ## Contributing
 

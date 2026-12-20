@@ -10,7 +10,6 @@ Le correzioni di sicurezza riguardano soltanto **l'ultima release pubblicata** d
 
 Usa la segnalazione privata di GitHub (Private Vulnerability Reporting): scheda **Security** del repository, poi **Report a vulnerability**, oppure direttamente
 <https://github.com/sterzuccio/scattafrase/security/advisories/new>.
-La funzione sarà disponibile quando il repository sarà reso pubblico e la segnalazione privata abilitata.
 
 Indica, senza includere segreti reali:
 
