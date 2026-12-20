@@ -116,53 +116,53 @@ const previewGroups = computed(() => {
 
 <template>
   <section class="flex flex-col gap-6" aria-labelledby="content-transfer-title" data-testid="content-transfer">
-    <h2 id="content-transfer-title" class="wg-display text-2xl">{{ $t('editor.transfer') }}</h2>
+    <h2 id="content-transfer-title" class="sf-display text-2xl">{{ $t('editor.transfer') }}</h2>
 
-    <div class="wg-surface flex flex-col gap-3 p-4">
+    <div class="sf-surface flex flex-col gap-3 p-4">
       <h3 class="font-semibold">{{ $t('editor.export') }}</h3>
-      <p class="text-sm text-wg-text-secondary">
+      <p class="text-sm text-sf-text-secondary">
         {{ $t('editor.exportHelp') }}
       </p>
-      <UButton to="/api/editor/export" external download="scattafrase-content.json" variant="outline" color="neutral" class="wg-touch-target max-w-full self-start whitespace-normal [overflow-wrap:anywhere]" data-testid="content-export">
+      <UButton to="/api/editor/export" external download="scattafrase-content.json" variant="outline" color="neutral" class="sf-touch-target max-w-full self-start whitespace-normal [overflow-wrap:anywhere]" data-testid="content-export">
         <Download class="h-4 w-4" aria-hidden="true" />{{ $t('editor.download') }}
       </UButton>
     </div>
 
-    <div class="wg-surface flex flex-col gap-4 p-4">
+    <div class="sf-surface flex flex-col gap-4 p-4">
       <h3 class="font-semibold">{{ $t('editor.import') }}</h3>
-      <p class="text-sm text-wg-text-secondary">{{ $t('editor.importHelp') }}</p>
+      <p class="text-sm text-sf-text-secondary">{{ $t('editor.importHelp') }}</p>
       <div class="flex flex-col gap-1">
         <span class="text-sm font-medium">{{ $t('editor.json') }}</span>
         <div class="flex flex-wrap items-center gap-3">
           <input id="import-file" type="file" accept="application/json,.json" class="peer sr-only" data-testid="import-file" @change="onFile" />
           <label
             for="import-file"
-            class="wg-touch-target inline-flex cursor-pointer items-center gap-2 rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3 text-sm font-medium peer-focus-visible:outline peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-[var(--wg-color-cyan)]"
+            class="sf-touch-target inline-flex cursor-pointer items-center gap-2 rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3 text-sm font-medium peer-focus-visible:outline peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-[var(--sf-color-cyan)]"
           >
             <FileUp class="h-4 w-4" aria-hidden="true" />{{ $t('editor.choose') }}
           </label>
-          <span class="break-all text-sm text-wg-text-secondary" data-testid="import-file-name">{{ fileName || $t('editor.none') }}</span>
+          <span class="break-all text-sm text-sf-text-secondary" data-testid="import-file-name">{{ fileName || $t('editor.none') }}</span>
         </div>
-        <p v-if="readError" role="alert" class="text-sm text-wg-danger">{{ readError }}</p>
+        <p v-if="readError" role="alert" class="text-sm text-sf-danger">{{ readError }}</p>
       </div>
 
       <div v-if="isPhraseFile" class="grid gap-3 sm:grid-cols-2">
         <div class="flex flex-col gap-1">
           <label for="import-language" class="text-sm font-medium">{{ $t('editor.targetLanguage') }}</label>
-          <input id="import-language" v-model="language" autocomplete="off" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" data-testid="import-language" />
+          <input id="import-language" v-model="language" autocomplete="off" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="import-language" />
         </div>
         <div class="flex flex-col gap-1">
           <label for="import-difficulty" class="text-sm font-medium">{{ $t('editor.targetDifficulty') }}</label>
-          <input id="import-difficulty" v-model="difficulty" autocomplete="off" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" data-testid="import-difficulty" />
+          <input id="import-difficulty" v-model="difficulty" autocomplete="off" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="import-difficulty" />
         </div>
       </div>
 
-      <UButton class="wg-touch-target self-start" :disabled="source === undefined || !targetValid" :loading="previewing" data-testid="import-preview" @click="requestPreview">
+      <UButton class="sf-touch-target self-start" :disabled="source === undefined || !targetValid" :loading="previewing" data-testid="import-preview" @click="requestPreview">
         <Search class="h-4 w-4" aria-hidden="true" />{{ $t('editor.preview') }}
       </UButton>
-      <p v-if="previewError" role="alert" class="text-sm text-wg-danger" data-testid="import-error">{{ previewError }}</p>
+      <p v-if="previewError" role="alert" class="text-sm text-sf-danger" data-testid="import-error">{{ previewError }}</p>
 
-      <div v-if="preview" class="flex flex-col gap-3 rounded-[var(--wg-radius-sm)] border p-3" :class="preview.valid ? 'border-wg-border' : 'border-wg-danger'" data-testid="import-report">
+      <div v-if="preview" class="flex flex-col gap-3 rounded-[var(--sf-radius-sm)] border p-3" :class="preview.valid ? 'border-sf-border' : 'border-sf-danger'" data-testid="import-report">
         <p class="text-sm">
           <span class="font-medium">{{ fileName }}</span>
           <span v-if="preview.kind"> · {{ $t('editor.' + preview.kind) }}</span>
@@ -177,22 +177,22 @@ const previewGroups = computed(() => {
           </li>
         </ul>
         <template v-if="!preview.valid">
-          <p role="alert" class="flex items-center gap-2 text-sm font-medium text-wg-danger"><TriangleAlert class="h-4 w-4" aria-hidden="true" />{{ $t('editor.invalidImport') }}</p>
-          <ul class="flex max-h-60 flex-col gap-1 overflow-auto text-sm text-wg-danger" data-testid="import-errors">
+          <p role="alert" class="flex items-center gap-2 text-sm font-medium text-sf-danger"><TriangleAlert class="h-4 w-4" aria-hidden="true" />{{ $t('editor.invalidImport') }}</p>
+          <ul class="flex max-h-60 flex-col gap-1 overflow-auto text-sm text-sf-danger" data-testid="import-errors">
             <li v-for="(error, index) in preview.errors" :key="index"><span class="font-mono">{{ error.path || $t('editor.file') }}</span>: {{ detail(error.message) }}</li>
           </ul>
         </template>
         <template v-else>
           <fieldset v-if="preview.conflicts.length > 0" class="flex flex-col gap-2">
             <legend class="text-sm font-medium">{{ plural(preview.conflicts.length, $t('editor.conflictOne'), $t('editor.conflictMany')) }}{{ $t('editor.strategy') }}</legend>
-            <label class="wg-touch-target flex items-center gap-3 rounded-[var(--wg-radius-sm)] border border-wg-border px-3">
-              <input v-model="strategy" type="radio" name="import-strategy" value="keep" class="h-5 w-5 accent-[var(--wg-color-gold)]" data-testid="import-keep" />{{ $t('editor.keep') }}
+            <label class="sf-touch-target flex items-center gap-3 rounded-[var(--sf-radius-sm)] border border-sf-border px-3">
+              <input v-model="strategy" type="radio" name="import-strategy" value="keep" class="h-5 w-5 accent-[var(--sf-color-gold)]" data-testid="import-keep" />{{ $t('editor.keep') }}
             </label>
-            <label class="wg-touch-target flex items-center gap-3 rounded-[var(--wg-radius-sm)] border border-wg-border px-3">
-              <input v-model="strategy" type="radio" name="import-strategy" value="replace" class="h-5 w-5 accent-[var(--wg-color-gold)]" data-testid="import-replace" />{{ $t('editor.replace') }}
+            <label class="sf-touch-target flex items-center gap-3 rounded-[var(--sf-radius-sm)] border border-sf-border px-3">
+              <input v-model="strategy" type="radio" name="import-strategy" value="replace" class="h-5 w-5 accent-[var(--sf-color-gold)]" data-testid="import-replace" />{{ $t('editor.replace') }}
             </label>
           </fieldset>
-          <UButton class="wg-touch-target self-start" :loading="importing" data-testid="import-commit" @click="confirmOpen = true">{{ $t('editor.import') }}</UButton>
+          <UButton class="sf-touch-target self-start" :loading="importing" data-testid="import-commit" @click="confirmOpen = true">{{ $t('editor.import') }}</UButton>
         </template>
       </div>
     </div>
@@ -204,8 +204,8 @@ const previewGroups = computed(() => {
     >
       <template #footer>
         <div class="flex w-full justify-end gap-2">
-          <UButton variant="ghost" color="neutral" class="wg-touch-target" @click="confirmOpen = false">{{ $t('editor.cancel') }}</UButton>
-          <UButton class="wg-touch-target" data-testid="import-confirm" @click="confirmImport">{{ $t('editor.import') }}</UButton>
+          <UButton variant="ghost" color="neutral" class="sf-touch-target" @click="confirmOpen = false">{{ $t('editor.cancel') }}</UButton>
+          <UButton class="sf-touch-target" data-testid="import-confirm" @click="confirmImport">{{ $t('editor.import') }}</UButton>
         </div>
       </template>
     </UModal>

@@ -134,14 +134,14 @@ function changeCode(): void {
 <template>
   <main id="main" class="[overflow-wrap:anywhere] mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 p-5">
     <header>
-      <p class="text-xs font-medium uppercase tracking-widest text-wg-text-secondary">ScattaFrase</p>
-      <h1 class="wg-display text-3xl">
+      <p class="text-xs font-medium uppercase tracking-widest text-sf-text-secondary">ScattaFrase</p>
+      <h1 class="sf-display text-3xl">
         {{ connection.paused.value ? $t('player.pause') : final ? $t('player.ended') : phase === 'lobby' && me ? $t('player.hello', { name: me.username }) : $t('player.joinGame') }}
       </h1>
     </header>
     <GameLocale />
 
-    <p v-if="phase === 'checking'" role="status" class="text-wg-text-secondary">{{ $t('player.loading') }}</p>
+    <p v-if="phase === 'checking'" role="status" class="text-sf-text-secondary">{{ $t('player.loading') }}</p>
 
     <form v-else-if="phase === 'code'" class="flex flex-col gap-4" novalidate @submit.prevent="checkCode">
       <UFormField :label="$t('player.code')" name="code" :error="codeError || false" :help="$t('player.codeHelp')">
@@ -153,21 +153,21 @@ function changeCode(): void {
           spellcheck="false"
           maxlength="10"
           class="w-full"
-          :ui="{ base: 'wg-display text-2xl tracking-[0.3em] uppercase' }"
+          :ui="{ base: 'sf-display text-2xl tracking-[0.3em] uppercase' }"
         />
       </UFormField>
-      <UButton type="submit" size="xl" block class="wg-touch-target wg-display text-lg">{{ $t('player.continue') }}</UButton>
+      <UButton type="submit" size="xl" block class="sf-touch-target sf-display text-lg">{{ $t('player.continue') }}</UButton>
     </form>
 
     <form v-else-if="phase === 'username' || phase === 'joining'" class="flex flex-col gap-4" novalidate aria-labelledby="join-name-title" @submit.prevent="join">
-      <h2 id="join-name-title" class="text-wg-text-secondary">
-        {{ $t('player.game') }} <span class="wg-display text-xl tracking-widest text-wg-gold" data-testid="join-code">{{ lobbyCode }}</span>
+      <h2 id="join-name-title" class="text-sf-text-secondary">
+        {{ $t('player.game') }} <span class="sf-display text-xl tracking-widest text-sf-gold" data-testid="join-code">{{ lobbyCode }}</span>
       </h2>
       <UFormField :label="$t('player.name')" name="username" :error="usernameError || false" :help="$t('player.nameHelp', { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH })">
         <UInput v-model="username" size="xl" autocomplete="nickname" :maxlength="60" class="w-full" :disabled="phase === 'joining'" autofocus />
       </UFormField>
-      <UButton type="submit" size="xl" block class="wg-touch-target wg-display text-lg" :loading="phase === 'joining'">{{ $t('player.join') }}</UButton>
-      <UButton variant="link" color="neutral" class="wg-touch-target self-center" @click="changeCode">{{ $t('player.change') }}</UButton>
+      <UButton type="submit" size="xl" block class="sf-touch-target sf-display text-lg" :loading="phase === 'joining'">{{ $t('player.join') }}</UButton>
+      <UButton variant="link" color="neutral" class="sf-touch-target self-center" @click="changeCode">{{ $t('player.change') }}</UButton>
     </form>
 
     <section v-else-if="phase === 'lobby'" class="flex flex-col gap-4" :aria-labelledby="game || final || connection.paused.value ? undefined : 'join-lobby-title'" :aria-label="game ? $t('player.ongoing') : undefined">
@@ -177,33 +177,33 @@ function changeCode(): void {
         <UButton v-if="final.nextCode" :loading="joiningAgain" size="xl" @click="acceptInvite">{{ $t('player.rematch') }}</UButton>
         <p v-if="invitationError" role="alert">{{ invitationError }}</p>
       </GameFinalStandings>
-      <p v-else-if="!snapshot"  role="status" class="text-wg-text-secondary">{{ $t('player.connecting') }}</p>
+      <p v-else-if="!snapshot"  role="status" class="text-sf-text-secondary">{{ $t('player.connecting') }}</p>
 
       <PlayerGameView v-else-if="game" :game="game" :connected="connection.state.value === 'connected'" :send="connection.sendPlayerIntent" />
 
       <template v-else-if="me?.status === 'disabled'">
-        <div class="wg-surface flex flex-col items-center gap-3 border-wg-warning p-6 text-center" data-testid="player-state" data-state="disabled">
-          <Ban class="h-10 w-10 text-wg-warning" aria-hidden="true" />
-          <h2 id="join-lobby-title" class="wg-display text-2xl text-wg-warning">{{ $t('player.disabled') }}</h2>
-          <p class="text-wg-text-secondary">{{ $t('player.pausedByHost') }}</p>
+        <div class="sf-surface flex flex-col items-center gap-3 border-sf-warning p-6 text-center" data-testid="player-state" data-state="disabled">
+          <Ban class="h-10 w-10 text-sf-warning" aria-hidden="true" />
+          <h2 id="join-lobby-title" class="sf-display text-2xl text-sf-warning">{{ $t('player.disabled') }}</h2>
+          <p class="text-sf-text-secondary">{{ $t('player.pausedByHost') }}</p>
         </div>
       </template>
 
       <template v-else>
-        <div class="wg-surface flex flex-col items-center gap-3 p-6 text-center" data-testid="player-state" data-state="waiting">
-          <Hourglass class="h-10 w-10 text-wg-cyan" aria-hidden="true" />
-          <h2 id="join-lobby-title" class="wg-display text-2xl">{{ $t('player.lobby') }}</h2>
-          <p class="text-wg-text-secondary">{{ $t('player.lobbyWait') }}</p>
-          <p class="text-sm text-wg-text-secondary">{{ $t('player.game') }} <span class="wg-display tracking-widest text-wg-gold">{{ lobby?.code }}</span></p>
+        <div class="sf-surface flex flex-col items-center gap-3 p-6 text-center" data-testid="player-state" data-state="waiting">
+          <Hourglass class="h-10 w-10 text-sf-cyan" aria-hidden="true" />
+          <h2 id="join-lobby-title" class="sf-display text-2xl">{{ $t('player.lobby') }}</h2>
+          <p class="text-sf-text-secondary">{{ $t('player.lobbyWait') }}</p>
+          <p class="text-sm text-sf-text-secondary">{{ $t('player.game') }} <span class="sf-display tracking-widest text-sf-gold">{{ lobby?.code }}</span></p>
         </div>
       </template>
 
       <section v-if="lobby && lobby.roster.length > 0" aria-labelledby="join-roster-title" class="flex flex-col gap-2">
-        <h2 id="join-roster-title" class="text-sm font-semibold uppercase tracking-widest text-wg-text-secondary">{{ $t('player.players') }} ({{ lobby.roster.length }})</h2>
+        <h2 id="join-roster-title" class="text-sm font-semibold uppercase tracking-widest text-sf-text-secondary">{{ $t('player.players') }} ({{ lobby.roster.length }})</h2>
         <ul class="flex flex-col gap-2" aria-live="polite">
-          <li v-for="(entry, index) in lobby.roster" :key="entry.username" class="flex items-center gap-3 rounded-[var(--wg-radius-sm)] bg-wg-surface-1 p-2" data-testid="join-roster-player">
+          <li v-for="(entry, index) in lobby.roster" :key="entry.username" class="flex items-center gap-3 rounded-[var(--sf-radius-sm)] bg-sf-surface-1 p-2" data-testid="join-roster-player">
             <LobbyPlayerAvatar :name="entry.username" :index="index" :muted="entry.disabled || !entry.connected" />
-            <span class="min-w-0 flex-1 truncate">{{ entry.username }}<span v-if="entry.isMe" class="text-wg-text-secondary"> {{ $t('player.you') }}</span></span>
+            <span class="min-w-0 flex-1 truncate">{{ entry.username }}<span v-if="entry.isMe" class="text-sf-text-secondary"> {{ $t('player.you') }}</span></span>
             <LobbyPlayerStatusBadge :connected="entry.connected" :status="entry.disabled ? 'disabled' : 'active'" />
           </li>
         </ul>
@@ -211,12 +211,12 @@ function changeCode(): void {
     </section>
 
     <section v-else-if="phase === 'eliminated'" class="flex flex-col gap-4" aria-labelledby="join-eliminated-title">
-      <div class="wg-surface flex flex-col items-center gap-3 p-6 text-center" data-testid="player-state" data-state="eliminated">
-        <UserX class="h-10 w-10 text-wg-danger" aria-hidden="true" />
-        <h2 id="join-eliminated-title" class="wg-display text-2xl text-wg-danger">{{ $t('player.eliminated') }}</h2>
-        <p class="text-wg-text-secondary">{{ $t('player.removed', { code: lobbyCode }) }}</p>
+      <div class="sf-surface flex flex-col items-center gap-3 p-6 text-center" data-testid="player-state" data-state="eliminated">
+        <UserX class="h-10 w-10 text-sf-danger" aria-hidden="true" />
+        <h2 id="join-eliminated-title" class="sf-display text-2xl text-sf-danger">{{ $t('player.eliminated') }}</h2>
+        <p class="text-sf-text-secondary">{{ $t('player.removed', { code: lobbyCode }) }}</p>
       </div>
-      <UButton size="xl" variant="outline" block class="wg-touch-target" @click="changeCode">{{ $t('player.another') }}</UButton>
+      <UButton size="xl" variant="outline" block class="sf-touch-target" @click="changeCode">{{ $t('player.another') }}</UButton>
     </section>
     <GameTransfer v-if="phase === 'code' || phase === 'username'" role="player" :initial-code="lobbyCode || codeInput" />
   </main>

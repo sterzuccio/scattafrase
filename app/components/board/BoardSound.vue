@@ -125,10 +125,10 @@ defineExpose({ play, silence })
 </template>
 
 <style scoped>
-.sound { position: fixed; top: .7rem; left: .55rem; z-index: 20; display: flex; align-items: center; border-radius: 1.5rem; background: var(--wg-color-surface2); }
+.sound { position: fixed; top: .7rem; left: .55rem; z-index: 20; display: flex; align-items: center; border-radius: 1.5rem; background: var(--sf-color-surface2); }
 button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
-button[aria-pressed=true] { color: var(--wg-color-cyan); }
+button[aria-pressed=true] { color: var(--sf-color-cyan); }
 label, span { display: none; padding: 0 .85rem; font-size: .9rem; }
 .sound:hover label, .sound:has(:focus-visible) label, .sound:hover span, .sound:focus-within span { display: grid; }
-input { accent-color: var(--wg-color-cyan); height: 24px; }
+input { accent-color: var(--sf-color-cyan); height: 24px; }
 </style>

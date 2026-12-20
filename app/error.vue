@@ -13,10 +13,10 @@ const title = computed(() => (props.error.statusCode === 404 ? t('boardView.notF
   <UApp>
     <main id="main" class="mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-center gap-6 p-6">
       <GameLocale />
-      <p class="wg-display text-6xl text-wg-gold">{{ error.statusCode }}</p>
-      <h1 class="wg-display text-3xl">{{ title }}</h1>
+      <p class="sf-display text-6xl text-sf-gold">{{ error.statusCode }}</p>
+      <h1 class="sf-display text-3xl">{{ title }}</h1>
       <nav :aria-label="$t('boardView.nav')">
-        <UButton class="wg-touch-target" @click="clearError({ redirect: '/' })">{{ $t('boardView.back') }}</UButton>
+        <UButton class="sf-touch-target" @click="clearError({ redirect: '/' })">{{ $t('boardView.back') }}</UButton>
       </nav>
     </main>
   </UApp>

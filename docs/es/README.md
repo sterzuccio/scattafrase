@@ -161,7 +161,7 @@ Pila: Node.js 24 LTS, Nuxt 4, Vue 3, TypeScript, Socket.IO, SQLite (`better-sqli
 ```bash
 npm run setup        # .env con secreto generado, npm ci, Chromium para las pruebas, comprobaciones, migraciones
 npm run dev          # servidor de desarrollo en 0.0.0.0:3000, accesible desde la red local
-npm run test:gate    # comprobaciones, typecheck, pruebas unitarias y de integración, build, E2E
+npm run test:gate    # comprobaciones, catálogo, typecheck, pruebas unitarias y de integración, build, E2E
 ```
 
 No expongas el servidor de desarrollo fuera de tu red local.

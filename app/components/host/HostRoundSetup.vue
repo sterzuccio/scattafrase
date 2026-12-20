@@ -216,45 +216,45 @@ function widen(): void {
 </script>
 
 <template>
-  <section class="wg-surface flex flex-col gap-4 p-4" aria-labelledby="setup-title" data-testid="host-setup">
-    <h3 id="setup-title" class="wg-display text-xl">{{ firstRound ? t('setup.configure') : t('setup.nextRound', { n: ordinal }) }}</h3>
+  <section class="sf-surface flex flex-col gap-4 p-4" aria-labelledby="setup-title" data-testid="host-setup">
+    <h3 id="setup-title" class="sf-display text-xl">{{ firstRound ? t('setup.configure') : t('setup.nextRound', { n: ordinal }) }}</h3>
 
-    <div v-if="firstRound" class="grid gap-2 rounded-xl border border-wg-border bg-wg-surface-2 p-3">
-      <label class="wg-touch-target flex items-center gap-3 font-semibold"><input v-model="automatic" type="checkbox" class="size-5" data-testid="setup-auto" /> {{ $t('setup.automatic') }}</label>
+    <div v-if="firstRound" class="grid gap-2 rounded-xl border border-sf-border bg-sf-surface-2 p-3">
+      <label class="sf-touch-target flex items-center gap-3 font-semibold"><input v-model="automatic" type="checkbox" class="size-5" data-testid="setup-auto" /> {{ $t('setup.automatic') }}</label>
       <p v-if="automatic" class="text-sm">{{ $t('setup.autoHelp') }}</p>
     </div>
-    <label v-if="firstRound && automatic" class="wg-touch-target flex items-center gap-3">
+    <label v-if="firstRound && automatic" class="sf-touch-target flex items-center gap-3">
       <input v-model="usePlan" type="checkbox" class="size-5" data-testid="setup-sequence" />
       {{ $t('setup.sequence') }}
     </label>
     <HostEveningPlan ref="planPanel" :settings="settings" :catalog="catalog" :config="config" :ordinal="ordinal" :send="send" @apply="loadRow" />
-    <p v-if="catalog.origin === 'none' || catalog.sources.length === 0" role="alert" class="flex items-start gap-2 rounded-[var(--wg-radius-sm)] border border-wg-warning p-3 text-sm text-wg-warning">
+    <p v-if="catalog.origin === 'none' || catalog.sources.length === 0" role="alert" class="flex items-start gap-2 rounded-[var(--sf-radius-sm)] border border-sf-warning p-3 text-sm text-sf-warning">
       <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       {{ $t('setup.noPhrases') }}
     </p>
     <template v-else>
-      <p v-if="catalog.origin === 'examples'" class="text-sm text-wg-text-secondary">{{ $t('setup.sample') }}</p>
+      <p v-if="catalog.origin === 'examples'" class="text-sm text-sf-text-secondary">{{ $t('setup.sample') }}</p>
 
       <div class="flex flex-col gap-1">
         <label for="setup-mode" class="text-sm font-medium">{{ $t('setup.mode') }}</label>
-        <select id="setup-mode" v-model="config.mode" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" data-testid="setup-mode">
+        <select id="setup-mode" v-model="config.mode" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="setup-mode">
           <option v-for="item in GAME_MODES" :key="item" :value="item">{{ t('modes.' + item) }}</option>
         </select>
       </div>
 
       <div class="flex flex-col gap-1">
         <label for="setup-source" class="text-sm font-medium">{{ $t('pool') }} {{ $t('setup.level') }}</label>
-        <select id="setup-source" ref="sourceSelect" v-model="config.sourceKey" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" data-testid="setup-source">
+        <select id="setup-source" ref="sourceSelect" v-model="config.sourceKey" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="setup-source">
           <option v-for="item in catalog.sources" :disabled="extras.some(s => s.language === item.language)" :key="`${item.language}/${item.difficulty}`" :value="`${item.language}/${item.difficulty}`">
             {{ item.language.toUpperCase() }} · {{ item.difficulty }} ({{ item.unusedInGame }} {{ $t('setup.newOf') }} {{ item.total }})
           </option>
         </select>
-        <div v-for="(row, index) in extras" :key="row.language" class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-wg-surface-2 px-3">
+        <div v-for="(row, index) in extras" :key="row.language" class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sf-surface-2 px-3">
           <span>{{ languageName(row.language) }} · {{ row.difficulty }}</span>
           <UButton variant="ghost" :aria-label="t('setup.remove') + ' ' + languageName(row.language)" @click="removeLanguage(index)">{{ $t('setup.remove') }}</UButton>
         </div>
         <p v-if="!choices.length && !extras.length" class="text-sm">{{ $t('setup.moreHelp') }}</p>
-        <select v-if="choices.length && extras.length < 15" data-testid="add-language" :aria-label="$t('more')" class="wg-touch-target rounded-lg border border-wg-border bg-wg-surface-2 px-3" @change="addLanguage">
+        <select v-if="choices.length && extras.length < 15" data-testid="add-language" :aria-label="$t('more')" class="sf-touch-target rounded-lg border border-sf-border bg-sf-surface-2 px-3" @change="addLanguage">
           <option value="">+ {{ $t('more') }}</option>
           <option v-for="item in choices" :key="item.language + '/' + item.difficulty" :value="item.language + '/' + item.difficulty">
             {{ languageName(item.language) }} · {{ item.difficulty }} ({{ item.unusedInGame }}/{{ item.total }})
@@ -270,16 +270,16 @@ function widen(): void {
 
       <div class="flex flex-col gap-1">
         <label for="setup-tag" class="text-sm font-medium">{{ $t('setup.category') }}</label>
-        <select id="setup-tag" v-model="config.tag" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" data-testid="setup-tag">
+        <select id="setup-tag" v-model="config.tag" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="setup-tag">
           <option value="">{{ $t('setup.all') }}</option>
           <option v-if="config.tag && !tags.includes(config.tag)" :value="config.tag" disabled>{{ config.tag }} {{ $t('setup.incompatible') }}</option>
           <option v-for="item in tags" :key="item" :value="item">{{ item }}</option>
         </select>
       </div>
 
-      <div v-if="available" role="status" class="text-sm text-wg-text-secondary" data-testid="host-phrase-count">
+      <div v-if="available" role="status" class="text-sm text-sf-text-secondary" data-testid="host-phrase-count">
         {{ $t('setup.filtered') }} <strong>{{ available.unusedInGame }} {{ $t('setup.of') }} {{ available.total }}</strong>.
-        <p v-if="available.unusedInGame < required" class="text-wg-warning">
+        <p v-if="available.unusedInGame < required" class="text-sf-warning">
           <template v-if="config.mode === 'timed'">{{ $t('setup.needed') }} {{ required }}{{ $t('setup.reduce') }}</template>
           <template v-else>{{ $t('setup.changeFilters') }}</template>
           <template v-if="config.mode === 'timed' && available.total < required">
@@ -288,7 +288,7 @@ function widen(): void {
           <template v-else>{{ $t('setup.repeatInfo') }}</template>
           <UButton
             v-if="config.mode === 'timed' && available.unusedInGame > 0"
-            class="wg-touch-target mt-2"
+            class="sf-touch-target mt-2"
             variant="outline"
             data-testid="fit-timed-limit"
             @click="config.timeModes.timedPhraseLimit = String(available.unusedInGame)"
@@ -299,33 +299,33 @@ function widen(): void {
       </div>
 
       <template v-if="wheelMode">
-        <p v-if="catalog.wheels.length === 0" role="alert" class="text-sm text-wg-warning" data-testid="setup-no-wheel">
+        <p v-if="catalog.wheels.length === 0" role="alert" class="text-sm text-sf-warning" data-testid="setup-no-wheel">
           {{ $t('setup.noWheel') }}
         </p>
         <div v-else class="flex flex-col gap-1">
           <label for="setup-wheel" class="text-sm font-medium">{{ $t('setup.wheel') }}</label>
-          <select id="setup-wheel" v-model="config.wheelId" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" data-testid="setup-wheel">
+          <select id="setup-wheel" v-model="config.wheelId" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="setup-wheel">
             <option v-for="item in catalog.wheels" :key="item.id" :value="item.id">{{ item.name }} ({{ item.sectors }} {{ $t('setup.sectors') }}</option>
           </select>
         </div>
         <fieldset v-if="wheel" class="flex flex-col gap-2" data-testid="setup-bonuses">
           <legend class="text-sm font-medium">{{ $t('setup.active') }}</legend>
-          <p v-if="wheel.bonusTypes.length === 0" class="text-sm text-wg-text-secondary">{{ $t('setup.none') }}</p>
+          <p v-if="wheel.bonusTypes.length === 0" class="text-sm text-sf-text-secondary">{{ $t('setup.none') }}</p>
           <label
             v-for="type in wheel.bonusTypes"
             :key="type"
-            class="wg-touch-target flex items-center gap-3 rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-1 px-3"
+            class="sf-touch-target flex items-center gap-3 rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-1 px-3"
             data-testid="setup-bonus"
             :data-type="type"
           >
-            <input type="checkbox" class="h-5 w-5 accent-[var(--wg-color-gold)]" :checked="activeBonuses.includes(type)" @change="toggleBonus(type, ($event.target as HTMLInputElement).checked)" />
+            <input type="checkbox" class="h-5 w-5 accent-[var(--sf-color-gold)]" :checked="activeBonuses.includes(type)" @change="toggleBonus(type, ($event.target as HTMLInputElement).checked)" />
             <span class="flex-1">{{ bonusName(type) }}</span>
           </label>
-          <p class="text-xs text-wg-text-secondary">{{ $t('setup.inactive') }}</p>
+          <p class="text-xs text-sf-text-secondary">{{ $t('setup.inactive') }}</p>
         </fieldset>
         <div v-if="config.mode === 'hidden_used_letters'" class="flex flex-col gap-1">
           <label for="setup-duplicate" class="text-sm font-medium">{{ $t('setup.used') }}</label>
-          <select id="setup-duplicate" v-model="config.duplicateRule" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" data-testid="setup-duplicate-rule">
+          <select id="setup-duplicate" v-model="config.duplicateRule" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="setup-duplicate-rule">
             <option v-for="rule in DUPLICATE_RULES" :key="rule" :value="rule">{{ t('setup.' + rule) }}</option>
           </select>
         </div>
@@ -338,12 +338,12 @@ function widen(): void {
           v-model="config.revealPrize"
           inputmode="numeric"
           :step="REVEAL_PRIZE_STEP"
-          class="wg-touch-target w-36 rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3"
+          class="sf-touch-target w-36 rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3"
           data-testid="setup-reveal-prize"
           :aria-invalid="prizeError !== ''"
           aria-describedby="setup-prize-help"
         />
-        <p id="setup-prize-help" class="text-sm" :class="prizeError ? 'text-wg-danger' : 'text-wg-text-secondary'">
+        <p id="setup-prize-help" class="text-sm" :class="prizeError ? 'text-sf-danger' : 'text-sf-text-secondary'">
           {{ prizeError || t('setup.prizeHelp') }}
         </p>
       </div>
@@ -356,38 +356,38 @@ function widen(): void {
           id="setup-planned"
           v-model="config.planned"
           inputmode="numeric"
-          class="wg-touch-target w-28 rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3"
+          class="sf-touch-target w-28 rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3"
           data-testid="setup-planned"
           :aria-invalid="plannedError !== ''"
           aria-describedby="setup-planned-error"
         />
-        <p v-if="automatic && available && Number(config.planned || 1) * required > available.unusedInGame" class="text-sm text-wg-warning" role="status">{{ $t('setup.few') }}</p>
-        <p id="setup-planned-error" class="text-sm text-wg-danger">{{ plannedError }}</p>
+        <p v-if="automatic && available && Number(config.planned || 1) * required > available.unusedInGame" class="text-sm text-sf-warning" role="status">{{ $t('setup.few') }}</p>
+        <p id="setup-planned-error" class="text-sm text-sf-danger">{{ plannedError }}</p>
       </div>
 
-      <div v-if="runPlan" class="grid gap-2 rounded-xl border border-wg-gold p-3 text-sm">
+      <div v-if="runPlan" class="grid gap-2 rounded-xl border border-sf-gold p-3 text-sm">
         <strong>{{ $t('setup.next') }} {{ rows.length }} {{ $t('setup.rounds') }}</strong>
         <p v-if="invalid" role="alert">{{ $t('setup.fix') }}</p>
         <p v-else>{{ lineup }}</p>
-        <label class="wg-touch-target flex items-center gap-2"><input v-model="repeatPlan" type="checkbox" data-testid="plan-repeat" /> {{ $t('setup.between') }}</label>
+        <label class="sf-touch-target flex items-center gap-2"><input v-model="repeatPlan" type="checkbox" data-testid="plan-repeat" /> {{ $t('setup.between') }}</label>
         <p v-if="planError" role="alert">{{ planError }}</p>
       </div>
-      <div v-if="exhausted && !runPlan" role="alert" class="flex flex-col gap-3 rounded-[var(--wg-radius-md)] border border-wg-warning p-3 text-sm" data-testid="phrases-exhausted">
+      <div v-if="exhausted && !runPlan" role="alert" class="flex flex-col gap-3 rounded-[var(--sf-radius-md)] border border-sf-warning p-3 text-sm" data-testid="phrases-exhausted">
         <p v-if="config.mode === 'timed'">{{ $t('setup.limitLow') }}</p>
         <p v-else>{{ $t('setup.exhausted') }}</p>
         <div class="grid grid-cols-2 gap-2">
-          <UButton variant="outline" class="wg-touch-target justify-center" @click="widen">{{ $t('setup.broaden') }}</UButton>
-          <UButton color="warning" class="wg-touch-target justify-center" :loading="busy" :disabled="!hasActive" data-testid="allow-repeat" @click="start(true)">{{ $t('setup.repeat') }}</UButton>
+          <UButton variant="outline" class="sf-touch-target justify-center" @click="widen">{{ $t('setup.broaden') }}</UButton>
+          <UButton color="warning" class="sf-touch-target justify-center" :loading="busy" :disabled="!hasActive" data-testid="allow-repeat" @click="start(true)">{{ $t('setup.repeat') }}</UButton>
         </div>
       </div>
 
-      <p v-if="widenHint" role="status" class="text-sm text-wg-text-secondary" data-testid="widen-hint">{{ widenHint }}</p>
+      <p v-if="widenHint" role="status" class="text-sm text-sf-text-secondary" data-testid="widen-hint">{{ widenHint }}</p>
 
-      <p v-if="!hasActive" role="status" class="text-sm text-wg-warning">{{ firstRound ? t('setup.needPlayer') : t('setup.continuePlayer') }}</p>
-      <p v-if="referenceError" role="alert" class="text-wg-warning">{{ referenceError }}
+      <p v-if="!hasActive" role="status" class="text-sm text-sf-warning">{{ firstRound ? t('setup.needPlayer') : t('setup.continuePlayer') }}</p>
+      <p v-if="referenceError" role="alert" class="text-sf-warning">{{ referenceError }}
         <UButton v-if="wheelMode && wheel && config.activeBonuses" variant="outline" @click="config.activeBonuses = null">{{ $t('setup.reset') }}</UButton>
       </p>
-      <UButton size="xl" block class="wg-touch-target wg-display text-lg" :loading="busy" :disabled="!hasActive || (runPlan ? invalid : !source || !!referenceError)" data-testid="setup-start" @click="start(false)">
+      <UButton size="xl" block class="sf-touch-target sf-display text-lg" :loading="busy" :disabled="!hasActive || (runPlan ? invalid : !source || !!referenceError)" data-testid="setup-start" @click="start(false)">
         <Play class="h-5 w-5" aria-hidden="true" />
         {{ firstRound ? t('setup.begin') : t('setup.goRound', { n: ordinal }) }}
       </UButton>

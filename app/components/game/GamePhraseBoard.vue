@@ -131,10 +131,10 @@ const spoken = computed(() => {
 </script>
 
 <template>
-  <div class="wg-phrase" :style="sizing" data-testid="phrase-board" :data-letters="phrase.letterCount" :data-revealed="phrase.revealedCount">
+  <div class="sf-phrase" :style="sizing" data-testid="phrase-board" :data-letters="phrase.letterCount" :data-revealed="phrase.revealedCount">
     <p class="sr-only">{{ spoken }}</p>
-    <div class="wg-phrase-grid" aria-hidden="true">
-      <div v-for="(row, r) in grid" :key="r" class="wg-phrase-row">
+    <div class="sf-phrase-grid" aria-hidden="true">
+      <div v-for="(row, r) in grid" :key="r" class="sf-phrase-row">
         <GameLetterTile v-for="cell in row" :key="cell.key" :style="cell.state === 'flash' ? { '--wave': Math.min(7, [...flashing].indexOf(cell.tileId ?? -1)) + '' } : undefined" :state="cell.state" :char="cell.char" :number="cell.number" />
       </div>
     </div>
@@ -142,7 +142,7 @@ const spoken = computed(() => {
 </template>
 
 <style scoped>
-.wg-phrase {
+.sf-phrase {
   --tile-w: min(calc(100cqw / var(--div-x)), calc(100cqh / var(--div-y)));
   display: flex;
   width: 100%;
@@ -150,12 +150,12 @@ const spoken = computed(() => {
   align-items: center;
   justify-content: center;
 }
-.wg-phrase-grid {
+.sf-phrase-grid {
   display: flex;
   flex-direction: column;
   gap: calc(var(--tile-w) * 0.1);
 }
-.wg-phrase-row {
+.sf-phrase-row {
   display: flex;
   gap: calc(var(--tile-w) * 0.1);
 }

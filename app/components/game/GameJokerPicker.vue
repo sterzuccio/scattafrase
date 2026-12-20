@@ -24,8 +24,8 @@ watch(count, () => (chosen.value = null))
         type="button"
         role="radio"
         :aria-checked="chosen === tile"
-        class="wg-touch-target wg-display rounded-[var(--wg-radius-sm)] border-2 text-xl"
-        :class="chosen === tile ? 'border-wg-gold bg-wg-surface-2 text-wg-gold' : 'border-wg-border text-wg-text-primary'"
+        class="sf-touch-target sf-display rounded-[var(--sf-radius-sm)] border-2 text-xl"
+        :class="chosen === tile ? 'border-sf-gold bg-sf-surface-2 text-sf-gold' : 'border-sf-border text-sf-text-primary'"
         :data-testid="`${testId}-tile`"
         :data-tile="tile"
         @click="chosen = tile"
@@ -35,7 +35,7 @@ watch(count, () => (chosen.value = null))
     </div>
     <button
       type="button"
-      class="wg-touch-target wg-display w-full rounded-[var(--wg-radius-md)] bg-wg-gold px-4 py-3 text-lg font-bold text-wg-background disabled:opacity-50"
+      class="sf-touch-target sf-display w-full rounded-[var(--sf-radius-md)] bg-sf-gold px-4 py-3 text-lg font-bold text-sf-background disabled:opacity-50"
       :disabled="chosen === null || busy"
       :data-testid="`${testId}-confirm`"
       @click="chosen !== null && emit('select', chosen)"

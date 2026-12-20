@@ -18,22 +18,22 @@ async function submit() {
 </script>
 
 <template>
-  <details class="wg-surface p-4 text-sm">
-    <summary class="cursor-pointer py-3 font-semibold text-wg-cyan">{{ $t('player.resume') }}</summary>
+  <details class="sf-surface p-4 text-sm">
+    <summary class="cursor-pointer py-3 font-semibold text-sf-cyan">{{ $t('player.resume') }}</summary>
     <form class="flex flex-col gap-3" @submit.prevent="submit">
       <template v-if="!pairing">
         <p>{{ $t('player.transfer', { role: role === 'host' ? $t('player.asHost') : $t('player.asPlayer') }) }}</p>
         <label>{{ $t('player.recoverCode') }}
-          <input v-model="code" required maxlength="16" class="block w-full rounded border border-wg-border bg-wg-surface-2 p-3 uppercase" autocomplete="off" />
+          <input v-model="code" required maxlength="16" class="block w-full rounded border border-sf-border bg-sf-surface-2 p-3 uppercase" autocomplete="off" />
         </label>
       </template>
       <template v-else>
         <p>{{ $t('player.show') }}</p>
-        <strong role="status" class="text-center font-mono text-xl text-wg-gold" data-testid="transfer-code">{{ pairing.match(/.{4}/g)?.join(' ') }}</strong>
+        <strong role="status" class="text-center font-mono text-xl text-sf-gold" data-testid="transfer-code">{{ pairing.match(/.{4}/g)?.join(' ') }}</strong>
         <UButton type="button" variant="link" :disabled="busy" @click="pairing = ''; error = ''">{{ $t('player.newCode') }}</UButton>
       </template>
-      <p v-if="error" role="alert" class="text-wg-warning">{{ error }}</p>
-      <UButton type="submit" class="wg-touch-target justify-center" :loading="busy">{{ pairing ? $t('player.finish') : $t('player.generate') }}</UButton>
+      <p v-if="error" role="alert" class="text-sf-warning">{{ error }}</p>
+      <UButton type="submit" class="sf-touch-target justify-center" :loading="busy">{{ pairing ? $t('player.finish') : $t('player.generate') }}</UButton>
     </form>
   </details>
 </template>

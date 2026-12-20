@@ -25,7 +25,7 @@ const props = withDefaults(
   { isCurrentTurn: false, connected: true, disabled: false }
 )
 
-const TONES = ['--wg-color-cyan', '--wg-color-danger', '--wg-color-success', '--wg-color-gold', '--wg-color-violet', '--wg-color-warning']
+const TONES = ['--sf-color-cyan', '--sf-color-danger', '--sf-color-success', '--sf-color-gold', '--sf-color-violet', '--sf-color-warning']
 const tone = computed(() => `var(${TONES[props.index % TONES.length]})`)
 const roundText = computed(() => formatPoints(props.roundScore))
 const status = computed(() => {
@@ -37,28 +37,28 @@ const status = computed(() => {
 
 <template>
   <article
-    class="wg-score"
-    :class="{ 'wg-score-current': isCurrentTurn, 'wg-score-offline': !connected, 'wg-score-muted': disabled }"
+    class="sf-score"
+    :class="{ 'sf-score-current': isCurrentTurn, 'sf-score-offline': !connected, 'sf-score-muted': disabled }"
     :style="{ '--tone': tone, '--chars': String(Math.max(5, roundText.length)) }"
     :aria-current="isCurrentTurn ? 'true' : undefined"
     data-testid="score-card"
     :data-current="isCurrentTurn"
   >
     <p v-if="delta" class="score-change" data-testid="score-change">{{ delta }}</p>
-    <p class="wg-score-name" data-testid="score-card-name">{{ username }}</p>
-    <p class="wg-score-value" data-testid="score-card-round">{{ roundText }}</p>
-    <p class="wg-score-total">{{ $t('player.total') }} <span data-testid="score-card-total">{{ formatPoints(score) }}</span></p>
-    <p v-if="isCurrentTurn" class="wg-score-flag wg-score-flag-turn" data-testid="score-card-turn">
-      <Crown class="wg-score-flag-icon" aria-hidden="true" /> {{ $t('player.turnBadge') }}
+    <p class="sf-score-name" data-testid="score-card-name">{{ username }}</p>
+    <p class="sf-score-value" data-testid="score-card-round">{{ roundText }}</p>
+    <p class="sf-score-total">{{ $t('player.total') }} <span data-testid="score-card-total">{{ formatPoints(score) }}</span></p>
+    <p v-if="isCurrentTurn" class="sf-score-flag sf-score-flag-turn" data-testid="score-card-turn">
+      <Crown class="sf-score-flag-icon" aria-hidden="true" /> {{ $t('player.turnBadge') }}
     </p>
-    <p v-if="status" class="wg-score-flag" data-testid="score-card-status">
-      <component :is="status.icon" class="wg-score-flag-icon" aria-hidden="true" /> {{ status.label }}
+    <p v-if="status" class="sf-score-flag" data-testid="score-card-status">
+      <component :is="status.icon" class="sf-score-flag-icon" aria-hidden="true" /> {{ status.label }}
     </p>
   </article>
 </template>
 
 <style scoped>
-.wg-score {
+.sf-score {
   container-type: inline-size;
   position: relative;
   display: flex;
@@ -66,31 +66,31 @@ const status = computed(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 0.12em solid color-mix(in srgb, var(--tone) 70%, var(--wg-color-border));
-  border-radius: var(--wg-radius-md);
+  border: 0.12em solid color-mix(in srgb, var(--tone) 70%, var(--sf-color-border));
+  border-radius: var(--sf-radius-md);
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--tone) 50%, var(--wg-color-surface1)),
-    color-mix(in srgb, var(--tone) 28%, var(--wg-color-surface1))
+    color-mix(in srgb, var(--tone) 50%, var(--sf-color-surface1)),
+    color-mix(in srgb, var(--tone) 28%, var(--sf-color-surface1))
   );
   padding: 0.4em 0.8em;
   text-align: center;
   transition:
-    box-shadow var(--wg-motion-state) ease,
-    transform var(--wg-motion-state) ease;
+    box-shadow var(--sf-motion-state) ease,
+    transform var(--sf-motion-state) ease;
 }
-.wg-score-current {
-  border-color: var(--wg-color-gold);
-  box-shadow: 0 0 0.9em color-mix(in srgb, var(--wg-color-gold) 60%, transparent);
+.sf-score-current {
+  border-color: var(--sf-color-gold);
+  box-shadow: 0 0 0.9em color-mix(in srgb, var(--sf-color-gold) 60%, transparent);
   transform: translateY(-0.15em);
 }
-.wg-score-offline {
+.sf-score-offline {
   opacity: 0.82;
 }
-.wg-score-muted {
+.sf-score-muted {
   opacity: 0.6;
 }
-.wg-score-name {
+.sf-score-name {
   max-width: 100%;
   overflow: hidden;
   font-size: 0.9em;
@@ -98,21 +98,21 @@ const status = computed(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.wg-score-value {
+.sf-score-value {
   max-width: 100%;
-  font-family: var(--wg-font-display);
+  font-family: var(--sf-font-display);
   /* Long amounts shrink to the card width (the card is a size container). */
   font-size: min(2em, calc(180cqi / var(--chars)));
   white-space: nowrap;
   font-weight: 700;
   line-height: 1.05;
 }
-.wg-score-total {
-  color: var(--wg-color-text-primary);
+.sf-score-total {
+  color: var(--sf-color-text-primary);
   font-size: 0.65em;
   opacity: 0.85;
 }
-.wg-score-flag {
+.sf-score-flag {
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
@@ -122,15 +122,15 @@ const status = computed(() => {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.wg-score-flag-turn {
-  color: var(--wg-color-gold);
+.sf-score-flag-turn {
+  color: var(--sf-color-gold);
 }
-.wg-score-flag-icon {
+.sf-score-flag-icon {
   width: 1.2em;
   height: 1.2em;
 }
 
-.score-change { position: absolute; top: -.7em; right: .15em; padding: 0 .45em; background: var(--wg-color-surface2); border: 1px solid currentColor; border-radius: 1em; color: var(--wg-color-gold); font-size: min(1.1vw, 8cqw); font-weight: bold; }
+.score-change { position: absolute; top: -.7em; right: .15em; padding: 0 .45em; background: var(--sf-color-surface2); border: 1px solid currentColor; border-radius: 1em; color: var(--sf-color-gold); font-size: min(1.1vw, 8cqw); font-weight: bold; }
 @media (prefers-reduced-motion: no-preference) { .score-change { animation: raise .32s ease-out; } }
 @keyframes raise { from { transform: translateY(.4em); } }
 </style>

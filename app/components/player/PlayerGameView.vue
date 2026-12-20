@@ -198,24 +198,24 @@ async function submitAnswer() {
     <UModal v-model:open="composing" :title="$t('player.type')" :description="solutionHelp">
       <template #body>
         <form class="grid gap-4" @submit.prevent="submitAnswer">
-          <input v-model="draft" autofocus autocomplete="off" autocorrect="off" :spellcheck="false" maxlength="500" required :aria-label="$t('player.solution')" class="wg-touch-target w-full rounded-lg border border-wg-border bg-wg-surface-2 p-3 text-lg" />
-          <UButton type="submit" class="wg-touch-target justify-center" :disabled="!draft.trim() || locked">{{ $t('player.submit') }}</UButton>
+          <input v-model="draft" autofocus autocomplete="off" autocorrect="off" :spellcheck="false" maxlength="500" required :aria-label="$t('player.solution')" class="sf-touch-target w-full rounded-lg border border-sf-border bg-sf-surface-2 p-3 text-lg" />
+          <UButton type="submit" class="sf-touch-target justify-center" :disabled="!draft.trim() || locked">{{ $t('player.submit') }}</UButton>
         </form>
       </template>
     </UModal>
-    <section class="wg-surface flex flex-wrap items-center gap-x-3 p-3" :aria-label="$t('player.balance')">
+    <section class="sf-surface flex flex-wrap items-center gap-x-3 p-3" :aria-label="$t('player.balance')">
       <LobbyPlayerAvatar :name="me.username" :index="0" />
       <p class="min-w-0 flex-1 truncate font-semibold">{{ me.username }}</p>
       <p class="text-right">
-        <span class="wg-display block text-2xl text-wg-gold" data-testid="player-round-score">{{ formatPoints(me.roundScore) }} €</span>
-        <span class="text-xs text-wg-text-secondary">{{ $t('player.total') }} {{ formatPoints(me.score) }} €</span>
+        <span class="sf-display block text-2xl text-sf-gold" data-testid="player-round-score">{{ formatPoints(me.roundScore) }} €</span>
+        <span class="text-xs text-sf-text-secondary">{{ $t('player.total') }} {{ formatPoints(me.score) }} €</span>
       </p>
-      <p class="w-full text-right text-sm font-semibold text-wg-cyan" role="status" aria-atomic="true" data-testid="player-balance-change">{{ delta }}</p>
+      <p class="w-full text-right text-sm font-semibold text-sf-cyan" role="status" aria-atomic="true" data-testid="player-balance-change">{{ delta }}</p>
     </section>
 
     <section
-      class="wg-surface flex flex-col items-center gap-2 p-5 text-center"
-      :class="{ 'border-wg-gold': me.state === 'my_turn', 'border-wg-warning': me.state === 'disabled' }"
+      class="sf-surface flex flex-col items-center gap-2 p-5 text-center"
+      :class="{ 'border-sf-gold': me.state === 'my_turn', 'border-sf-warning': me.state === 'disabled' }"
       role="status"
       aria-live="polite"
       data-testid="player-turn-state"
@@ -223,25 +223,25 @@ async function submitAnswer() {
       <component
         :is="me.state === 'my_turn' ? Crown : me.state === 'disabled' ? Ban : me.state === 'buzz_open' ? Zap : me.state === 'locked_out' ? Lock : Hourglass"
         class="h-9 w-9"
-        :class="me.state === 'my_turn' ? 'text-wg-gold' : me.state === 'disabled' ? 'text-wg-warning' : 'text-wg-cyan'"
+        :class="me.state === 'my_turn' ? 'text-sf-gold' : me.state === 'disabled' ? 'text-sf-warning' : 'text-sf-cyan'"
         aria-hidden="true"
       />
-      <h2 class="wg-display text-2xl" :class="{ 'text-wg-gold': me.state === 'my_turn', 'text-wg-warning': me.state === 'disabled' }">{{ stateTitle }}</h2>
-      <p v-if="me.state === 'waiting' && round?.currentTurn" class="text-wg-text-secondary" data-testid="player-current-turn">{{ turnLabel }} <strong class="text-wg-text-primary">{{ round.currentTurn }}</strong></p>
-      <p v-else-if="me.state === 'disabled'" class="text-wg-text-secondary">{{ $t('player.pausedByHost') }}</p>
-      <p v-if="(me.state === 'waiting' || me.state === 'buzz_open' || me.state === 'locked_out' || (timed && me.state !== 'disabled')) && waitingText" class="text-sm text-wg-text-secondary" data-testid="player-phase-text">
+      <h2 class="sf-display text-2xl" :class="{ 'text-sf-gold': me.state === 'my_turn', 'text-sf-warning': me.state === 'disabled' }">{{ stateTitle }}</h2>
+      <p v-if="me.state === 'waiting' && round?.currentTurn" class="text-sf-text-secondary" data-testid="player-current-turn">{{ turnLabel }} <strong class="text-sf-text-primary">{{ round.currentTurn }}</strong></p>
+      <p v-else-if="me.state === 'disabled'" class="text-sf-text-secondary">{{ $t('player.pausedByHost') }}</p>
+      <p v-if="(me.state === 'waiting' || me.state === 'buzz_open' || me.state === 'locked_out' || (timed && me.state !== 'disabled')) && waitingText" class="text-sm text-sf-text-secondary" data-testid="player-phase-text">
         {{ waitingText }}
       </p>
-      <p v-if="round?.status === 'ended' && round.winner" class="wg-display text-xl text-wg-gold" data-testid="player-winner">{{ $t('player.wins', { name: round.winner }) }}</p>
+      <p v-if="round?.status === 'ended' && round.winner" class="sf-display text-xl text-sf-gold" data-testid="player-winner">{{ $t('player.wins', { name: round.winner }) }}</p>
       <p v-if="instruction" class="font-semibold" data-testid="player-guidance">{{ instruction }}</p>
-      <p v-if="usable" class="text-sm text-wg-gold" data-testid="player-usable">{{ $t('player.bonuses') }} · {{ usable }}</p>
-      <p v-if="lastEvent" class="text-sm text-wg-cyan" data-testid="player-last-event">{{ lastEvent }}</p>
+      <p v-if="usable" class="text-sm text-sf-gold" data-testid="player-usable">{{ $t('player.bonuses') }} · {{ usable }}</p>
+      <p v-if="lastEvent" class="text-sm text-sf-cyan" data-testid="player-last-event">{{ lastEvent }}</p>
     </section>
 
     <template v-if="round">
-      <p class="text-sm text-wg-text-secondary">
+      <p class="text-sm text-sf-text-secondary">
         {{ $t('player.round') }} {{ round.ordinal }}<template v-if="round.plannedRounds">/{{ round.plannedRounds }}</template> · {{ $t('modes.' + round.mode) }}<PhraseLanguage :code="round.language" />
-        <template v-if="round.category"> · <strong class="text-wg-text-primary">{{ round.category }}</strong></template>
+        <template v-if="round.category"> · <strong class="text-sf-text-primary">{{ round.category }}</strong></template>
       </p>
       <div class="player-board" data-testid="player-board">
         <GamePhraseBoard :phrase="phrase ?? round.phrase" :numbered="phase === 'joker_select_tile'" />
@@ -250,22 +250,22 @@ async function submitAnswer() {
         <GameWheel :wheel="round.wheel" :spin="spin" compact @rest="holdWheel = false" />
       </div>
       <div class="flex items-center justify-between gap-3">
-        <p v-if="round.usedLetters && round.usedLetters.length > 0" class="text-sm text-wg-text-secondary" data-testid="player-used-letters">
-          {{ $t('player.used') }} <strong class="text-wg-text-primary">{{ round.usedLetters.join(' ') }}</strong>
+        <p v-if="round.usedLetters && round.usedLetters.length > 0" class="text-sm text-sf-text-secondary" data-testid="player-used-letters">
+          {{ $t('player.used') }} <strong class="text-sf-text-primary">{{ round.usedLetters.join(' ') }}</strong>
         </p>
         <GameTimer v-if="round.timer" :timer="round.timer" :server-now="clock.now.value" class="ml-auto text-xs" />
       </div>
-      <p v-if="round.hint.text" class="flex items-start gap-2 rounded-[var(--wg-radius-md)] border border-wg-cyan bg-wg-surface-2 p-3 text-sm" data-testid="player-hint">
-        <Lightbulb class="mt-0.5 h-4 w-4 shrink-0 text-wg-gold" aria-hidden="true" />
-        <span><span class="block text-xs font-semibold uppercase tracking-widest text-wg-gold">{{ $t('player.hint') }}</span>{{ round.hint.text }}</span>
+      <p v-if="round.hint.text" class="flex items-start gap-2 rounded-[var(--sf-radius-md)] border border-sf-cyan bg-sf-surface-2 p-3 text-sm" data-testid="player-hint">
+        <Lightbulb class="mt-0.5 h-4 w-4 shrink-0 text-sf-gold" aria-hidden="true" />
+        <span><span class="block text-xs font-semibold uppercase tracking-widest text-sf-gold">{{ $t('player.hint') }}</span>{{ round.hint.text }}</span>
       </p>
     </template>
 
     <div role="status" aria-live="polite" class="min-h-0">
       <p
         v-if="feedback"
-        class="rounded-[var(--wg-radius-sm)] border p-3 text-sm"
-        :class="feedback.tone === 'info' ? 'border-wg-cyan text-wg-cyan' : 'border-wg-danger text-wg-danger'"
+        class="rounded-[var(--sf-radius-sm)] border p-3 text-sm"
+        :class="feedback.tone === 'info' ? 'border-sf-cyan text-sf-cyan' : 'border-sf-danger text-sf-danger'"
         data-testid="player-feedback"
         :data-tone="feedback.tone"
       >
@@ -273,19 +273,19 @@ async function submitAnswer() {
       </p>
     </div>
 
-    <p v-if="!connected && me.state === 'my_turn'" class="text-sm text-wg-warning">{{ $t('player.lost') }}</p>
+    <p v-if="!connected && me.state === 'my_turn'" class="text-sm text-sf-warning">{{ $t('player.lost') }}</p>
     <!-- Flash modes: everybody may buzz; the first committed buzz answers aloud. -->
     <section v-if="flash && me.state === 'buzz_open'" class="flex flex-col gap-3" :aria-label="$t('player.actions')" data-testid="player-buzz">
       <button
         type="button"
-        class="wg-touch-target wg-display flex w-full items-center justify-center gap-2 rounded-[var(--wg-radius-md)] border-2 border-wg-gold bg-wg-gold px-4 py-4 text-xl font-bold text-wg-background disabled:opacity-50"
+        class="sf-touch-target sf-display flex w-full items-center justify-center gap-2 rounded-[var(--sf-radius-md)] border-2 border-sf-gold bg-sf-gold px-4 py-4 text-xl font-bold text-sf-background disabled:opacity-50"
         :disabled="!actions.solve.allowed || locked"
         data-testid="player-solve"
         @click="solve"
       >
         <MessageCircle class="h-5 w-5" aria-hidden="true" /> {{ game.automatic ? $t('player.write') : $t('player.speak') }}
       </button>
-      <p class="text-center text-sm text-wg-text-secondary">{{ game.automatic ? $t('player.firstSend') : $t('player.firstBuzz') }} {{ $t('player.prize') }} {{ formatPoints(flash.prize) }} €</p>
+      <p class="text-center text-sm text-sf-text-secondary">{{ game.automatic ? $t('player.firstSend') : $t('player.firstBuzz') }} {{ $t('player.prize') }} {{ formatPoints(flash.prize) }} €</p>
     </section>
 
     <section v-if="myTurn" class="flex flex-col gap-3" :aria-label="$t('player.actions')" data-testid="player-actions" :data-phase="phase ?? revealRound?.phase ?? flash?.phase ?? timed?.phase ?? 'none'">
@@ -302,28 +302,28 @@ async function submitAnswer() {
       />
 
       <!-- Spoken answer: the Host judges (Classic; Reveal Rounds with the timer frozen). -->
-      <div v-else-if="answering" class="wg-surface flex flex-col items-center gap-2 border-wg-cyan p-5 text-center" data-testid="player-awaiting-judgement">
-        <Mic class="h-8 w-8 text-wg-cyan" aria-hidden="true" />
-        <p class="wg-display text-xl">{{ $t('player.aloud') }}</p>
-        <p class="text-sm text-wg-text-secondary">{{ revealRound || timed ? $t('player.frozen') : $t('player.checking') }}</p>
+      <div v-else-if="answering" class="sf-surface flex flex-col items-center gap-2 border-sf-cyan p-5 text-center" data-testid="player-awaiting-judgement">
+        <Mic class="h-8 w-8 text-sf-cyan" aria-hidden="true" />
+        <p class="sf-display text-xl">{{ $t('player.aloud') }}</p>
+        <p class="text-sm text-sf-text-secondary">{{ revealRound || timed ? $t('player.frozen') : $t('player.checking') }}</p>
       </div>
 
       <!-- Timed: the runner answers aloud or skips while the clock runs. -->
-      <div v-else-if="timed && timed.phase === 'ready'" class="wg-surface flex flex-col items-center gap-2 border-wg-gold p-5 text-center" data-testid="player-timed-ready">
-        <p class="wg-display text-2xl text-wg-gold">{{ $t('player.run') }}</p>
-        <p class="text-sm text-wg-text-secondary">
+      <div v-else-if="timed && timed.phase === 'ready'" class="sf-surface flex flex-col items-center gap-2 border-sf-gold p-5 text-center" data-testid="player-timed-ready">
+        <p class="sf-display text-2xl text-sf-gold">{{ $t('player.run') }}</p>
+        <p class="text-sm text-sf-text-secondary">
           {{ $t('player.limits', { seconds: timed.rules.durationSeconds, limit: timed.rules.phraseLimit }) }}
         </p>
-        <p class="text-sm text-wg-text-secondary">{{ $t('player.hidden') }}</p>
+        <p class="text-sm text-sf-text-secondary">{{ $t('player.hidden') }}</p>
       </div>
       <div v-else-if="timed && timed.phase === 'running'" class="flex flex-col gap-3" data-testid="player-timed-run">
         <div class="flex flex-col items-center gap-1">
-          <p class="wg-display text-2xl text-wg-gold">{{ $t('player.index', { index: timed.phraseIndex, limit: timed.rules.phraseLimit }) }}</p>
+          <p class="sf-display text-2xl text-sf-gold">{{ $t('player.index', { index: timed.phraseIndex, limit: timed.rules.phraseLimit }) }}</p>
           <GameTimer v-if="round?.timer" :timer="round.timer" :server-now="clock.now.value" class="player-reveal-timer" />
         </div>
         <button
           type="button"
-          class="wg-touch-target wg-display flex w-full items-center justify-center gap-2 rounded-[var(--wg-radius-md)] border-2 border-wg-gold bg-wg-gold px-4 py-4 text-xl font-bold text-wg-background disabled:opacity-50"
+          class="sf-touch-target sf-display flex w-full items-center justify-center gap-2 rounded-[var(--sf-radius-md)] border-2 border-sf-gold bg-sf-gold px-4 py-4 text-xl font-bold text-sf-background disabled:opacity-50"
           :disabled="!actions.solve.allowed || locked"
           data-testid="player-solve"
           @click="solve"
@@ -333,7 +333,7 @@ async function submitAnswer() {
         <button
           v-if="actions.skip.allowedInRun"
           type="button"
-          class="wg-touch-target flex w-full items-center justify-center gap-2 rounded-[var(--wg-radius-md)] border border-wg-border px-4 py-3 font-semibold disabled:opacity-50"
+          class="sf-touch-target flex w-full items-center justify-center gap-2 rounded-[var(--sf-radius-md)] border border-sf-border px-4 py-3 font-semibold disabled:opacity-50"
           :disabled="!actions.skip.allowed || locked"
           data-testid="player-skip"
           @click="request('phrase:skip')"
@@ -343,13 +343,13 @@ async function submitAnswer() {
       </div>
 
       <!-- Jolly: pick a numbered hidden tile, or cancel before a valid choice. -->
-      <section v-else-if="phase === 'joker_select_tile' && round" class="wg-surface flex flex-col gap-3 border-wg-gold p-4" aria-labelledby="joker-title" data-testid="player-joker-select">
-        <h3 id="joker-title" class="wg-display text-xl text-wg-gold">{{ $t('player.jokerPick') }}</h3>
-        <p class="text-sm text-wg-text-secondary">{{ $t('player.jokerHelp') }}</p>
+      <section v-else-if="phase === 'joker_select_tile' && round" class="sf-surface flex flex-col gap-3 border-sf-gold p-4" aria-labelledby="joker-title" data-testid="player-joker-select">
+        <h3 id="joker-title" class="sf-display text-xl text-sf-gold">{{ $t('player.jokerPick') }}</h3>
+        <p class="text-sm text-sf-text-secondary">{{ $t('player.jokerHelp') }}</p>
         <GameJokerPicker :phrase="round.phrase" :busy="locked" :action-label="$t('player.uncover')" test-id="player-joker-picker" @select="(tile) => request('joker:select', { tile })" />
         <button
           type="button"
-          class="wg-touch-target flex w-full items-center justify-center gap-2 rounded-[var(--wg-radius-md)] border border-wg-border px-4 py-3 font-semibold disabled:opacity-50"
+          class="sf-touch-target flex w-full items-center justify-center gap-2 rounded-[var(--sf-radius-md)] border border-sf-border px-4 py-3 font-semibold disabled:opacity-50"
           :disabled="!actions.joker.cancel.allowed || locked"
           data-testid="player-joker-cancel"
           @click="request('joker:cancel')"
@@ -360,23 +360,23 @@ async function submitAnswer() {
 
       <template v-else>
         <div v-if="revealRound && round?.timer" class="flex flex-col items-center gap-1" data-testid="player-reveal-turn">
-          <p class="wg-display text-3xl text-wg-gold">{{ $t('player.go') }}</p>
+          <p class="sf-display text-3xl text-sf-gold">{{ $t('player.go') }}</p>
           <GameTimer :timer="round.timer" :server-now="clock.now.value" class="player-reveal-timer" />
         </div>
-        <p v-if="actions.double.armed" class="flex items-center justify-center gap-2 rounded-[var(--wg-radius-md)] border-2 border-wg-warning p-3 font-semibold text-wg-warning" data-testid="player-double-armed">
-          <span class="wg-display text-xl">x2</span> {{ $t('player.armed') }}
+        <p v-if="actions.double.armed" class="flex items-center justify-center gap-2 rounded-[var(--sf-radius-md)] border-2 border-sf-warning p-3 font-semibold text-sf-warning" data-testid="player-double-armed">
+          <span class="sf-display text-xl">x2</span> {{ $t('player.armed') }}
         </p>
         <button
           v-if="wheelMode && !allRevealed"
           type="button"
-          class="wg-touch-target wg-display flex w-full items-center justify-center gap-2 rounded-[var(--wg-radius-md)] bg-wg-violet px-4 py-4 text-xl font-bold text-wg-background disabled:opacity-50"
+          class="sf-touch-target sf-display flex w-full items-center justify-center gap-2 rounded-[var(--sf-radius-md)] bg-sf-violet px-4 py-4 text-xl font-bold text-sf-background disabled:opacity-50"
           :disabled="!actions.spin.allowed || locked"
           data-testid="player-spin"
           @click="request('wheel:spin-request')"
         >
           <Disc3 class="h-6 w-6" aria-hidden="true" /> {{ $t('player.spin') }}
         </button>
-        <p v-if="wheelMode && !allRevealed && actions.spin.reason && SPIN_HELP[actions.spin.reason]" class="text-sm text-wg-text-secondary" data-testid="player-spin-help">
+        <p v-if="wheelMode && !allRevealed && actions.spin.reason && SPIN_HELP[actions.spin.reason]" class="text-sm text-sf-text-secondary" data-testid="player-spin-help">
           {{ SPIN_HELP[actions.spin.reason] }}
         </p>
         <template v-if="!actions.double.armed">
@@ -393,7 +393,7 @@ async function submitAnswer() {
             <button
               v-if="actions.joker.quantity > 0"
               type="button"
-              class="wg-touch-target flex items-center justify-center gap-2 rounded-[var(--wg-radius-md)] border-2 border-wg-gold px-3 py-3 font-semibold text-wg-gold disabled:opacity-50"
+              class="sf-touch-target flex items-center justify-center gap-2 rounded-[var(--sf-radius-md)] border-2 border-sf-gold px-3 py-3 font-semibold text-sf-gold disabled:opacity-50"
               :disabled="!actions.joker.activate.allowed || locked"
               data-testid="player-joker"
               @click="request('joker:activate')"
@@ -403,26 +403,26 @@ async function submitAnswer() {
             <button
               v-if="actions.double.quantity > 0"
               type="button"
-              class="wg-touch-target flex items-center justify-center gap-2 rounded-[var(--wg-radius-md)] border-2 border-wg-warning px-3 py-3 font-semibold text-wg-warning disabled:opacity-50"
+              class="sf-touch-target flex items-center justify-center gap-2 rounded-[var(--sf-radius-md)] border-2 border-sf-warning px-3 py-3 font-semibold text-sf-warning disabled:opacity-50"
               :disabled="!actions.double.arm.allowed || locked"
               data-testid="player-double"
               :aria-label="$t('player.useX')"
               @click="request('double:arm')"
             >
-              <span class="wg-display text-lg">x2</span> {{ $t('player.use') }}
+              <span class="sf-display text-lg">x2</span> {{ $t('player.use') }}
             </button>
           </div>
           <button
             type="button"
-            class="wg-touch-target flex w-full items-center justify-center gap-2 rounded-[var(--wg-radius-md)] border-2 px-4 py-3 text-lg font-semibold disabled:opacity-50"
-            :class="wheelMode && !allRevealed ? 'border-wg-cyan text-wg-text-primary' : 'wg-display border-wg-gold bg-wg-gold text-xl text-wg-background'"
+            class="sf-touch-target flex w-full items-center justify-center gap-2 rounded-[var(--sf-radius-md)] border-2 px-4 py-3 text-lg font-semibold disabled:opacity-50"
+            :class="wheelMode && !allRevealed ? 'border-sf-cyan text-sf-text-primary' : 'sf-display border-sf-gold bg-sf-gold text-xl text-sf-background'"
             :disabled="!actions.solve.allowed || locked"
             data-testid="player-solve"
             @click="solve"
           >
             <MessageCircle class="h-5 w-5" aria-hidden="true" /> {{ game.automatic ? $t('player.write') : $t('player.speak') }}
           </button>
-          <p v-if="wheelMode && allRevealed" class="text-center text-sm text-wg-text-secondary" data-testid="player-all-revealed">{{ $t('player.complete') }} {{ game.automatic ? $t('player.respond') : $t('player.say') }}</p>
+          <p v-if="wheelMode && allRevealed" class="text-center text-sm text-sf-text-secondary" data-testid="player-all-revealed">{{ $t('player.complete') }} {{ game.automatic ? $t('player.respond') : $t('player.say') }}</p>
         </template>
       </template>
     </section>
@@ -430,22 +430,22 @@ async function submitAnswer() {
     <PlayerBonusInventory :inventory="me.inventory" :double-armed="actions.double.armed" />
 
     <section aria-labelledby="player-roster-title" class="flex flex-col gap-2">
-      <h3 id="player-roster-title" class="text-sm font-semibold uppercase tracking-widest text-wg-text-secondary">{{ $t('player.scores') }}</h3>
+      <h3 id="player-roster-title" class="text-sm font-semibold uppercase tracking-widest text-sf-text-secondary">{{ $t('player.scores') }}</h3>
       <ul class="flex flex-col gap-2">
         <li
           v-for="(entry, index) in game.roster"
           :key="entry.username"
-          class="flex items-center gap-3 rounded-[var(--wg-radius-sm)] bg-wg-surface-1 p-2"
-          :class="{ 'border border-wg-gold': entry.isCurrentTurn }"
+          class="flex items-center gap-3 rounded-[var(--sf-radius-sm)] bg-sf-surface-1 p-2"
+          :class="{ 'border border-sf-gold': entry.isCurrentTurn }"
           data-testid="player-roster-entry"
         >
           <LobbyPlayerAvatar :name="entry.username" :index="index" :muted="entry.disabled || !entry.connected" />
           <span class="min-w-0 flex-1 truncate">
-            {{ entry.username }}<span v-if="entry.isMe" class="text-wg-text-secondary"> {{ $t('player.you') }}</span>
-            <span v-if="entry.isCurrentTurn" class="ml-1 text-xs font-semibold uppercase text-wg-gold">· {{ $t('player.active') }}</span>
+            {{ entry.username }}<span v-if="entry.isMe" class="text-sf-text-secondary"> {{ $t('player.you') }}</span>
+            <span v-if="entry.isCurrentTurn" class="ml-1 text-xs font-semibold uppercase text-sf-gold">· {{ $t('player.active') }}</span>
           </span>
           <LobbyPlayerStatusBadge v-if="entry.disabled || !entry.connected" :connected="entry.connected" :status="entry.disabled ? 'disabled' : 'active'" />
-          <span class="wg-display text-lg">{{ formatPoints(entry.roundScore) }} €</span>
+          <span class="sf-display text-lg">{{ formatPoints(entry.roundScore) }} €</span>
         </li>
       </ul>
     </section>
@@ -467,9 +467,9 @@ async function submitAnswer() {
   container-type: size;
   width: 100%;
   aspect-ratio: 2.2;
-  border: 1px solid var(--wg-color-border);
-  border-radius: var(--wg-radius-md);
-  background-color: var(--wg-color-background);
-  padding: var(--wg-space-sm);
+  border: 1px solid var(--sf-color-border);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-background);
+  padding: var(--sf-space-sm);
 }
 </style>

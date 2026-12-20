@@ -5,5 +5,5 @@
 </script>
 
 <template>
-  <span class="brand-wordmark"><span class="text-wg-gold">Scatta</span>Frase</span>
+  <span class="brand-wordmark"><span class="text-sf-gold">Scatta</span>Frase</span>
 </template>

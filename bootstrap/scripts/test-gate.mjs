@@ -1,4 +1,4 @@
-// Single test gate: verify -> typecheck -> unit + integration -> production
+// Single test gate: verify -> dataset validation -> typecheck -> unit + integration -> production
 // build -> production tooling -> E2E. The last two run after the build
 // because they exercise the production server. Stops at the first failure
 // and prints TEST_GATE=PASS|FAIL.
@@ -8,6 +8,7 @@ import { resolve } from 'node:path'
 const root = resolve(import.meta.dirname, '..', '..')
 const steps = [
   ['verify', 'npm run verify'],
+  ['dataset', 'npm run content:validate'],
   ['typecheck', 'npm run typecheck'],
   ['unit + integration', 'npm run test'],
   ['build', 'npm run build'],

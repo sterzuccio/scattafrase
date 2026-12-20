@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 /**
  * Adapter for the design tokens (`shared/design-tokens.json`).
- * Tokens become CSS custom properties (`--wg-<group>-<name>`) generated at
+ * Tokens become CSS custom properties (`--sf-<group>-<name>`) generated at
  * build time, so the UI never carries hand-copied values that could drift.
  */
 
@@ -52,7 +52,7 @@ export function designTokenVariables(tokens: DesignTokens): Array<[name: string,
   const variables: Array<[string, string]> = []
   for (const [groupName, prefix] of Object.entries(GROUP_PREFIX) as Array<[keyof typeof GROUP_PREFIX, string]>) {
     for (const [name, entry] of Object.entries(tokens[groupName])) {
-      variables.push([`--wg-${prefix}-${kebab(name)}`, entry.value])
+      variables.push([`--sf-${prefix}-${kebab(name)}`, entry.value])
     }
   }
   return variables

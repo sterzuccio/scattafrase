@@ -9,8 +9,8 @@ test('design tokens drive the page theme', async ({ page }) => {
     const body = getComputedStyle(document.body)
     return {
       // The CSS minifier may lowercase hex values; compare case-insensitively.
-      tokenBackground: root.getPropertyValue('--wg-color-background').trim().toUpperCase(),
-      tokenGold: root.getPropertyValue('--wg-color-gold').trim().toUpperCase(),
+      tokenBackground: root.getPropertyValue('--sf-color-background').trim().toUpperCase(),
+      tokenGold: root.getPropertyValue('--sf-color-gold').trim().toUpperCase(),
       bodyBackground: body.backgroundColor,
       bodyColor: body.color,
       bodyFont: body.fontFamily,

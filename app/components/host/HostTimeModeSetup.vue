@@ -30,7 +30,7 @@ function removeStep(): void {
   setup.value.flashSteps = setup.value.flashSteps.slice(0, -1)
 }
 
-const FIELD = 'wg-touch-target w-24 rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3'
+const FIELD = 'sf-touch-target w-24 rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3'
 </script>
 
 <template>
@@ -52,14 +52,14 @@ const FIELD = 'wg-touch-target w-24 rounded-[var(--wg-radius-sm)] border border-
           <input v-model="setup.flashPrize" inputmode="numeric" :class="FIELD" class="w-36" data-testid="setup-flash-prize" />
         </label>
       </div>
-      <p v-if="mode === 'flash'" class="text-xs text-wg-text-secondary">
+      <p v-if="mode === 'flash'" class="text-xs text-sf-text-secondary">
         {{ $t('setup.same') }}
       </p>
 
       <div v-if="mode === 'flash_progressive'" class="flex flex-col gap-2" data-testid="setup-flash-steps">
-        <p class="text-xs text-wg-text-secondary">{{ $t('setup.steps') }}</p>
+        <p class="text-xs text-sf-text-secondary">{{ $t('setup.steps') }}</p>
         <div v-for="(step, index) in setup.flashSteps" :key="index" class="grid grid-cols-[auto_1fr_1fr] items-end gap-2" data-testid="setup-flash-step">
-          <span class="wg-display pb-3 text-lg text-wg-gold">{{ index + 1 }}</span>
+          <span class="sf-display pb-3 text-lg text-sf-gold">{{ index + 1 }}</span>
           <label class="flex flex-col gap-1 text-sm">
             {{ $t('setup.extra') }}
             <input v-model="step.tiles" inputmode="numeric" :class="FIELD" class="w-full" :data-testid="`setup-step-tiles-${index + 1}`" />
@@ -70,10 +70,10 @@ const FIELD = 'wg-touch-target w-24 rounded-[var(--wg-radius-sm)] border border-
           </label>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <UButton variant="outline" color="neutral" class="wg-touch-target justify-center" :disabled="setup.flashSteps.length <= MIN_PROGRESSIVE_STEPS" data-testid="setup-step-remove" @click="removeStep">
+          <UButton variant="outline" color="neutral" class="sf-touch-target justify-center" :disabled="setup.flashSteps.length <= MIN_PROGRESSIVE_STEPS" data-testid="setup-step-remove" @click="removeStep">
             <Minus class="h-4 w-4" aria-hidden="true" /> {{ $t('setup.minus') }}
           </UButton>
-          <UButton variant="outline" color="neutral" class="wg-touch-target justify-center" :disabled="setup.flashSteps.length >= MAX_PROGRESSIVE_STEPS" data-testid="setup-step-add" @click="addStep">
+          <UButton variant="outline" color="neutral" class="sf-touch-target justify-center" :disabled="setup.flashSteps.length >= MAX_PROGRESSIVE_STEPS" data-testid="setup-step-add" @click="addStep">
             <Plus class="h-4 w-4" aria-hidden="true" /> {{ $t('setup.plus') }}
           </UButton>
         </div>
@@ -107,17 +107,17 @@ const FIELD = 'wg-touch-target w-24 rounded-[var(--wg-radius-sm)] border border-
           <input v-model="setup.timedWrongPenalty" inputmode="numeric" :class="FIELD" data-testid="setup-timed-wrong" />
         </label>
       </div>
-      <label class="wg-touch-target flex items-center gap-3 rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-1 px-3">
-        <input v-model="setup.timedSkipAllowed" type="checkbox" class="h-5 w-5 accent-[var(--wg-color-gold)]" data-testid="setup-timed-skip" />
+      <label class="sf-touch-target flex items-center gap-3 rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-1 px-3">
+        <input v-model="setup.timedSkipAllowed" type="checkbox" class="h-5 w-5 accent-[var(--sf-color-gold)]" data-testid="setup-timed-skip" />
         <span class="flex-1">{{ $t('setup.skip') }}</span>
       </label>
       <label v-if="setup.timedSkipAllowed" class="flex flex-col gap-1 text-sm">
         {{ $t('setup.skipCost') }}
         <input v-model="setup.timedSkipPenalty" inputmode="numeric" :class="FIELD" data-testid="setup-timed-skip-penalty" />
       </label>
-      <p class="text-xs text-wg-text-secondary">{{ $t('setup.runner') }}</p>
+      <p class="text-xs text-sf-text-secondary">{{ $t('setup.runner') }}</p>
     </template>
 
-    <p v-if="error" role="alert" class="text-sm text-wg-danger" data-testid="setup-time-mode-error">{{ error }}</p>
+    <p v-if="error" role="alert" class="text-sm text-sf-danger" data-testid="setup-time-mode-error">{{ error }}</p>
   </fieldset>
 </template>

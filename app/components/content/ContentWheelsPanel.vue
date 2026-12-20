@@ -111,24 +111,24 @@ async function confirmDelete(): Promise<void> {
 <template>
   <section class="flex flex-col gap-4" aria-labelledby="content-wheels-title" data-testid="content-wheels">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="content-wheels-title" class="wg-display text-2xl">{{ $t('editor.wheels') }} <span class="text-base text-wg-text-secondary">({{ wheels.length }})</span></h2>
-      <UButton class="wg-touch-target" data-testid="wheel-new" @click="openCreate"><Plus class="h-4 w-4" aria-hidden="true" />{{ $t('editor.newWheel') }}</UButton>
+      <h2 id="content-wheels-title" class="sf-display text-2xl">{{ $t('editor.wheels') }} <span class="text-base text-sf-text-secondary">({{ wheels.length }})</span></h2>
+      <UButton class="sf-touch-target" data-testid="wheel-new" @click="openCreate"><Plus class="h-4 w-4" aria-hidden="true" />{{ $t('editor.newWheel') }}</UButton>
     </div>
 
-    <p v-if="wheels.length === 0" class="wg-surface p-4 text-wg-text-secondary">{{ $t('editor.noWheels') }}</p>
+    <p v-if="wheels.length === 0" class="sf-surface p-4 text-sf-text-secondary">{{ $t('editor.noWheels') }}</p>
     <ul v-else class="flex flex-col gap-2" :aria-label="$t('editor.wheelList')">
-      <li v-for="wheel in wheels" :key="wheel.id" class="wg-surface flex flex-col gap-2 p-3" data-testid="wheel-row" :data-id="wheel.id">
+      <li v-for="wheel in wheels" :key="wheel.id" class="sf-surface flex flex-col gap-2 p-3" data-testid="wheel-row" :data-id="wheel.id">
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div class="min-w-0 flex-1">
-            <p class="wg-display text-lg">{{ wheel.name }}</p>
-            <p class="text-xs text-wg-text-secondary"><span class="font-mono">{{ wheel.id }}</span> · {{ plural(wheel.segments.length, $t('editor.segmentOne'), $t('editor.segmentMany')) }}<span v-if="wheel.isStandard"> {{ $t('editor.standard') }}</span></p>
+            <p class="sf-display text-lg">{{ wheel.name }}</p>
+            <p class="text-xs text-sf-text-secondary"><span class="font-mono">{{ wheel.id }}</span> · {{ plural(wheel.segments.length, $t('editor.segmentOne'), $t('editor.segmentMany')) }}<span v-if="wheel.isStandard"> {{ $t('editor.standard') }}</span></p>
           </div>
           <div class="flex gap-2">
-            <UButton variant="outline" color="neutral" class="wg-touch-target" :aria-label="$t('editor.editItem', { id: wheel.name })" data-testid="wheel-edit" @click="openEdit(wheel)">{{ $t('editor.edit') }}</UButton>
+            <UButton variant="outline" color="neutral" class="sf-touch-target" :aria-label="$t('editor.editItem', { id: wheel.name })" data-testid="wheel-edit" @click="openEdit(wheel)">{{ $t('editor.edit') }}</UButton>
             <UButton
               variant="outline"
               color="error"
-              class="wg-touch-target"
+              class="sf-touch-target"
               :aria-label="$t('editor.deleteItem', { id: wheel.name })"
               :disabled="!wheel.deletable"
               :title="wheel.deletable ? undefined : $t(wheel.isStandard ? 'editor.protected' : 'editor.last')"
@@ -139,54 +139,54 @@ async function confirmDelete(): Promise<void> {
             </UButton>
           </div>
         </div>
-        <p class="break-words text-sm text-wg-text-secondary">{{ summary(wheel) }}</p>
-        <p v-if="!wheel.deletable" class="text-xs text-wg-text-secondary">{{ $t(wheel.isStandard ? 'editor.protected' : 'editor.last') }}</p>
-        <p v-for="problem in wheel.problems" :key="problem" class="flex items-start gap-2 text-sm text-wg-warning"><TriangleAlert class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{{ detail(problem) }}</p>
+        <p class="break-words text-sm text-sf-text-secondary">{{ summary(wheel) }}</p>
+        <p v-if="!wheel.deletable" class="text-xs text-sf-text-secondary">{{ $t(wheel.isStandard ? 'editor.protected' : 'editor.last') }}</p>
+        <p v-for="problem in wheel.problems" :key="problem" class="flex items-start gap-2 text-sm text-sf-warning"><TriangleAlert class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{{ detail(problem) }}</p>
       </li>
     </ul>
 
     <UModal v-model:open="formOpen" :title="form?.existing ? $t('editor.editWheel', { id: form.id }) : $t('editor.newWheel')" :description="$t('editor.wheelInfo')">
       <template #body>
         <form v-if="form" id="wheel-form" class="flex flex-col gap-4" novalidate data-testid="wheel-form" @submit.prevent="save">
-          <p v-if="formError" role="alert" class="text-sm text-wg-danger" data-testid="wheel-form-error">{{ formError }}</p>
+          <p v-if="formError" role="alert" class="text-sm text-sf-danger" data-testid="wheel-form-error">{{ formError }}</p>
           <div v-if="!form.existing" class="flex flex-col gap-1">
             <label for="wheel-id" class="text-sm font-medium">{{ $t('editor.wheelId') }}</label>
-            <input id="wheel-id" v-model="form.id" autocomplete="off" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3 font-mono" :aria-invalid="!!issue('id') || (form.id !== '' && !CONTENT_SEGMENT_PATTERN.test(form.id))" data-testid="wheel-id" />
-            <p class="text-xs" :class="issue('id') ? 'text-wg-danger' : 'text-wg-text-secondary'">{{ issue('id') ?? $t('editor.idHelp') }}</p>
+            <input id="wheel-id" v-model="form.id" autocomplete="off" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3 font-mono" :aria-invalid="!!issue('id') || (form.id !== '' && !CONTENT_SEGMENT_PATTERN.test(form.id))" data-testid="wheel-id" />
+            <p class="text-xs" :class="issue('id') ? 'text-sf-danger' : 'text-sf-text-secondary'">{{ issue('id') ?? $t('editor.idHelp') }}</p>
           </div>
           <div class="flex flex-col gap-1">
             <label for="wheel-name" class="text-sm font-medium">{{ $t('editor.name') }}</label>
-            <input id="wheel-name" v-model="form.name" autocomplete="off" :maxlength="EDITOR_LIMITS.wheelNameMax + 10" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" :aria-invalid="!!issue('name')" data-testid="wheel-name" />
-            <p v-if="issue('name')" class="text-xs text-wg-danger">{{ issue('name') }}</p>
+            <input id="wheel-name" v-model="form.name" autocomplete="off" :maxlength="EDITOR_LIMITS.wheelNameMax + 10" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" :aria-invalid="!!issue('name')" data-testid="wheel-name" />
+            <p v-if="issue('name')" class="text-xs text-sf-danger">{{ issue('name') }}</p>
           </div>
 
           <fieldset class="flex flex-col gap-2">
             <legend class="text-sm font-medium">{{ $t('editor.ordered') }}{{ form.segments.length }}/{{ EDITOR_LIMITS.segmentsMax }})</legend>
-            <p v-if="exactIssue(formIssues, 'segments')" class="text-xs text-wg-danger">{{ exactIssue(formIssues, 'segments') }}</p>
-            <div v-for="(segment, index) in form.segments" :key="segment.id ?? `new-${index}`" class="flex flex-col gap-2 rounded-[var(--wg-radius-sm)] border border-wg-border p-2" data-testid="segment-row">
+            <p v-if="exactIssue(formIssues, 'segments')" class="text-xs text-sf-danger">{{ exactIssue(formIssues, 'segments') }}</p>
+            <div v-for="(segment, index) in form.segments" :key="segment.id ?? `new-${index}`" class="flex flex-col gap-2 rounded-[var(--sf-radius-sm)] border border-sf-border p-2" data-testid="segment-row">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="w-6 text-right text-sm text-wg-text-secondary">{{ index + 1 }}</span>
+                <span class="w-6 text-right text-sm text-sf-text-secondary">{{ index + 1 }}</span>
                 <label :for="`segment-type-${index}`" class="sr-only">{{ $t('editor.type') }} {{ index + 1 }}</label>
-                <select :id="`segment-type-${index}`" v-model="segment.type" class="wg-touch-target min-w-0 flex-1 rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" data-testid="segment-type">
+                <select :id="`segment-type-${index}`" v-model="segment.type" class="sf-touch-target min-w-0 flex-1 rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="segment-type">
                   <option v-for="type in TYPES" :key="type.value" :value="type.value">{{ type.label }}</option>
                 </select>
                 <template v-if="isMonetarySegmentType(segment.type)">
                   <label :for="`segment-value-${index}`" class="sr-only">{{ $t('editor.amount') }} {{ index + 1 }} {{ $t('editor.euros') }}</label>
-                  <input :id="`segment-value-${index}`" v-model="segment.value" inputmode="numeric" class="wg-touch-target w-28 rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3 text-right" data-testid="segment-value" />
+                  <input :id="`segment-value-${index}`" v-model="segment.value" inputmode="numeric" class="sf-touch-target w-28 rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3 text-right" data-testid="segment-value" />
                   <span aria-hidden="true">€</span>
                 </template>
               </div>
               <div class="flex gap-1">
-                <UButton variant="ghost" color="neutral" class="wg-touch-target" :aria-label="$t('editor.up', { n: index + 1 })" :disabled="index === 0" @click="move(index, -1)"><ArrowUp class="h-4 w-4" aria-hidden="true" /></UButton>
-                <UButton variant="ghost" color="neutral" class="wg-touch-target" :aria-label="$t('editor.down', { n: index + 1 })" :disabled="index === form.segments.length - 1" @click="move(index, 1)"><ArrowDown class="h-4 w-4" aria-hidden="true" /></UButton>
-                <UButton variant="ghost" color="neutral" class="wg-touch-target" :aria-label="$t('editor.remove', { n: index + 1 })" @click="form.segments.splice(index, 1)"><X class="h-4 w-4" aria-hidden="true" /></UButton>
+                <UButton variant="ghost" color="neutral" class="sf-touch-target" :aria-label="$t('editor.up', { n: index + 1 })" :disabled="index === 0" @click="move(index, -1)"><ArrowUp class="h-4 w-4" aria-hidden="true" /></UButton>
+                <UButton variant="ghost" color="neutral" class="sf-touch-target" :aria-label="$t('editor.down', { n: index + 1 })" :disabled="index === form.segments.length - 1" @click="move(index, 1)"><ArrowDown class="h-4 w-4" aria-hidden="true" /></UButton>
+                <UButton variant="ghost" color="neutral" class="sf-touch-target" :aria-label="$t('editor.remove', { n: index + 1 })" @click="form.segments.splice(index, 1)"><X class="h-4 w-4" aria-hidden="true" /></UButton>
               </div>
-              <p v-if="issue(`segments[${index}]`)" class="text-xs text-wg-danger">{{ issue(`segments[${index}]`) }}</p>
+              <p v-if="issue(`segments[${index}]`)" class="text-xs text-sf-danger">{{ issue(`segments[${index}]`) }}</p>
             </div>
             <UButton
               variant="outline"
               color="neutral"
-              class="wg-touch-target self-start"
+              class="sf-touch-target self-start"
               :disabled="form.segments.length >= EDITOR_LIMITS.segmentsMax"
               data-testid="segment-add"
               @click="form.segments.push({ id: null, type: 'money', value: '500' })"
@@ -198,8 +198,8 @@ async function confirmDelete(): Promise<void> {
       </template>
       <template #footer>
         <div class="flex w-full justify-end gap-2">
-          <UButton variant="ghost" color="neutral" class="wg-touch-target" @click="form = null">{{ $t('editor.cancel') }}</UButton>
-          <UButton type="submit" form="wheel-form" class="wg-touch-target" :loading="saving" data-testid="wheel-save">{{ $t('editor.save') }}</UButton>
+          <UButton variant="ghost" color="neutral" class="sf-touch-target" @click="form = null">{{ $t('editor.cancel') }}</UButton>
+          <UButton type="submit" form="wheel-form" class="sf-touch-target" :loading="saving" data-testid="wheel-save">{{ $t('editor.save') }}</UButton>
         </div>
       </template>
     </UModal>
@@ -211,8 +211,8 @@ async function confirmDelete(): Promise<void> {
     >
       <template #footer>
         <div class="flex w-full justify-end gap-2">
-          <UButton variant="ghost" color="neutral" class="wg-touch-target" @click="deleteTarget = null">{{ $t('editor.cancel') }}</UButton>
-          <UButton color="error" class="wg-touch-target" data-testid="wheel-delete-confirm" @click="confirmDelete">{{ $t('editor.delete') }}</UButton>
+          <UButton variant="ghost" color="neutral" class="sf-touch-target" @click="deleteTarget = null">{{ $t('editor.cancel') }}</UButton>
+          <UButton color="error" class="sf-touch-target" data-testid="wheel-delete-confirm" @click="confirmDelete">{{ $t('editor.delete') }}</UButton>
         </div>
       </template>
     </UModal>

@@ -112,16 +112,16 @@ async function confirmScore(): Promise<void> {
 
 <template>
   <section class="flex flex-col gap-3" aria-labelledby="host-players-title">
-    <h2 id="host-players-title" class="wg-display text-2xl">
-      {{ $t('host.players') }} <span class="text-wg-cyan">({{ participants.length }})</span>
+    <h2 id="host-players-title" class="sf-display text-2xl">
+      {{ $t('host.players') }} <span class="text-sf-cyan">({{ participants.length }})</span>
     </h2>
-    <p v-if="participants.length === 0" class="text-wg-text-secondary">{{ $t('host.noPlayers') }}</p>
+    <p v-if="participants.length === 0" class="text-sf-text-secondary">{{ $t('host.noPlayers') }}</p>
     <ul class="flex flex-col gap-3">
       <li
         v-for="(player, index) in participants"
         :key="player.id"
-        class="wg-surface flex flex-col gap-3 p-3"
-        :class="{ 'border-wg-gold': player.isCurrentTurn }"
+        class="sf-surface flex flex-col gap-3 p-3"
+        :class="{ 'border-sf-gold': player.isCurrentTurn }"
         data-testid="host-player"
         :data-current="player.isCurrentTurn === true"
       >
@@ -132,29 +132,29 @@ async function confirmScore(): Promise<void> {
             <div class="flex flex-wrap gap-x-3">
               <LobbyPlayerStatusBadge :connected="player.connected" />
               <LobbyPlayerStatusBadge v-if="player.status === 'disabled'" :connected="player.connected" status="disabled" />
-              <span v-if="player.isCurrentTurn" class="inline-flex items-center gap-1.5 text-sm font-medium text-wg-gold">
+              <span v-if="player.isCurrentTurn" class="inline-flex items-center gap-1.5 text-sm font-medium text-sf-gold">
                 <Crown class="h-4 w-4" aria-hidden="true" /> {{ $t('host.current') }}
               </span>
             </div>
           </div>
           <div v-if="!inGame && participants.length > 1" class="flex gap-1">
             <UButton v-for="direction in (['up', 'down'] as const)" :key="direction"
-              variant="outline" class="wg-touch-target justify-center"
+              variant="outline" class="sf-touch-target justify-center"
               :aria-label="$t(direction === 'up' ? 'host.up' : 'host.down', { name: player.username })"
               :disabled="pending !== null || (direction === 'up' ? index === 0 : index === participants.length - 1)"
               @click="run('player:move', player, { direction }, $t('host.reordered'))"
             >{{ direction === 'up' ? '↑' : '↓' }}</UButton>
           </div>
           <p v-if="inGame" class="text-right" data-testid="host-player-score">
-            <span class="wg-display block text-xl">{{ formatPoints(player.roundScore ?? 0) }}</span>
-            <span class="text-xs text-wg-text-secondary">{{ $t('host.total') }} {{ formatPoints(player.score ?? 0) }}</span>
+            <span class="sf-display block text-xl">{{ formatPoints(player.roundScore ?? 0) }}</span>
+            <span class="text-xs text-sf-text-secondary">{{ $t('host.total') }} {{ formatPoints(player.score ?? 0) }}</span>
           </p>
         </div>
         <div class="grid gap-2" :class="inGame ? 'grid-cols-2' : 'grid-cols-3'">
           <UButton
             variant="outline"
             color="neutral"
-            class="wg-touch-target justify-center"
+            class="sf-touch-target justify-center"
             :disabled="pending === player.id"
             :aria-label="$t('host.renameWho', { name: player.username })"
             @click="startRename(player)"
@@ -166,7 +166,7 @@ async function confirmScore(): Promise<void> {
             v-if="inGame"
             variant="outline"
             color="neutral"
-            class="wg-touch-target justify-center"
+            class="sf-touch-target justify-center"
             :disabled="pending === player.id"
             :aria-label="$t('host.adjustWho', { name: player.username })"
             @click="startScore(player)"
@@ -178,7 +178,7 @@ async function confirmScore(): Promise<void> {
             v-if="player.status === 'active'"
             variant="outline"
             color="warning"
-            class="wg-touch-target justify-center"
+            class="sf-touch-target justify-center"
             :disabled="pending === player.id"
             :aria-label="$t('host.disableWho', { name: player.username })"
             @click="run('player:disable', player, {}, $t('host.deactivated', { name: player.username }))"
@@ -190,7 +190,7 @@ async function confirmScore(): Promise<void> {
             v-else
             variant="outline"
             color="success"
-            class="wg-touch-target justify-center"
+            class="sf-touch-target justify-center"
             :disabled="pending === player.id"
             :aria-label="$t('host.activateWho', { name: player.username })"
             @click="run('player:reactivate', player, {}, $t('host.activated', { name: player.username }))"
@@ -201,7 +201,7 @@ async function confirmScore(): Promise<void> {
           <UButton
             variant="soft"
             color="error"
-            class="wg-touch-target justify-center"
+            class="sf-touch-target justify-center"
             :disabled="pending === player.id"
             :aria-label="$t('host.eliminateWho', { name: player.username })"
             @click="eliminateTarget = player"
@@ -214,10 +214,10 @@ async function confirmScore(): Promise<void> {
     </ul>
 
     <section v-if="eliminated.length > 0" class="flex flex-col gap-2" aria-labelledby="host-eliminated-title">
-      <h2 id="host-eliminated-title" class="text-sm font-semibold uppercase tracking-widest text-wg-text-secondary">{{ $t('host.eliminated') }}</h2>
+      <h2 id="host-eliminated-title" class="text-sm font-semibold uppercase tracking-widest text-sf-text-secondary">{{ $t('host.eliminated') }}</h2>
       <ul class="flex flex-col gap-2">
-        <li v-for="player in eliminated" :key="player.id" class="flex items-center justify-between gap-3 rounded-[var(--wg-radius-sm)] border border-dashed border-wg-border p-3" data-testid="host-eliminated-player">
-          <span class="truncate text-wg-text-secondary">{{ player.username }}</span>
+        <li v-for="player in eliminated" :key="player.id" class="flex items-center justify-between gap-3 rounded-[var(--sf-radius-sm)] border border-dashed border-sf-border p-3" data-testid="host-eliminated-player">
+          <span class="truncate text-sf-text-secondary">{{ player.username }}</span>
           <LobbyPlayerStatusBadge :connected="player.connected" status="eliminated" />
         </li>
       </ul>
@@ -233,8 +233,8 @@ async function confirmScore(): Promise<void> {
       </template>
       <template #footer>
         <div class="flex w-full justify-end gap-2">
-          <UButton variant="ghost" color="neutral" class="wg-touch-target" @click="renameTarget = null">{{ $t('host.cancel') }}</UButton>
-          <UButton type="submit" form="rename-form" class="wg-touch-target" :loading="pending !== null">{{ $t('host.save') }}</UButton>
+          <UButton variant="ghost" color="neutral" class="sf-touch-target" @click="renameTarget = null">{{ $t('host.cancel') }}</UButton>
+          <UButton type="submit" form="rename-form" class="sf-touch-target" :loading="pending !== null">{{ $t('host.save') }}</UButton>
         </div>
       </template>
     </UModal>
@@ -246,8 +246,8 @@ async function confirmScore(): Promise<void> {
     >
       <template #footer>
         <div class="flex w-full justify-end gap-2">
-          <UButton variant="ghost" color="neutral" class="wg-touch-target" @click="eliminateTarget = null">{{ $t('host.cancel') }}</UButton>
-          <UButton color="error" class="wg-touch-target" @click="confirmEliminate">{{ $t('host.eliminate') }}</UButton>
+          <UButton variant="ghost" color="neutral" class="sf-touch-target" @click="eliminateTarget = null">{{ $t('host.cancel') }}</UButton>
+          <UButton color="error" class="sf-touch-target" @click="confirmEliminate">{{ $t('host.eliminate') }}</UButton>
         </div>
       </template>
     </UModal>
@@ -265,8 +265,8 @@ async function confirmScore(): Promise<void> {
       </template>
       <template #footer>
         <div class="flex w-full justify-end gap-2">
-          <UButton variant="ghost" color="neutral" class="wg-touch-target" @click="scoreTarget = null">{{ $t('host.cancel') }}</UButton>
-          <UButton type="submit" form="score-form" class="wg-touch-target" :loading="pending !== null" data-testid="score-save">{{ $t('host.save') }}</UButton>
+          <UButton variant="ghost" color="neutral" class="sf-touch-target" @click="scoreTarget = null">{{ $t('host.cancel') }}</UButton>
+          <UButton type="submit" form="score-form" class="sf-touch-target" :loading="pending !== null" data-testid="score-save">{{ $t('host.save') }}</UButton>
         </div>
       </template>
     </UModal>

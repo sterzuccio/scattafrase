@@ -52,7 +52,7 @@ const port = String(probe.address().port)
 await new Promise(resolve => probe.close(resolve))
 const baseURL = 'http://127.0.0.1:' + port
 const password = randomBytes(32).toString('hex')
-const dir = mkdtempSync(join(tmpdir(), 'wg-italian-'))
+const dir = mkdtempSync(join(tmpdir(), 'sf-italian-'))
 const byId = bundle => new Map(bundle.phrases.flatMap(g => g.phrases.map(p => [p.id, [g.language, g.difficulty, p]])))
 const expected = byId(source)
 assert.equal(expected.size, 3000)

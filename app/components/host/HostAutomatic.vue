@@ -41,11 +41,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown',key))
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col bg-wg-background" data-testid="automatic-pc">
+  <div class="flex h-dvh flex-col bg-sf-background" data-testid="automatic-pc">
     <BoardScreen :session-code="session.code" />
-    <footer class="flex flex-wrap items-center justify-center gap-2 border-t border-wg-border bg-wg-surface-1 p-2 text-sm">
-      <strong class="mr-2 text-wg-gold">{{ $t('host.auto') }} {{ session.ordinal }}/{{ session.total }}</strong>
-      <span role="status" class="text-wg-cyan">{{ !connected ? $t('host.reconnect') : notice || (session.ended ? $t('host.ended') : session.paused ? $t('host.paused') : $t('host.phoneAnswers')) }}</span>
+    <footer class="flex flex-wrap items-center justify-center gap-2 border-t border-sf-border bg-sf-surface-1 p-2 text-sm">
+      <strong class="mr-2 text-sf-gold">{{ $t('host.auto') }} {{ session.ordinal }}/{{ session.total }}</strong>
+      <span role="status" class="text-sf-cyan">{{ !connected ? $t('host.reconnect') : notice || (session.ended ? $t('host.ended') : session.paused ? $t('host.paused') : $t('host.phoneAnswers')) }}</span>
       <span v-if="session.nextAt && !session.paused" class="tabular-nums">{{ $t('host.nextIn') }} {{ seconds }} s</span>
       <template v-if="confirm">
         <span>{{ confirm === 'game:end' ? $t('host.finalConfirm') : confirm === 'round:end' ? $t('host.noWinner') : $t('host.passConfirm') }}</span>
@@ -53,8 +53,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown',key))
         <UButton color="error" :disabled="!connected || busy" @click="execute(confirm)">{{ $t('host.confirm') }}</UButton>
       </template>
       <template v-else>
-        <UButton v-if="!session.ended" class="wg-touch-target" :disabled="!connected || busy || !canPause" @click="toggle">{{ session.paused ? $t('host.resume') : $t('host.pause') }} {{ $t('host.space') }}</UButton>
-        <UButton variant="outline" class="wg-touch-target" :disabled="!connected || busy" @click="execute('game:save')">{{ $t('host.saveShortcut') }}</UButton>
+        <UButton v-if="!session.ended" class="sf-touch-target" :disabled="!connected || busy || !canPause" @click="toggle">{{ session.paused ? $t('host.resume') : $t('host.pause') }} {{ $t('host.space') }}</UButton>
+        <UButton variant="outline" class="sf-touch-target" :disabled="!connected || busy" @click="execute('game:save')">{{ $t('host.saveShortcut') }}</UButton>
         <span v-if="session.savedAt" class="text-xs">{{ $t('host.savedAt') }} {{ new Date(session.savedAt).toLocaleTimeString(region) }}</span>
         <template v-if="!session.paused">
           <UButton v-if="session.canPass && !session.ended" variant="outline" :disabled="busy || !connected" @click="confirm = 'turn:advance'">{{ $t('host.pass') }}</UButton>

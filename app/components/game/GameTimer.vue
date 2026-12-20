@@ -25,8 +25,8 @@ const label = computed(() => {
 
 <template>
   <div
-    class="wg-timer"
-    :class="[`wg-timer-${tone}`, { 'wg-timer-final': final }]"
+    class="sf-timer"
+    :class="[`sf-timer-${tone}`, { 'sf-timer-final': final }]"
     role="timer"
     :aria-label="label"
     data-testid="game-timer"
@@ -34,10 +34,10 @@ const label = computed(() => {
     :data-status="timer.status"
     :data-final="final"
   >
-    <svg class="wg-timer-ring" viewBox="0 0 100 100" aria-hidden="true">
-      <circle class="wg-timer-track" cx="50" cy="50" :r="RADIUS" />
+    <svg class="sf-timer-ring" viewBox="0 0 100 100" aria-hidden="true">
+      <circle class="sf-timer-track" cx="50" cy="50" :r="RADIUS" />
       <circle
-        class="wg-timer-arc"
+        class="sf-timer-arc"
         cx="50"
         cy="50"
         :r="RADIUS"
@@ -45,13 +45,13 @@ const label = computed(() => {
         :stroke-dashoffset="CIRCUMFERENCE * (1 - progress)"
       />
     </svg>
-    <span class="wg-timer-value" aria-hidden="true" data-testid="game-timer-value">{{ seconds }}</span>
+    <span class="sf-timer-value" aria-hidden="true" data-testid="game-timer-value">{{ seconds }}</span>
   </div>
 </template>
 
 <style scoped>
-.wg-timer {
-  --timer-color: var(--wg-color-cyan);
+.sf-timer {
+  --timer-color: var(--sf-color-cyan);
   position: relative;
   display: inline-flex;
   width: 4.5em;
@@ -59,42 +59,42 @@ const label = computed(() => {
   align-items: center;
   justify-content: center;
 }
-.wg-timer-warning {
-  --timer-color: var(--wg-color-gold);
+.sf-timer-warning {
+  --timer-color: var(--sf-color-gold);
 }
-.wg-timer-danger {
-  --timer-color: var(--wg-color-danger);
+.sf-timer-danger {
+  --timer-color: var(--sf-color-danger);
 }
-.wg-timer-ring {
+.sf-timer-ring {
   position: absolute;
   inset: 0;
   transform: rotate(-90deg);
 }
-.wg-timer-track {
-  fill: var(--wg-color-surface1);
-  stroke: var(--wg-color-border);
+.sf-timer-track {
+  fill: var(--sf-color-surface1);
+  stroke: var(--sf-color-border);
   stroke-width: 7;
 }
-.wg-timer-arc {
+.sf-timer-arc {
   fill: none;
   stroke: var(--timer-color);
   stroke-linecap: round;
   stroke-width: 7;
   transition:
     stroke-dashoffset 250ms linear,
-    stroke var(--wg-motion-state) ease;
+    stroke var(--sf-motion-state) ease;
 }
-.wg-timer-value {
+.sf-timer-value {
   position: relative;
-  font-family: var(--wg-font-display);
+  font-family: var(--sf-font-display);
   font-size: 2em;
   font-weight: 700;
   line-height: 1;
 }
-.wg-timer-final {
-  animation: wg-timer-pulse 1s ease-in-out infinite;
+.sf-timer-final {
+  animation: sf-timer-pulse 1s ease-in-out infinite;
 }
-@keyframes wg-timer-pulse {
+@keyframes sf-timer-pulse {
   50% {
     transform: scale(1.06);
   }

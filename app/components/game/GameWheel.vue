@@ -53,7 +53,7 @@ function onRest(): void {
 }
 
 function token(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(`--wg-color-${name}`).trim() || '#11162A'
+  return getComputedStyle(document.documentElement).getPropertyValue(`--sf-color-${name}`).trim() || '#11162A'
 }
 
 const MONEY_TONES = ['violet', 'cyan', 'success', 'gold', 'warning'] as const
@@ -175,11 +175,11 @@ const result = computed(() => (props.spin && props.spin.seq === landed.value ? p
 </script>
 
 <template>
-  <figure class="wg-wheel" :class="{ 'wg-wheel-compact': compact }" data-testid="game-wheel" :data-animating="animating" :data-spin-seq="spin?.seq ?? -1" :data-sector-index="spin?.sectorIndex ?? -1">
-    <div class="wg-wheel-stage">
-      <span class="wg-wheel-pointer" aria-hidden="true" />
-      <div ref="container" class="wg-wheel-canvas" aria-hidden="true" />
-      <svg ref="rim" class="wg-wheel-captions" viewBox="0 0 500 500" aria-hidden="true">
+  <figure class="sf-wheel" :class="{ 'sf-wheel-compact': compact }" data-testid="game-wheel" :data-animating="animating" :data-spin-seq="spin?.seq ?? -1" :data-sector-index="spin?.sectorIndex ?? -1">
+    <div class="sf-wheel-stage">
+      <span class="sf-wheel-pointer" aria-hidden="true" />
+      <div ref="container" class="sf-wheel-canvas" aria-hidden="true" />
+      <svg ref="rim" class="sf-wheel-captions" viewBox="0 0 500 500" aria-hidden="true">
         <g v-for="(caption, i) in captions" :key="i" :transform="`rotate(${caption.angle} 250 250)`">
           <circle cx="250" cy="14" r="2.6" :fill="caption.labelColor" />
           <text x="250" y="58" text-anchor="middle" dominant-baseline="central" :fill="caption.labelColor"
@@ -201,7 +201,7 @@ const result = computed(() => (props.spin && props.spin.seq === landed.value ? p
 </template>
 
 <style scoped>
-.wg-wheel {
+.sf-wheel {
   display: flex;
   overflow: hidden;
   width: 100%;
@@ -210,14 +210,14 @@ const result = computed(() => (props.spin && props.spin.seq === landed.value ? p
   position: relative;
   justify-content: center;
 }
-.wg-wheel::after {
+.sf-wheel::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, var(--wg-color-background), transparent 12% 88%, var(--wg-color-background));
+  background: linear-gradient(90deg, var(--sf-color-background), transparent 12% 88%, var(--sf-color-background));
 }
-.wg-wheel-stage {
+.sf-wheel-stage {
   position: relative;
   /* Keep the label band above the bottom crop even on narrow screens. */
   margin-top: 6cqh;
@@ -226,26 +226,26 @@ const result = computed(() => (props.spin && props.spin.seq === landed.value ? p
   aspect-ratio: 1;
   container-type: inline-size;
 }
-.wg-wheel-canvas {
+.sf-wheel-canvas {
   width: 100%;
   height: 100%;
   overflow: hidden;
 }
 /* The canvas is sized by spin-wheel in pixels: never let it overflow its box after a resize. */
-.wg-wheel-canvas :deep(canvas) {
+.sf-wheel-canvas :deep(canvas) {
   max-width: 100%;
   max-height: 100%;
 }
-.wg-wheel-captions {
+.sf-wheel-captions {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  font-family: var(--wg-font-display);
+  font-family: var(--sf-font-display);
   font-weight: 700;
 }
-.wg-wheel-pointer {
+.sf-wheel-pointer {
   position: absolute;
   top: -1.6cqw;
   left: 50%;
@@ -254,8 +254,8 @@ const result = computed(() => (props.spin && props.spin.seq === landed.value ? p
   height: 0;
   border-right: 1.65cqw solid transparent;
   border-left: 1.65cqw solid transparent;
-  border-top: 4.4cqw solid var(--wg-color-gold);
+  border-top: 4.4cqw solid var(--sf-color-gold);
   transform: translateX(-50%);
-  filter: drop-shadow(0 0 0.55cqw var(--wg-color-gold));
+  filter: drop-shadow(0 0 0.55cqw var(--sf-color-gold));
 }
 </style>

@@ -9,5 +9,5 @@ const ICONS = { joker: Sparkles, shield: Shield, gift: Gift, star: Star } as con
 
 <template>
   <component :is="ICONS[icon as keyof typeof ICONS]" v-if="icon in ICONS" class="h-5 w-5" aria-hidden="true" />
-  <span v-else class="wg-display text-lg leading-none" aria-hidden="true">x2</span>
+  <span v-else class="sf-display text-lg leading-none" aria-hidden="true">x2</span>
 </template>

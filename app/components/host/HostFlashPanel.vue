@@ -55,42 +55,42 @@ onBeforeUnmount(() => clearTimeout(unlockTimer))
 <template>
   <section class="flex flex-col gap-4" aria-labelledby="flash-title" data-testid="host-flash" :data-phase="flash.phase" :data-count="flash.count">
     <header class="flex flex-wrap items-center justify-between gap-2">
-      <h3 id="flash-title" class="wg-display text-xl">
+      <h3 id="flash-title" class="sf-display text-xl">
         <template v-if="progressive">{{ flash.count > 0 ? $t('host.flashOf', { n: flash.count, total: stepCount }) : $t('host.progressive', { n: stepCount }) }}</template>
         <template v-else>{{ $t('host.flash') }}{{ flash.count > 0 ? $t(flash.count === 1 ? 'host.once' : 'host.many', { n: flash.count }) : '' }}</template>
       </h3>
-      <span class="rounded-full border border-wg-gold px-3 py-1 text-sm font-semibold text-wg-gold" data-testid="host-flash-prize">{{ $t('host.currentPrize') }} {{ formatPoints(flash.prize) }} €</span>
+      <span class="rounded-full border border-sf-gold px-3 py-1 text-sm font-semibold text-sf-gold" data-testid="host-flash-prize">{{ $t('host.currentPrize') }} {{ formatPoints(flash.prize) }} €</span>
     </header>
 
     <ol v-if="flash.steps" class="grid grid-cols-3 gap-2" data-testid="host-flash-steps">
       <li
         v-for="(step, index) in flash.steps"
         :key="index"
-        class="flex flex-col rounded-[var(--wg-radius-sm)] border p-2 text-sm"
-        :class="step.state === 'current' ? 'border-wg-gold text-wg-gold' : step.state === 'done' ? 'border-wg-border text-wg-text-secondary' : 'border-wg-border'"
+        class="flex flex-col rounded-[var(--sf-radius-sm)] border p-2 text-sm"
+        :class="step.state === 'current' ? 'border-sf-gold text-sf-gold' : step.state === 'done' ? 'border-sf-border text-sf-text-secondary' : 'border-sf-border'"
         data-testid="host-flash-step"
         :data-state="step.state"
       >
         <span class="font-semibold">{{ $t('host.step') }} {{ index + 1 }} · +{{ step.tiles }}</span>
-        <span class="wg-display text-lg">{{ formatPoints(step.prize) }} €</span>
+        <span class="sf-display text-lg">{{ formatPoints(step.prize) }} €</span>
       </li>
     </ol>
 
-    <p class="flex items-center gap-2 font-semibold text-wg-cyan" data-testid="host-flash-status">
+    <p class="flex items-center gap-2 font-semibold text-sf-cyan" data-testid="host-flash-status">
       <Zap class="h-4 w-4 shrink-0" aria-hidden="true" /> {{ statusText }}
       <GameTimer v-if="flash.phase === 'flashing' && round.timer" :timer="round.timer" :server-now="clock.now.value" class="ml-auto text-xs" />
     </p>
-    <p v-if="lastEvent" class="text-sm text-wg-text-secondary" data-testid="host-flash-event">{{ $t('host.latest') }} {{ lastEvent }}</p>
+    <p v-if="lastEvent" class="text-sm text-sf-text-secondary" data-testid="host-flash-event">{{ $t('host.latest') }} {{ lastEvent }}</p>
 
-    <section v-if="flash.phase === 'awaiting_judgement'" class="wg-surface flex flex-col gap-3 border-wg-cyan p-4" aria-labelledby="flash-judge-title" data-testid="host-flash-judgement">
-      <h4 id="flash-judge-title" class="wg-display text-xl">{{ $t('host.answering') }} {{ flash.answering }}</h4>
-      <p class="text-sm text-wg-text-secondary">{{ $t('host.buzzConfirmed') }}</p>
-      <p class="wg-display rounded-[var(--wg-radius-sm)] border border-wg-gold p-3 text-xl tracking-wide" data-testid="host-flash-solution">{{ round.solution }}</p>
+    <section v-if="flash.phase === 'awaiting_judgement'" class="sf-surface flex flex-col gap-3 border-sf-cyan p-4" aria-labelledby="flash-judge-title" data-testid="host-flash-judgement">
+      <h4 id="flash-judge-title" class="sf-display text-xl">{{ $t('host.answering') }} {{ flash.answering }}</h4>
+      <p class="text-sm text-sf-text-secondary">{{ $t('host.buzzConfirmed') }}</p>
+      <p class="sf-display rounded-[var(--sf-radius-sm)] border border-sf-gold p-3 text-xl tracking-wide" data-testid="host-flash-solution">{{ round.solution }}</p>
       <div class="grid grid-cols-2 gap-2">
         <UButton
           color="success"
           size="xl"
-          class="wg-touch-target wg-display justify-center"
+          class="sf-touch-target sf-display justify-center"
           :disabled="busy || judgeLocked"
           data-testid="host-flash-correct"
           @click="run('solution:judge', { verdict: 'correct' }, $t('host.solved'))"
@@ -100,7 +100,7 @@ onBeforeUnmount(() => clearTimeout(unlockTimer))
         <UButton
           color="error"
           size="xl"
-          class="wg-touch-target wg-display justify-center"
+          class="sf-touch-target sf-display justify-center"
           :disabled="busy || judgeLocked"
           data-testid="host-flash-wrong"
           @click="run('solution:judge', { verdict: 'wrong' }, isFinalFlash(flash) ? $t('host.wrongLast') : $t('host.wrongLocked'))"
@@ -114,20 +114,20 @@ onBeforeUnmount(() => clearTimeout(unlockTimer))
       v-else
       size="xl"
       block
-      class="wg-touch-target wg-display text-lg"
+      class="sf-touch-target sf-display text-lg"
       :disabled="!canShow || busy"
       data-testid="host-flash-show"
       @click="run('flash:show', {}, progressive ? $t('host.startedStep') : $t('host.startedFlash'))"
     >
       <component :is="flash.count > 0 && !progressive ? RotateCcw : Play" class="h-5 w-5" aria-hidden="true" /> {{ showLabel }}
     </UButton>
-    <p v-if="flash.phase === 'flashing'" class="text-sm text-wg-text-secondary">{{ $t('host.flashTimeout') }}</p>
+    <p v-if="flash.phase === 'flashing'" class="text-sm text-sf-text-secondary">{{ $t('host.flashTimeout') }}</p>
 
     <p v-if="flash.lockedOut.length > 0" class="flex items-start gap-2 text-sm" data-testid="host-flash-locked">
-      <Lock class="mt-0.5 h-4 w-4 shrink-0 text-wg-warning" aria-hidden="true" />
+      <Lock class="mt-0.5 h-4 w-4 shrink-0 text-sf-warning" aria-hidden="true" />
       <span>{{ isFinalFlash(flash) ? $t('host.lockedRound') : progressive ? $t('host.lockedStep') : $t('host.lockedFlash') }}: <strong>{{ flash.lockedOut.join(', ') }}</strong></span>
     </p>
-    <p v-if="flash.allLockedOut" class="rounded-[var(--wg-radius-sm)] bg-wg-surface-2 p-3 text-wg-warning" role="status" data-testid="host-flash-exhausted">
+    <p v-if="flash.allLockedOut" class="rounded-[var(--sf-radius-sm)] bg-sf-surface-2 p-3 text-sf-warning" role="status" data-testid="host-flash-exhausted">
       <template v-if="isFinalFlash(flash)">{{ $t('host.nobody') }}</template>
       <template v-else>{{ $t('host.reopenWith', { button: showLabel }) }}</template>
     </p>

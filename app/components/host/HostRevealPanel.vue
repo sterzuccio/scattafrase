@@ -72,50 +72,50 @@ const turnBusy = computed(() => busy.value || turnLocked.value)
 <template>
   <section class="flex flex-col gap-4" aria-labelledby="reveal-title" data-testid="host-reveal" :data-phase="reveal.phase">
     <header class="flex flex-wrap items-center justify-between gap-2">
-      <h3 id="reveal-title" class="wg-display text-xl">
+      <h3 id="reveal-title" class="sf-display text-xl">
         <template v-if="inCycle">{{ $t('host.cycle') }} {{ reveal.cycle }} {{ $t('host.inProgress') }}</template>
         <template v-else-if="between && reveal.cycle > 0">{{ $t('host.endOfCycle') }} {{ reveal.cycle }}</template>
         <template v-else-if="between">{{ $t('host.firstCycle') }}</template>
         <template v-else>{{ $t('host.ended') }}</template>
       </h3>
-      <span class="rounded-full border border-wg-gold px-3 py-1 text-sm font-semibold text-wg-gold" data-testid="host-reveal-prize">{{ $t('host.prize') }} {{ formatPoints(reveal.prize) }} €</span>
+      <span class="rounded-full border border-sf-gold px-3 py-1 text-sm font-semibold text-sf-gold" data-testid="host-reveal-prize">{{ $t('host.prize') }} {{ formatPoints(reveal.prize) }} €</span>
     </header>
 
     <ul v-if="reveal.players.length > 0" class="flex flex-col gap-1" :aria-label="$t('host.cycleStatus')">
       <li
         v-for="entry in reveal.players"
         :key="entry.username"
-        class="flex items-center justify-between gap-2 rounded-[var(--wg-radius-sm)] bg-wg-surface-1 px-3 py-2 text-sm"
-        :class="{ 'border border-wg-gold': entry.state === 'current' }"
+        class="flex items-center justify-between gap-2 rounded-[var(--sf-radius-sm)] bg-sf-surface-1 px-3 py-2 text-sm"
+        :class="{ 'border border-sf-gold': entry.state === 'current' }"
         data-testid="host-reveal-player"
         :data-state="entry.state"
       >
         <span class="font-semibold">{{ entry.username }}</span>
-        <span :class="entry.state === 'current' ? 'text-wg-gold' : 'text-wg-text-secondary'">{{ $t('boardView.reveal_' + entry.state) }}</span>
+        <span :class="entry.state === 'current' ? 'text-sf-gold' : 'text-sf-text-secondary'">{{ $t('boardView.reveal_' + entry.state) }}</span>
       </li>
     </ul>
 
     <!-- Running cycle: judgement of the current attempt and turn controls. -->
     <template v-if="inCycle">
       <div class="flex items-center justify-between gap-3">
-        <p class="text-lg">{{ $t('host.turnOf') }} <strong class="wg-display text-xl" data-testid="host-reveal-current">{{ round.currentTurn?.username }}</strong></p>
+        <p class="text-lg">{{ $t('host.turnOf') }} <strong class="sf-display text-xl" data-testid="host-reveal-current">{{ round.currentTurn?.username }}</strong></p>
         <GameTimer v-if="round.timer" :timer="round.timer" :server-now="clock.now.value" class="text-sm" />
       </div>
-      <p v-if="reveal.phase === 'awaiting_judgement'" class="font-semibold text-wg-cyan" data-testid="host-reveal-answering">{{ $t('host.spoken') }}</p>
-      <p class="wg-display rounded-[var(--wg-radius-sm)] border border-wg-gold p-3 text-xl tracking-wide" data-testid="host-reveal-solution">{{ round.solution }}</p>
+      <p v-if="reveal.phase === 'awaiting_judgement'" class="font-semibold text-sf-cyan" data-testid="host-reveal-answering">{{ $t('host.spoken') }}</p>
+      <p class="sf-display rounded-[var(--sf-radius-sm)] border border-sf-gold p-3 text-xl tracking-wide" data-testid="host-reveal-solution">{{ round.solution }}</p>
       <div class="grid grid-cols-2 gap-2">
-        <UButton color="success" size="xl" class="wg-touch-target wg-display justify-center" :loading="busy" :disabled="turnBusy" data-testid="host-reveal-correct" @click="run('solution:judge', { verdict: 'correct' }, $t('host.solved'))">
+        <UButton color="success" size="xl" class="sf-touch-target sf-display justify-center" :loading="busy" :disabled="turnBusy" data-testid="host-reveal-correct" @click="run('solution:judge', { verdict: 'correct' }, $t('host.solved'))">
           <Check class="h-5 w-5" aria-hidden="true" /> {{ $t('host.correct') }}
         </UButton>
-        <UButton color="error" size="xl" class="wg-touch-target wg-display justify-center" :loading="busy" :disabled="turnBusy" data-testid="host-reveal-wrong" @click="run('solution:judge', { verdict: 'wrong' }, $t('host.wrongNext'))">
+        <UButton color="error" size="xl" class="sf-touch-target sf-display justify-center" :loading="busy" :disabled="turnBusy" data-testid="host-reveal-wrong" @click="run('solution:judge', { verdict: 'wrong' }, $t('host.wrongNext'))">
           <X class="h-5 w-5" aria-hidden="true" /> {{ $t('host.wrong') }}
         </UButton>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <UButton variant="outline" color="neutral" class="wg-touch-target justify-center" :disabled="turnBusy" data-testid="host-reveal-next" @click="run('turn:advance', {}, $t('host.passed'))">
+        <UButton variant="outline" color="neutral" class="sf-touch-target justify-center" :disabled="turnBusy" data-testid="host-reveal-next" @click="run('turn:advance', {}, $t('host.passed'))">
           <ChevronsRight class="h-4 w-4" aria-hidden="true" /> {{ $t('host.nextPlayer') }}
         </UButton>
-        <UButton variant="outline" color="neutral" class="wg-touch-target justify-center" :disabled="turnBusy" data-testid="host-reveal-end-cycle" @click="run('reveal:cycle-end', {}, $t('host.finishedCycle'))">
+        <UButton variant="outline" color="neutral" class="sf-touch-target justify-center" :disabled="turnBusy" data-testid="host-reveal-end-cycle" @click="run('reveal:cycle-end', {}, $t('host.finishedCycle'))">
           <Flag class="h-4 w-4" aria-hidden="true" /> {{ $t('host.endCycle') }}
         </UButton>
       </div>
@@ -123,15 +123,15 @@ const turnBusy = computed(() => busy.value || turnLocked.value)
 
     <!-- Between cycles: reveals, timer of the next cycle, manual start. -->
     <template v-else-if="between">
-      <section class="wg-surface flex flex-col gap-3 p-4" aria-labelledby="reveal-letters-title">
-        <h4 id="reveal-letters-title" class="text-sm font-semibold uppercase tracking-widest text-wg-text-secondary">{{ $t('host.moreLetters') }}</h4>
+      <section class="sf-surface flex flex-col gap-3 p-4" aria-labelledby="reveal-letters-title">
+        <h4 id="reveal-letters-title" class="text-sm font-semibold uppercase tracking-widest text-sf-text-secondary">{{ $t('host.moreLetters') }}</h4>
         <div class="reveal-letters grid gap-1" role="group" :aria-label="$t('host.revealLetter')">
           <button
             v-for="letter in LETTERS"
             :key="letter"
             type="button"
-            class="wg-touch-target wg-display rounded-[var(--wg-radius-sm)] border border-wg-border text-lg disabled:opacity-50"
-            :class="{ 'text-wg-text-secondary line-through': round.usedLetters.includes(letter) }"
+            class="sf-touch-target sf-display rounded-[var(--sf-radius-sm)] border border-sf-border text-lg disabled:opacity-50"
+            :class="{ 'text-sf-text-secondary line-through': round.usedLetters.includes(letter) }"
             :disabled="busy"
             data-testid="host-reveal-letter"
             :data-letter="letter"
@@ -141,17 +141,17 @@ const turnBusy = computed(() => busy.value || turnLocked.value)
             {{ letter }}
           </button>
         </div>
-        <UButton variant="outline" color="neutral" class="wg-touch-target justify-center" :disabled="busy || round.phrase.revealedCount === round.phrase.letterCount" data-testid="host-reveal-random" @click="run('reveal:letter', { kind: 'random' }, $t('host.randomLetterShown'))">
+        <UButton variant="outline" color="neutral" class="sf-touch-target justify-center" :disabled="busy || round.phrase.revealedCount === round.phrase.letterCount" data-testid="host-reveal-random" @click="run('reveal:letter', { kind: 'random' }, $t('host.randomLetterShown'))">
           <Shuffle class="h-4 w-4" aria-hidden="true" /> {{ $t('host.randomLetter') }}
         </UButton>
         <details class="flex flex-col gap-2">
-          <summary class="wg-touch-target cursor-pointer py-2 text-sm font-semibold">{{ $t('host.revealTile') }}</summary>
+          <summary class="sf-touch-target cursor-pointer py-2 text-sm font-semibold">{{ $t('host.revealTile') }}</summary>
           <GameJokerPicker :phrase="round.phrase" :busy="busy" :action-label="$t('host.uncover')" test-id="host-reveal-tile" @select="(tile) => run('reveal:letter', { kind: 'tile', tile }, $t('host.tileShown', { tile }))" />
         </details>
       </section>
 
-      <section class="wg-surface flex flex-col gap-3 p-4" aria-labelledby="reveal-timer-title">
-        <h4 id="reveal-timer-title" class="text-sm font-semibold uppercase tracking-widest text-wg-text-secondary">{{ $t('host.nextTimer') }}</h4>
+      <section class="sf-surface flex flex-col gap-3 p-4" aria-labelledby="reveal-timer-title">
+        <h4 id="reveal-timer-title" class="text-sm font-semibold uppercase tracking-widest text-sf-text-secondary">{{ $t('host.nextTimer') }}</h4>
         <div class="grid grid-cols-5 gap-2" role="radiogroup" :aria-label="$t('host.perPlayer')">
           <button
             v-for="preset in REVEAL_TIMER_PRESETS"
@@ -159,8 +159,8 @@ const turnBusy = computed(() => busy.value || turnLocked.value)
             type="button"
             role="radio"
             :aria-checked="seconds === preset"
-            class="wg-touch-target wg-display rounded-[var(--wg-radius-sm)] border-2 text-lg"
-            :class="seconds === preset ? 'border-wg-cyan bg-wg-surface-2 text-wg-cyan' : 'border-wg-border'"
+            class="sf-touch-target sf-display rounded-[var(--sf-radius-sm)] border-2 text-lg"
+            :class="seconds === preset ? 'border-sf-cyan bg-sf-surface-2 text-sf-cyan' : 'border-sf-border'"
             data-testid="host-reveal-preset"
             :data-seconds="preset"
             @click="seconds = preset"
@@ -171,13 +171,13 @@ const turnBusy = computed(() => busy.value || turnLocked.value)
         <div class="flex items-end gap-2">
           <div class="flex flex-1 flex-col gap-1">
             <label for="reveal-custom" class="text-sm font-medium">{{ $t('host.custom') }}</label>
-            <input id="reveal-custom" v-model="custom" inputmode="numeric" class="wg-touch-target rounded-[var(--wg-radius-sm)] border border-wg-border bg-wg-surface-2 px-3" data-testid="host-reveal-custom" :aria-invalid="customError !== ''" aria-describedby="reveal-custom-error" @keydown.enter.prevent="useCustom" />
+            <input id="reveal-custom" v-model="custom" inputmode="numeric" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="host-reveal-custom" :aria-invalid="customError !== ''" aria-describedby="reveal-custom-error" @keydown.enter.prevent="useCustom" />
           </div>
-          <UButton variant="outline" color="neutral" class="wg-touch-target" data-testid="host-reveal-custom-apply" @click="useCustom">{{ $t('host.use') }}</UButton>
+          <UButton variant="outline" color="neutral" class="sf-touch-target" data-testid="host-reveal-custom-apply" @click="useCustom">{{ $t('host.use') }}</UButton>
         </div>
-        <p id="reveal-custom-error" class="text-sm text-wg-danger">{{ customError }}</p>
-        <p class="text-sm text-wg-text-secondary" data-testid="host-reveal-seconds">{{ $t('host.nextCycle') }} <strong class="text-wg-text-primary">{{ seconds }} {{ $t('host.seconds') }}</strong> {{ $t('host.each') }}</p>
-        <UButton size="xl" block class="wg-touch-target wg-display text-lg" :loading="busy" data-testid="host-reveal-start" @click="run('reveal:cycle-start', { seconds }, $t('host.cycleStarted', { n: reveal.cycle + 1 }))">
+        <p id="reveal-custom-error" class="text-sm text-sf-danger">{{ customError }}</p>
+        <p class="text-sm text-sf-text-secondary" data-testid="host-reveal-seconds">{{ $t('host.nextCycle') }} <strong class="text-sf-text-primary">{{ seconds }} {{ $t('host.seconds') }}</strong> {{ $t('host.each') }}</p>
+        <UButton size="xl" block class="sf-touch-target sf-display text-lg" :loading="busy" data-testid="host-reveal-start" @click="run('reveal:cycle-start', { seconds }, $t('host.cycleStarted', { n: reveal.cycle + 1 }))">
           <Play class="h-5 w-5" aria-hidden="true" /> {{ $t('host.startCycle') }} {{ reveal.cycle + 1 }}
         </UButton>
       </section>
