@@ -325,6 +325,95 @@ describe('ci.yml, release.yml and the scripts agree', () => {
     expect(jobBlock(release, 'release')).toContain('needs: build')
     expect(jobBlock(release, 'release')).toContain('environment: release')
   })
+  describe('release workflow security', () => {
+    const uses = [...release.matchAll(/uses: ([^\s]+)/g)].map((m) => m[1])
+    const guardScript = () => {
+      const block = jobBlock(release, 'guard')
+      return block.slice(block.indexOf('run: |\n') + 'run: |\n'.length).split('\n').map((l) => l.replace(/^ {10}/, '')).join('\n')
+    }
+    const sha = 'a'.repeat(40)
+    const runGuard = (env: Record<string, string>) => {
+      try {
+        execFileSync('bash', ['-c', guardScript()], { env: { PATH: process.env.PATH ?? '', ...env }, stdio: 'pipe' })
+        return { ok: true, out: '' }
+      } catch (error) {
+        const e = error as { stdout?: Buffer; stderr?: Buffer }
+        return { ok: false, out: `${e.stdout ?? ''}${e.stderr ?? ''}` }
+      }
+    }
+    const good = { REF: 'refs/heads/main', EVENT_SHA: sha, INPUT_SHA: sha, INPUT_VERSION: '2.0.0-rc.1', INPUT_PRERELEASE: 'true' }
+
+    it('is started by hand only, never by push, tag or pull_request_target, and has no cache', () => {
+      const on = release.slice(release.indexOf('\non:'), release.indexOf('\npermissions:'))
+      expect(on).toMatch(/workflow_dispatch:/)
+      expect(on).not.toMatch(/\n {2}(push|pull_request|pull_request_target|schedule|release|create):/)
+      expect(release).not.toContain('pull_request_target')
+      expect(release).not.toMatch(/\n\s+cache:\s/)
+      expect(release.match(/actions\/setup-node@/g)?.length).toBe(release.match(/package-manager-cache: false/g)?.length)
+    })
+
+    it('never checks out or runs anything chosen by an input: only the commit of the event', () => {
+      const checkoutRefs = [...release.matchAll(/uses: actions\/checkout@[^\n]*\n\s+with:\n((?:\s+[a-z-]+:[^\n]*\n)+)/g)].map((m) => m[1])
+      expect(checkoutRefs.length).toBe(2)
+      for (const block of checkoutRefs) {
+        expect(block).toContain('ref: ${{ github.sha }}')
+        expect(block).toContain('persist-credentials: false')
+        expect(block).not.toContain('inputs.')
+      }
+      // The sha input is read only by the guard job, which has no checkout.
+      expect(jobBlock(release, 'build')).not.toContain('inputs.sha')
+      expect(jobBlock(release, 'release')).not.toContain('inputs.sha')
+      expect(jobBlock(release, 'guard')).not.toContain('actions/checkout')
+      expect(jobBlock(release, 'guard')).toContain('INPUT_SHA: ${{ inputs.sha }}')
+    })
+
+    it('pins every action to a full commit hash and keeps write permissions to the authorised job', () => {
+      for (const use of uses) expect(use, use).toMatch(/@[0-9a-f]{40}$/)
+      expect(release).toMatch(/\npermissions:\n {2}contents: read\n/)
+      expect(jobBlock(release, 'guard')).not.toContain('permissions:')
+      expect(jobBlock(release, 'build')).not.toContain('permissions:')
+      const releaseJob = jobBlock(release, 'release')
+      expect(releaseJob).toContain('environment: release')
+      expect(releaseJob).toContain('contents: write')
+      expect(release.match(/contents: write/g)?.length).toBe(1)
+    })
+
+    it('verifies the assets before publishing and only ever drafts: annotated tag, draft, pre-release never Latest', () => {
+      const build = jobBlock(release, 'build')
+      expect(build.indexOf('verify-assets')).toBeGreaterThan(-1)
+      const releaseJob = jobBlock(release, 'release')
+      expect(releaseJob.indexOf('verify-assets')).toBeLessThan(releaseJob.indexOf('gh api "repos/${REPOSITORY}/git/tags"'))
+      expect(releaseJob).toContain('-f type=commit')
+      expect(releaseJob).toContain('--draft')
+      expect(releaseJob).toContain('--latest=false')
+      expect(releaseJob).toContain('--verify-tag')
+      expect(releaseJob).not.toMatch(/--draft=false|gh release (edit|upload)/)
+    })
+
+    it('guard accepts only main, the exact event commit, a valid version and a coherent pre-release flag', () => {
+      expect(runGuard(good).ok).toBe(true)
+      expect(runGuard({ ...good, INPUT_VERSION: '2.0.0', INPUT_PRERELEASE: 'false' }).ok).toBe(true)
+      const bad: Array<[Record<string, string>, RegExp]> = [
+        [{ REF: 'refs/heads/feature' }, /refs\/heads\/main/],
+        [{ REF: 'refs/tags/v1' }, /refs\/heads\/main/],
+        [{ INPUT_SHA: '' }, /40-character/],
+        [{ INPUT_SHA: 'abc' }, /40-character/],
+        [{ INPUT_SHA: 'A'.repeat(40) }, /40-character/],
+        [{ INPUT_SHA: 'b'.repeat(40) }, /not the commit this run started on/],
+        [{ INPUT_VERSION: 'v2.0.0-rc.1' }, /X\.Y\.Z/],
+        [{ INPUT_VERSION: '2.0' }, /X\.Y\.Z/],
+        [{ INPUT_VERSION: '2.0.0-rc.1; echo x' }, /X\.Y\.Z/],
+        [{ INPUT_PRERELEASE: 'false' }, /must be true/],
+        [{ INPUT_VERSION: '2.0.0', INPUT_PRERELEASE: 'true' }, /must be false/]
+      ]
+      for (const [override, message] of bad) {
+        const result = runGuard({ ...good, ...override })
+        expect(result.ok, JSON.stringify(override)).toBe(false)
+        expect(result.out, JSON.stringify(override)).toMatch(message)
+      }
+    })
+  })
+
   it('CodeQL can be started by hand but still skips while the repository is private', () => {
     const codeql = read(`${workflowsDir}/codeql.yml`)
     expect(codeql).toMatch(/\n {2}workflow_dispatch:/)

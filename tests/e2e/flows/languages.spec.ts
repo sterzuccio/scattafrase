@@ -202,7 +202,10 @@ test('French editor imports, edits, exports and reimports two languages', async 
   const id = (key: string) => page.getByTestId(key)
   try {
     await page.goto('/contenuti')
+    // Selecting before hydration is lost: the stored language is re-applied when the app mounts.
+    await page.waitForLoadState('networkidle')
     await id('ui-locale').selectOption('fr')
+    await expect(page.locator('html')).toHaveAttribute('lang','fr')
     await id('content-password').fill(E2E_EDITOR_PASSWORD)
     await id('content-login-submit').click()
     await id('content-tab-transfer').click()

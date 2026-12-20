@@ -3,7 +3,10 @@ name: Release
 # Manual, protected release. There is no tag-push trigger: the only way to make
 # a tag and a draft release is to start this workflow by hand.
 #
-# 1. `build` (read-only token): validates the inputs, checks the commit, runs the full gate,
+# 0. `guard` (no checkout, no candidate code): the run must start from refs/heads/main and the typed `sha`
+#    must be exactly the commit this run was started on (`github.sha`); version and pre-release flag are
+#    checked in the shell. The `sha` input is only a confirmation: nothing is ever checked out from it.
+# 1. `build` (read-only token): checks out `github.sha`, validates the inputs, checks the commit, runs the full gate,
 #    builds the package, the SBOM and SHA256SUMS, and scans them.
 # 2. `release` (environment `release`, needs the owner's approval): re-verifies the assets,
 #    attests them, creates the annotated tag on the exact commit and a DRAFT release.
@@ -39,19 +42,27 @@ env:
 
 jobs:
   # A run started from another ref must fail visibly; a skipped job would look like a green run that did nothing.
+  # This job never checks anything out and never runs code of the candidate: it only compares strings.
   guard:
-    name: Only from main
+    name: Only from main, exact commit
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Require refs/heads/main
+      - name: Require refs/heads/main and the exact commit
         env:
           REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
+          INPUT_SHA: ${{ inputs.sha }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          if [ "${REF}" != "refs/heads/main" ]; then
-            echo "::error::The release workflow must be started from refs/heads/main (started from ${REF}). Nothing was built or released."
-            exit 1
-          fi
+          fail() { echo "::error::$1 Nothing was built or released."; exit 1; }
+          [ "${REF}" = "refs/heads/main" ] || fail "The release workflow must be started from refs/heads/main (started from ${REF})."
+          [[ "${INPUT_SHA}" =~ ^[0-9a-f]{40}$ ]] || fail "The sha input must be a full 40-character lowercase commit hash."
+          [ "${INPUT_SHA}" = "${EVENT_SHA}" ] || fail "The sha input (${INPUT_SHA}) is not the commit this run started on (${EVENT_SHA}); start the run again from the approved commit."
+          [[ "${INPUT_VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || fail "The version input must be X.Y.Z or X.Y.Z-rc.N."
+          if [[ "${INPUT_VERSION}" == *-rc.* ]]; then expected=true; else expected=false; fi
+          [ "${INPUT_PRERELEASE}" = "${expected}" ] || fail "The prerelease flag must be ${expected} for version ${INPUT_VERSION}."
 
   build:
     name: Build and verify
@@ -60,7 +71,7 @@ jobs:
     timeout-minutes: 60
     env:
       VERSION: ${{ inputs.version }}
-      SHA: ${{ inputs.sha }}
+      SHA: ${{ github.sha }}
       PRERELEASE: ${{ inputs.prerelease }}
       DIST_DIR: dist
       VITEST_MAX_WORKERS: '2'
@@ -68,7 +79,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Validate inputs
@@ -136,12 +147,12 @@ jobs:
       id-token: write
     env:
       VERSION: ${{ inputs.version }}
-      SHA: ${{ inputs.sha }}
+      SHA: ${{ github.sha }}
       DIST_DIR: assets
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

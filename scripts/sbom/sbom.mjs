@@ -36,7 +36,7 @@ if (process.argv.includes('--runtime')) {
   const text = `${JSON.stringify(sbom)}\n`
   if (process.argv.includes('--check')) {
     const problems = checkSbom(JSON.parse(readFileSync(target, 'utf8')), lock)
-    if (readFileSync(target, 'utf8') !== text) problems.push(`${target} is not current: run \`npm run sbom\``)
+    if (readFileSync(target, 'utf8') !== text) problems.push(`${target} is not current: regenerate it with \`npm run sbom\` together with the lockfile change (an automated dependency pull request is a proposal: it is not merged as it is, see docs/MAINTAINING.md)`)
     if (problems.length) { console.error(problems.join('\n')); process.exit(1) }
     console.log(`OK ${target}: ${sbom.components.length} components, consistent with package-lock.json`)
   } else {

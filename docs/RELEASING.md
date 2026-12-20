@@ -40,7 +40,7 @@ The `changes` job classifies the changed paths (`scripts/release/ci-changes.mjs`
 ## Running the release
 
 1. In the repository, open Actions, choose **Release** and **Run workflow** on `main`.
-2. Enter `version` (`X.Y.Z` or `X.Y.Z-rc.N`), `sha` (the approved commit) and `prerelease` (true for `-rc.N`, false for `X.Y.Z`).
+2. Enter `version` (`X.Y.Z` or `X.Y.Z-rc.N`), `sha` (the approved commit) and `prerelease` (true for `-rc.N`, false for `X.Y.Z`). The `sha` is only a confirmation: the run always builds the commit it was started on (`github.sha`, the tip of `main` at dispatch time) and a first job without any checkout fails the run if the typed value is different. To release an earlier approved commit, `main` must still point at it.
 3. The `build` job fails closed if any of these is wrong: invalid version, mismatched prerelease flag, a commit that is not on `main` or differs from the checked-out one, a dirty tree, an existing tag, a version mismatch, a failing gate, a failing dataset, SBOM or package check, or a finding in the package scan.
 4. When `build` succeeds, the `release` job waits for approval of the `release` environment. Review the build log, then approve.
 5. The `release` job re-verifies checksums, attests the assets where the repository supports it, creates the annotated tag on the exact commit and creates a **draft** release with three assets:
