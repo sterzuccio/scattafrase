@@ -43,6 +43,10 @@ Close an issue when it is fixed in a release, duplicated, answered, not reproduc
 
 Vulnerabilities are handled through GitHub private vulnerability reporting (see `SECURITY.md`). If one is reported in a public issue, ask the reporter to move it to a private report, hide or remove the public details, and handle it privately. Coordinate disclosure with the reporter before publishing an advisory. Fixes target the latest release.
 
+## Dependency updates
+
+Dependabot opens pull requests for security and version updates. They are **proposals**: the repository keeps a committed SBOM (`docs/sbom/scattafrase.cdx.json`) that must match `package-lock.json`, so a bot pull request that only changes the lockfile fails `sbom:check` on purpose and must not be merged as it is. The maintainers apply the same update with the project's update procedure (install the package version, `npm ci`, `npm run sbom`, the full test gate), publish it through a normal reviewed pull request, and then close the bot pull request with a note pointing to the resulting change. Closing a bot pull request does not stop later updates of the same dependency. Major updates are not proposed automatically.
+
 ## Releases
 
 Version numbers, tags and release notes are decided by the maintainers. Each release notes page should list the fixed issues, so reporters can find the version that resolves their report.

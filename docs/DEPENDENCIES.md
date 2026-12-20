@@ -58,11 +58,15 @@ Il pacchetto di release contiene solo file del progetto: le dipendenze si scaric
 
 ## Audit di sicurezza
 
-Metodo: `npm ci` in modalità strict, poi `npm audit --json` e `npm audit --omit=dev --json`. Il perimetro delle segnalazioni si valuta confrontandole con l'albero realmente presente in `.output/server/node_modules` dopo `npm run build` (48 pacchetti, elencati in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)), perché `nuxt` e i suoi strumenti di build sono dichiarati come dipendenze di produzione.
+Metodo: `npm ci` in modalità strict, poi `npm audit --json` e `npm audit --omit=dev --json`. Il perimetro delle segnalazioni si valuta confrontandole con l'albero realmente presente in `.output/server/node_modules` dopo `npm run build` (49 pacchetti, elencati in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)), perché `nuxt` e i suoi strumenti di build sono dichiarati come dipendenze di produzione.
 
-Risultato al 2026-12-19: **0 critical, 0 high**, 14 moderate, 1 low. Nessuna segnalazione riguarda pacchetti presenti nel server costruito. I residui appartengono alla catena di build (`nuxt`, `nitropack`, `archiver` -> `readdir-glob` -> `minimatch`, `esbuild` del dev server) o alle dipendenze opzionali inerti sotto `canvas`/`spin-wheel`. Sono eseguiti solo da chi costruisce il pacchetto su input del progetto, oppure non sono eseguiti affatto. I numeri cambiano nel tempo perché il database degli advisory cresce: rieseguire l'audit a ogni aggiornamento.
+Risultato al 2026-12-20 (dopo l'aggiornamento compatibile delle dipendenze e i due override descritti sotto): **0 critical, 0 high**, 5 moderate, 0 low (prima: 14 moderate, 1 low). Nessuna segnalazione riguarda pacchetti presenti nel server costruito (49 pacchetti in `.output/server/node_modules`, senza `glob`, `minimatch`, `esbuild`, `canvas`). Le 5 segnalazioni residue sono un'unica catena (`spin-wheel` -> `canvas` opzionale -> `@mapbox/node-pre-gyp` 1.x -> `rimraf` 3 -> `glob` 7.2.3, GHSA-c6wh-w8c3-cv3g): `canvas` è una dipendenza opzionale di `spin-wheel`, il suo script di installazione è negato da `allowScripts` e nessun pacchetto della catena è nel server distribuito né viene eseguito. I numeri cambiano nel tempo perché il database degli advisory cresce: rieseguire l'audit a ogni aggiornamento.
 
-Il comando `npm run dev` avvia `nuxt dev --host 0.0.0.0`: il server di sviluppo non è un perimetro di produzione e non va esposto sulla rete.
+### Override `esbuild` e `readdir-glob` -> `minimatch`
+
+- `esbuild` `^0.28.2` (GHSA-g7r4-m6w7-qqqr, dev server su Windows): `vite`, `unplugin` e gli altri consumatori dichiarano un intervallo che include 0.28 (`^0.27.0 || ^0.28.0` o `*`); `nitropack` usa già 0.28.2. Strumento di sola build/sviluppo, non distribuito.
+- `readdir-glob` -> `minimatch` 11.0.19 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4): `archiver` 8 -> `readdir-glob` 3 dichiara `minimatch` `^10.2.2`, corretto solo dalla 11.x; `readdir-glob` 4 (che richiede 11) non è ancora adottato da `archiver`/`nitropack`. L'override è limitato a `readdir-glob`, usa la stessa API e richiede Node `20 || >=22`. `archiver` serve solo ai preset di deploy zip di Nitro, non alla build `node-server` del progetto. Rimuovere l'override quando `archiver` adotterà `readdir-glob` 4.
+- `glob` 7.2.3 non è corretto con un override: `rimraf` 3 usa l'API a callback di `glob` 7, incompatibile con `glob` >= 9, e l'unico percorso che lo carica è lo script di installazione di `canvas`, negato. Il limite è documentato, non aggirato. Si chiude quando `spin-wheel` abbandona `canvas` o aggiorna `node-pre-gyp`.
 
 ### Catena `tar` e override limitato
 
@@ -76,4 +80,4 @@ Il comando `npm run dev` avvia `nuxt dev --host 0.0.0.0`: il server di sviluppo 
 
 ## SBOM
 
-`docs/sbom/scattafrase.cdx.json` (CycloneDX 1.5, 964 componenti) è generato con `npm run sbom` dal lockfile ed è verificato da `npm run sbom:check` e da `tests/unit/sbom.test.ts`. Dettagli in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). L'SBOM non è incluso nell'archivio di release.
+`docs/sbom/scattafrase.cdx.json` (CycloneDX 1.5, 907 componenti) è generato con `npm run sbom` dal lockfile ed è verificato da `npm run sbom:check` e da `tests/unit/sbom.test.ts`. Dettagli in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). L'SBOM non è incluso nell'archivio di release.

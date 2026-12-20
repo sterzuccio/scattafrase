@@ -54,28 +54,28 @@
     "sbom:check": "node scripts/sbom/sbom.mjs --check"
   },
   "dependencies": {
-    "@fontsource/inter": "5.3.0",
-    "@fontsource/rajdhani": "5.3.0",
-    "@iconify-json/lucide": "1.2.140",
-    "@lucide/vue": "1.52.0",
-    "@nuxt/ui": "4.11.3",
+    "@fontsource/inter": "5.3.2",
+    "@fontsource/rajdhani": "5.3.1",
+    "@iconify-json/lucide": "1.2.167",
+    "@lucide/vue": "1.94.0",
+    "@nuxt/ui": "4.13.3",
     "@nuxtjs/i18n": "10.8.0",
-    "better-sqlite3": "13.0.3",
+    "better-sqlite3": "13.2.0",
     "engine.io": "6.6.13",
     "nuxt": "4.7.1",
-    "qrcode.vue": "3.11.0",
+    "qrcode.vue": "3.11.1",
     "socket.io": "4.8.4",
     "socket.io-client": "4.8.4",
     "spin-wheel": "5.0.2",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0",
+    "@playwright/test": "1.66.0",
     "@types/better-sqlite3": "9.6.0",
-    "@types/node": "^24.0.0",
+    "@types/node": "^24.19.5",
     "typescript": "6.0.3",
-    "vitest": "5.0.3",
-    "vue-tsc": "3.3.12"
+    "vitest": "5.1.2",
+    "vue-tsc": "3.4.3"
   },
   "allowScripts": {
     "better-sqlite3": false,
@@ -87,6 +87,10 @@
   "overrides": {
     "@mapbox/node-pre-gyp": {
       "tar": "8.1.10"
+    },
+    "esbuild": "^0.28.2",
+    "readdir-glob": {
+      "minimatch": "11.0.19"
     }
   },
   "repository": {
