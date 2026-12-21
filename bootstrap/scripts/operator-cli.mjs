@@ -5,7 +5,7 @@
 // the per-OS default in a release installation (./data in a development
 // checkout). See docs/INSTALL.md and docs/OPERATIONS.md.
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { constants as osConstants, homedir, hostname, networkInterfaces, userInfo } from 'node:os'
 import { basename, isAbsolute, join, resolve } from 'node:path'
@@ -187,7 +187,14 @@ async function temporaryServerCheck(resolved) {
     process.stderr.write(output.split('\n').slice(-20).join('\n'))
     throw new CliError(`Verifica di salute non riuscita: ${health ? JSON.stringify(health.body) : 'nessuna risposta da /api/health'}.`)
   }
-  if (inspectServerLock(resolved.dataDir).state !== 'free') throw new CliError('Il server di verifica non ha rilasciato la directory dati alla chiusura.')
+  let lock = inspectServerLock(resolved.dataDir)
+  // Windows has no orderly stop signal: child.kill() ends the process at once and its shutdown hooks never run,
+  // so the lock of the (already dead) verification server stays behind. That lock is ours: remove it.
+  if (windows && lock.state === 'stale' && lock.info?.pid === child.pid) {
+    rmSync(join(resolved.dataDir, '.server.lock'), { force: true })
+    lock = inspectServerLock(resolved.dataDir)
+  }
+  if (lock.state !== 'free') throw new CliError('Il server di verifica non ha rilasciato la directory dati alla chiusura.')
   return health.body
 }
 
@@ -209,7 +216,7 @@ async function check(resolved) {
   if (buildState(appDir) === 'missing') throw new CliError('Build di produzione assente: eseguire bootstrap/install.')
   if (!existsSync(join(resolved.dataDir, 'config.env')) && !process.env.NUXT_SESSION_SECRET) throw new CliError(`Configurazione assente (${join(resolved.dataDir, 'config.env')}): eseguire bootstrap/install.`)
   const body = await temporaryServerCheck(resolved)
-  say(`OK verifica di salute: versione ${body.version}, schema ${body.schemaVersion}, database e migrazioni ok; arresto con SIGTERM pulito.`)
+  say(`OK verifica di salute: versione ${body.version}, schema ${body.schemaVersion}, database e migrazioni ok; ${windows ? 'server di verifica arrestato' : 'arresto con SIGTERM pulito'}.`)
 }
 
 // Keep the command usable even before dependencies have been installed.

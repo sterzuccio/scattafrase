@@ -725,7 +725,7 @@ ScattaFrase è pensato anche per un **Raspberry Pi 4 o Pi 5** con **Raspberry Pi
 
 - Dopo **AVVIA PARTITA** i nuovi ingressi richiedono l’apertura esplicita dell’Host tra due manche.
 - La frase di ogni manche la sceglie il gioco a caso: l'Host non può sceglierla.
-- Con il catalogo V4 scegli **Prossimo in ordine** per passare dal primo al quarto aiuto. In A tempo nove categorie difficili hanno meno di 20 frasi. Riduci il limite o amplia il filtro.
+- Con il catalogo V4 scegli **Prossimo in ordine** per passare dal primo al quarto aiuto. In A tempo un filtro con poche frasi può esaurirsi prima del limite scelto (il catalogo ha almeno 20 frasi per ogni combinazione di categoria e livello). Riduci il limite o amplia il filtro.
 - Le **Manche previste** sono solo un'indicazione sul Board.
 - Imposta separatamente le [lingue dello schermo e delle frasi](#lingue-dello-schermo-e-delle-frasi).
 - Un solo server alla volta può usare la stessa directory dati.
