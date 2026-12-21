@@ -73,7 +73,7 @@ async function callConsonant(page: Page, letter: string): Promise<void> {
 
 const scoreCard = (board: Page, username: string) => board.getByTestId('score-card').filter({ has: board.getByTestId('score-card-name').getByText(username, { exact: true }) })
 
-test('full Classic round: Host config, server spins, consonants, vowel, spoken answers judged by the Host', async ({ browser, baseURL }) => {
+test('[mode:classic][scn:round][scn:vowel][scn:no-leak] full Classic round: Host config, server spins, consonants, vowel, spoken answers judged by the Host', async ({ browser, baseURL }) => {
   // The Shield sector is deactivated for this round: the only sector the server may draw is 500 €.
   const t = await table(browser, baseURL as string, { wheel: 'e2e-bonus', deactivate: ['shield'] })
   const { host, board, stefano, marco } = t

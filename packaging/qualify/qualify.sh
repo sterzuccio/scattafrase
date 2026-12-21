@@ -117,6 +117,8 @@ if [ "$PHASE" = runtime ]; then
   health | grep -q "\"version\":\"$VERSION\"" && record VERSION_METADATA PASS || record VERSION_METADATA FAIL
   MIGRATIONS=("$APP"/database/migrations/[0-9][0-9][0-9][0-9]_*.sql)
   expect SCHEMA_VERSION "$(health | sed -n 's/.*"schemaVersion":\([0-9]*\).*/\1/p')" "${#MIGRATIONS[@]}"
+  # The CLI prints the addresses only after it has seen the server ready (a settle time of about a second).
+  for _ in $(seq 1 50); do grep -q 'Join (giocatori):' "$WORK/start1.log" && break; sleep 0.2; done
   grep -q 'Join (giocatori):' "$WORK/start1.log" && record LAN_URLS "$(sed -n 's/^ *Join (giocatori): *//p' "$WORK/start1.log" | head -1)" || record LAN_URLS FAIL
   CODE="$(curl -sf -X POST -H 'content-type: application/json' "http://127.0.0.1:$PORT/api/games" | sed -n 's/.*"code":"\([A-Z0-9]*\)".*/\1/p')"
   [ -n "$CODE" ] && record GAME_CREATED PASS || fail GAME_CREATED "no code"

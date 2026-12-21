@@ -18,7 +18,7 @@ async function playerPhase(page: Page, value: string): Promise<void> {
 
 const scoreCard = (board: Page, username: string) => board.getByTestId('score-card').filter({ has: board.getByTestId('score-card-name').getByText(username, { exact: true }) })
 
-test('Reveal Rounds: Host reveals, timed cycles with rotation, frozen answer, ERRATA/CORRETTA and fixed prize', async ({ browser, baseURL }) => {
+test('[mode:reveal_rounds][scn:round][scn:no-leak] Reveal Rounds: Host reveals, timed cycles with rotation, frozen answer, ERRATA/CORRETTA and fixed prize', async ({ browser, baseURL }) => {
   const monitor = new ExternalRequestMonitor(baseURL as string)
   const host = await openRole(browser, PHONE, monitor)
   const board = await openRole(browser, TV, monitor)

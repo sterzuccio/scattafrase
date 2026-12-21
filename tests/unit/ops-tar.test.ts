@@ -48,17 +48,17 @@ describe('tar.gz writer and safe reader', () => {
       expect(isSafeArchivePath(path)).toBe(false)
       expect(() => createTarGz([{ path, content: Buffer.alloc(0) }], 0)).toThrow(TarError)
     }
-    expect(() => createTarGz([{ path: 'a', content: Buffer.alloc(0) }, { path: 'a', content: Buffer.alloc(0) }], 0)).toThrow(/duplicate/)
+    expect(() => createTarGz([{ path: 'a', content: Buffer.alloc(0) }, { path: 'a', content: Buffer.alloc(0) }], 0)).toThrow(/duplicato/)
   })
 
   it('refuses traversal, absolute paths, links, devices, pax headers and duplicates when reading', () => {
-    expect(() => readTarGz(archiveOf(rawEntry('../escape.json', '0', Buffer.from('x'))))).toThrow(/unsafe archive path/)
-    expect(() => readTarGz(archiveOf(rawEntry('/etc/passwd', '0', Buffer.from('x'))))).toThrow(/unsafe archive path/)
-    expect(() => readTarGz(archiveOf(rawEntry('content/link.json', '2', Buffer.alloc(0), '/etc/passwd')))).toThrow(/links and special files/)
-    expect(() => readTarGz(archiveOf(rawEntry('content/hard.json', '1', Buffer.alloc(0), 'manifest.json')))).toThrow(/links and special files/)
-    expect(() => readTarGz(archiveOf(rawEntry('dev', '3')))).toThrow(/links and special files/)
-    expect(() => readTarGz(archiveOf(rawEntry('pax', 'x', Buffer.from('30 path=../../etc/passwd\n'))))).toThrow(/links and special files/)
-    expect(() => readTarGz(archiveOf(rawEntry('a.json', '0', Buffer.from('1')), rawEntry('a.json', '0', Buffer.from('2'))))).toThrow(/duplicate/)
+    expect(() => readTarGz(archiveOf(rawEntry('../escape.json', '0', Buffer.from('x'))))).toThrow(/percorso non sicuro/)
+    expect(() => readTarGz(archiveOf(rawEntry('/etc/passwd', '0', Buffer.from('x'))))).toThrow(/percorso non sicuro/)
+    expect(() => readTarGz(archiveOf(rawEntry('content/link.json', '2', Buffer.alloc(0), '/etc/passwd')))).toThrow(/collegamenti e file speciali/)
+    expect(() => readTarGz(archiveOf(rawEntry('content/hard.json', '1', Buffer.alloc(0), 'manifest.json')))).toThrow(/collegamenti e file speciali/)
+    expect(() => readTarGz(archiveOf(rawEntry('dev', '3')))).toThrow(/collegamenti e file speciali/)
+    expect(() => readTarGz(archiveOf(rawEntry('pax', 'x', Buffer.from('30 path=../../etc/passwd\n'))))).toThrow(/collegamenti e file speciali/)
+    expect(() => readTarGz(archiveOf(rawEntry('a.json', '0', Buffer.from('1')), rawEntry('a.json', '0', Buffer.from('2'))))).toThrow(/duplicato/)
   })
 
   it('refuses damaged archives: not gzip, bad checksum, truncated, oversized', () => {
@@ -67,8 +67,14 @@ describe('tar.gz writer and safe reader', () => {
     const badSum = Buffer.from(good)
     badSum[0] = 'b'.charCodeAt(0)
     expect(() => readTarGz(gzipSync(badSum))).toThrow(/checksum/)
-    expect(() => readTarGz(gzipSync(good.subarray(0, 600)))).toThrow(/truncated/)
-    expect(() => readTarGz(gzipSync(good), { maxEntryBytes: 1 })).toThrow(/too large/)
+    expect(() => readTarGz(gzipSync(good.subarray(0, 600)))).toThrow(/troncato/)
+    expect(() => readTarGz(gzipSync(good), { maxEntryBytes: 1 })).toThrow(/troppo grande/)
     expect(() => readTarGz(gzipSync(good), { maxTotalBytes: 1 })).toThrow()
+  })
+
+  it('writes the same gzip operating system byte on every host, so the archive bytes do not depend on where it is packed', () => {
+    const archive = createTarGz([{ path: 'a.txt', content: Buffer.from('x'), mode: 0o644 }], 0)
+    expect(archive[9]).toBe(3)
+    expect(readTarGz(archive)[0]?.path).toBe('a.txt')
   })
 })

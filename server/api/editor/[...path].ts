@@ -2,8 +2,8 @@ import { appendResponseHeader, defineEventHandler, getCookie, getRequestHeader, 
 import { EDITOR_ERROR_MESSAGES } from '../../../shared/content/editor.ts'
 import { getServerRuntime } from '../../lib/context.ts'
 import { EDITOR_SESSION_COOKIE } from '../../lib/editor/auth.ts'
-import { editorBodyLimit, editorCookieHeader, editorPrecheck, runEditorRoute, type EditorRequest, type EditorResponse } from '../../lib/editor/http.ts'
-import { readCappedJson } from '../../lib/lobby/h3.ts'
+import { editorBodyLimit, editorCookieHeader, editorPrecheck, editorTooLarge, runEditorRoute, type EditorRequest, type EditorResponse } from '../../lib/editor/http.ts'
+import { readCappedJsonResult } from '../../lib/lobby/h3.ts'
 
 /**
  * Content editor API: `/api/editor/<operation>`. Checks that need
@@ -31,13 +31,15 @@ export default defineEventHandler(async (event) => {
     if (rejected) response = rejected
     else {
       const limit = editorBodyLimit(request)
-      const body = request.method === 'POST' ? await readCappedJson(event, limit) : undefined
-      response = runEditorRoute(runtime.editor, request, body)
+      const read = request.method === 'POST' ? await readCappedJsonResult(event, limit) : ({ status: 'ok', value: undefined } as const)
+      if (read.status === 'too_large') response = editorTooLarge(request)
+      else response = runEditorRoute(runtime.editor, request, read.status === 'ok' ? read.value : undefined)
     }
   }
   setResponseStatus(event, response.status)
   setResponseHeader(event, 'cache-control', 'no-store')
   setResponseHeader(event, 'x-content-type-options', 'nosniff')
+  if (response.headers) for (const [name, value] of Object.entries(response.headers)) setResponseHeader(event, name, value)
   if (response.setCookie) appendResponseHeader(event, 'set-cookie', editorCookieHeader(response.setCookie))
   if (response.raw) {
     for (const [name, value] of Object.entries(response.raw.headers)) setResponseHeader(event, name, value)

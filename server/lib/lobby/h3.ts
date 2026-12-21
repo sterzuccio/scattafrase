@@ -69,6 +69,55 @@ export async function readCappedJson(event: H3Event, maxBytes: number): Promise<
   }
 }
 
+/** Outcome of reading a capped JSON body, keeping "too large" apart from "unreadable". */
+export type CappedJsonResult = { status: 'ok'; value: unknown } | { status: 'too_large' } | { status: 'unreadable' }
+
+/**
+ * Like `readCappedJson`, but tells an oversized body from a malformed one so
+ * the caller can answer 413 with the limit. An oversized body is never read
+ * further and the request is not destroyed (the response must still reach the
+ * client): the caller answers with `connection: close`.
+ */
+export async function readCappedJsonResult(event: H3Event, maxBytes: number): Promise<CappedJsonResult> {
+  const declared = Number(getRequestHeader(event, 'content-length') ?? '0')
+  if (!Number.isFinite(declared)) return { status: 'unreadable' }
+  if (declared > maxBytes) return { status: 'too_large' }
+  const request = event.node.req
+  return await new Promise<CappedJsonResult>((resolve) => {
+    const chunks: Buffer[] = []
+    let size = 0
+    const done = (result: CappedJsonResult) => {
+      request.off('data', onData)
+      request.off('end', onEnd)
+      request.off('error', onError)
+      request.off('aborted', onError)
+      resolve(result)
+    }
+    const onData = (chunk: Buffer) => {
+      size += chunk.length
+      if (size > maxBytes) {
+        request.pause()
+        done({ status: 'too_large' })
+        return
+      }
+      chunks.push(chunk)
+    }
+    const onEnd = () => {
+      try {
+        const text = Buffer.concat(chunks).toString('utf8')
+        done(text === '' ? { status: 'unreadable' } : { status: 'ok', value: JSON.parse(text) as unknown })
+      } catch {
+        done({ status: 'unreadable' })
+      }
+    }
+    const onError = () => done({ status: 'unreadable' })
+    request.on('data', onData)
+    request.on('end', onEnd)
+    request.on('error', onError)
+    request.on('aborted', onError)
+  })
+}
+
 /** Runs a bootstrap handler, or answers 503 NOT_READY when the runtime is unavailable. */
 export function withLobby<T>(
   event: H3Event,

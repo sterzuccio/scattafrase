@@ -4,7 +4,7 @@
 
 [Presentación](README.md) · [Instalación](INSTALL.md) · [Copias y actualizaciones](OPERATIONS.md) · [Presentación en italiano](../../README.md)
 
-Versión **2.0.0-rc.1**
+Versión **2.0.0-rc.2**
 
 ## Tu primera ronda
 
@@ -144,3 +144,11 @@ Para instalación, arranque, puerto ocupado o carpeta de datos, consulta [INSTAL
 ## Glosario
 
 **Anfitrión (Host)**: quien dirige la partida; ve la solución y juzga las respuestas. **Tablero (Board)**: la pantalla de solo lectura en el televisor. **Jugador (Player)**: quien juega desde su teléfono. **Servidor**: el ordenador o Raspberry Pi que ejecuta ScattaFrase. **Vestíbulo (Lobby)**: la fase previa al inicio en la que entran los jugadores. **Código de partida**: los 6 caracteres que se muestran con el QR. **Manga**: una frase en un modo. **Carpeta de datos**: la carpeta del servidor con partidas, contenidos, configuración y copias de seguridad.
+
+## ¿Cuántos jugadores?
+
+ScattaFrase no impone un número máximo de jugadores. Se probaron de 2 a 32 jugadores en el mismo ordenador (y una partida continua de 30 minutos con 16 jugadores, sin pérdidas ni ralentizaciones): el servidor lo soporta sin dificultad.
+
+El límite práctico es el Tablero: en una televisión Full HD los nombres siguen legibles hasta **16 jugadores** (recomendado); de 17 a 20 se abrevian y por encima de 20 el Tablero deja de ser legible (en pantallas 4K caben unos 20).
+
+La entrada tiene un límite por dirección de red: 40 de golpe y luego 1 por segundo. Los teléfonos tras el mismo router o repetidor cuentan como una sola dirección, así que un grupo numeroso puede tener que esperar unos segundos. Las pruebas se hicieron en el propio ordenador, no con teléfonos reales por Wi-Fi: una red débil o saturada puede ralentizar los teléfonos aunque el servidor esté libre.

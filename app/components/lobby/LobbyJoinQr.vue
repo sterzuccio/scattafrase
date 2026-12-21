@@ -11,7 +11,16 @@ withDefaults(defineProps<{ url: string; size?: number }>(), { size: 240 })
 </script>
 
 <template>
-  <div class="rounded-[var(--sf-radius-md)] bg-white p-3" role="img" :aria-label="$t('boardView.qrLink', { url })" data-testid="join-qr" :data-qr-value="url">
+  <div class="sf-join-qr max-w-full rounded-[var(--sf-radius-md)] bg-white p-3" role="img" :aria-label="$t('boardView.qrLink', { url })" data-testid="join-qr" :data-qr-value="url">
     <QrcodeSvg :value="url" :size="size" level="M" :margin="0" background="#ffffff" foreground="#000000" aria-hidden="true" />
   </div>
 </template>
+
+<style scoped>
+/* On very narrow screens the code shrinks with its container instead of overflowing the page. */
+.sf-join-qr :deep(svg) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+</style>

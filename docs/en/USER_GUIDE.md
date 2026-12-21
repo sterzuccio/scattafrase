@@ -4,7 +4,7 @@
 
 [Overview](README.md) · [Installation](INSTALL.md) · [Backups and updates](OPERATIONS.md) · [Italian README](../../README.md)
 
-Version **2.0.0-rc.1**
+Version **2.0.0-rc.2**
 
 ## Play your first round
 
@@ -144,3 +144,11 @@ For installation, start-up, busy port and data folder problems see [INSTALL.md](
 ## Glossary
 
 **Host**: whoever runs the game; sees the solution and judges answers. **Board**: the read-only TV display. **Player**: someone playing from their phone. **Server**: the computer or Raspberry Pi running ScattaFrase. **Lobby**: the phase before the start where players join. **Game code**: the 6 characters shown with the QR. **Round**: one phrase in one mode. **Data folder**: the server folder holding games, content, settings and backups.
+
+## How many players?
+
+ScattaFrase does not enforce a maximum number of players. 2 to 32 players were tried on the same computer (plus a continuous 30-minute game with 16 players, with no losses or slowdowns): the server copes easily.
+
+The practical limit is the Board: on a Full HD TV names stay readable up to **16 players** (recommended); from 17 to 20 names are shortened and above 20 the Board is no longer readable (on 4K screens about 20 fit).
+
+Joining has a per-network-address limit: 40 at once, then 1 per second. Phones behind the same router, extender or shared network count as one address, so a large group may have to wait a few seconds. The tests ran on the computer itself, not with real phones on Wi-Fi: a weak or crowded network can slow phones down even when the server is idle.
