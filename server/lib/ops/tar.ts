@@ -37,13 +37,13 @@ export function isSafeArchivePath(path: string): boolean {
 
 function writeString(header: Buffer, value: string, offset: number, length: number): void {
   const bytes = Buffer.from(value, 'utf8')
-  if (bytes.length > length) throw new TarError(`tar field too long: ${value}`)
+  if (bytes.length > length) throw new TarError(`campo tar troppo lungo: ${value}`)
   bytes.copy(header, offset)
 }
 
 function writeOctal(header: Buffer, value: number, offset: number, length: number): void {
   const text = value.toString(8).padStart(length - 1, '0')
-  if (text.length > length - 1) throw new TarError('tar numeric field overflow')
+  if (text.length > length - 1) throw new TarError('campo numerico tar fuori limite')
   header.write(`${text}\0`, offset, length, 'ascii')
 }
 
@@ -55,7 +55,7 @@ function splitPath(path: string): { name: string; prefix: string } {
     const name = path.slice(index + 1)
     if (Buffer.byteLength(prefix) <= 155 && Buffer.byteLength(name) <= 100) return { name, prefix }
   }
-  throw new TarError(`path too long for ustar: ${path}`)
+  throw new TarError(`percorso troppo lungo per ustar: ${path}`)
 }
 
 /** Deterministic `.tar.gz` of regular files. */
@@ -63,8 +63,8 @@ export function createTarGz(entries: readonly TarEntry[], mtimeSeconds: number):
   const seen = new Set<string>()
   const blocks: Buffer[] = []
   for (const entry of entries) {
-    if (!isSafeArchivePath(entry.path)) throw new TarError(`unsafe archive path: ${entry.path}`)
-    if (seen.has(entry.path)) throw new TarError(`duplicate archive path: ${entry.path}`)
+    if (!isSafeArchivePath(entry.path)) throw new TarError(`percorso non sicuro nell'archivio: ${entry.path}`)
+    if (seen.has(entry.path)) throw new TarError(`percorso duplicato nell'archivio: ${entry.path}`)
     seen.add(entry.path)
     const header = Buffer.alloc(BLOCK)
     const { name, prefix } = splitPath(entry.path)
@@ -87,7 +87,11 @@ export function createTarGz(entries: readonly TarEntry[], mtimeSeconds: number):
     if (padding > 0) blocks.push(Buffer.alloc(padding))
   }
   blocks.push(Buffer.alloc(BLOCK * 2))
-  return gzipSync(Buffer.concat(blocks), { level: 9 })
+  const gz = gzipSync(Buffer.concat(blocks), { level: 9 })
+  // Node writes the host operating system into byte 9 of the gzip header (3 on Linux, 19 on macOS): fix it to 3 (Unix) so that the
+  // same commit yields the same archive bytes whichever system packs it.
+  gz[9] = 3
+  return gz
 }
 
 function readString(block: Buffer, offset: number, length: number): string {
@@ -99,7 +103,7 @@ function readString(block: Buffer, offset: number, length: number): string {
 function readOctal(block: Buffer, offset: number, length: number): number {
   const text = readString(block, offset, length).trim()
   if (text === '') return 0
-  if (!/^[0-7]+$/.test(text)) throw new TarError('invalid numeric field in archive')
+  if (!/^[0-7]+$/.test(text)) throw new TarError('campo numerico non valido nell\'archivio')
   return Number.parseInt(text, 8)
 }
 
@@ -112,19 +116,19 @@ export function readTarGz(archive: Buffer, limits: ReadLimits = {}): TarEntry[] 
   try {
     tar = gunzipSync(archive, { maxOutputLength: maxTotal + 1024 * 1024 })
   } catch {
-    throw new TarError('archive is not a valid gzip file or is too large')
+    throw new TarError('l\'archivio non è un file gzip valido o è troppo grande')
   }
   const entries: TarEntry[] = []
   const seen = new Set<string>()
   let offset = 0
   let total = 0
   for (;;) {
-    if (offset + BLOCK > tar.length) throw new TarError('archive is truncated')
+    if (offset + BLOCK > tar.length) throw new TarError('archivio troncato')
     const header = tar.subarray(offset, offset + BLOCK)
     if (header.every((byte) => byte === 0)) break
     let sum = 0
     for (let index = 0; index < BLOCK; index++) sum += index >= 148 && index < 156 ? 0x20 : (header[index] as number)
-    if (readOctal(header, 148, 8) !== sum) throw new TarError('archive header checksum mismatch')
+    if (readOctal(header, 148, 8) !== sum) throw new TarError('checksum dell\'intestazione non corrispondente (header checksum mismatch)')
     const type = String.fromCharCode(header[156] as number)
     const name = readString(header, 0, 100)
     const prefix = readString(header, 345, 155)
@@ -133,21 +137,21 @@ export function readTarGz(archive: Buffer, limits: ReadLimits = {}): TarEntry[] 
     offset += BLOCK
     if (type === '5') {
       const dir = path.replace(/\/$/, '')
-      if (!isSafeArchivePath(dir)) throw new TarError(`unsafe archive path: ${quote(path)}`)
-      if (size !== 0) throw new TarError('directory entry with data')
+      if (!isSafeArchivePath(dir)) throw new TarError(`percorso non sicuro nell'archivio: ${quote(path)}`)
+      if (size !== 0) throw new TarError('voce di directory con dati')
       continue
     }
-    if (type !== '0' && type !== '\0') throw new TarError(`unsupported archive entry type ${JSON.stringify(type)} for ${quote(path)} (links and special files are refused)`)
-    if (!isSafeArchivePath(path)) throw new TarError(`unsafe archive path: ${quote(path)}`)
-    if (seen.has(path)) throw new TarError(`duplicate archive path: ${quote(path)}`)
+    if (type !== '0' && type !== '\0') throw new TarError(`tipo di voce non supportato ${JSON.stringify(type)} per ${quote(path)} (collegamenti e file speciali sono rifiutati)`)
+    if (!isSafeArchivePath(path)) throw new TarError(`percorso non sicuro nell'archivio: ${quote(path)}`)
+    if (seen.has(path)) throw new TarError(`percorso duplicato nell'archivio: ${quote(path)}`)
     seen.add(path)
-    if (limits.maxEntryBytes !== undefined && size > limits.maxEntryBytes) throw new TarError(`archive entry too large: ${quote(path)}`)
+    if (limits.maxEntryBytes !== undefined && size > limits.maxEntryBytes) throw new TarError(`voce dell'archivio troppo grande: ${quote(path)}`)
     total += size
-    if (total > maxTotal) throw new TarError('archive content too large')
-    if (offset + size > tar.length) throw new TarError('archive is truncated')
+    if (total > maxTotal) throw new TarError('contenuto dell\'archivio troppo grande')
+    if (offset + size > tar.length) throw new TarError('archivio troncato')
     entries.push({ path, content: Buffer.from(tar.subarray(offset, offset + size)), mode: readOctal(header, 100, 8) })
     offset += size + ((BLOCK - (size % BLOCK)) % BLOCK)
-    if (limits.maxEntries !== undefined && entries.length > limits.maxEntries) throw new TarError('too many archive entries')
+    if (limits.maxEntries !== undefined && entries.length > limits.maxEntries) throw new TarError('troppe voci nell\'archivio')
   }
   return entries
 }

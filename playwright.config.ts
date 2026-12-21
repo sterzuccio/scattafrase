@@ -1,8 +1,45 @@
+import { spawnSync } from 'node:child_process'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 import { E2E_EDITOR_PASSWORD, lockedPort as configuredLockedPort } from './tests/e2e/support/editor-env'
+
+// E2E_TARGET=source (default): the production build of this checkout (.output).
+// E2E_TARGET=package: an installed official package (E2E_PACKAGE_DIR=<absolute dir>), started through
+// its own operator CLI; the tests always come from this checkout. See tests/e2e/README.md.
+const target = process.env.E2E_TARGET === 'package' ? 'package' : 'source'
+if (process.env.E2E_TARGET && !['source', 'package'].includes(process.env.E2E_TARGET)) throw new Error(`E2E_TARGET must be "source" or "package", got "${process.env.E2E_TARGET}"`)
+if (target === 'package') {
+  if (!process.env.E2E_PACKAGE_DIR) throw new Error('E2E_TARGET=package needs E2E_PACKAGE_DIR=<absolute directory of an installed official package>')
+  // The package database is <data dir>/scattafrase.sqlite (a release refuses SCATTAFRASE_DB).
+  process.env.E2E_DB_FILE ??= 'scattafrase.sqlite'
+}
+
+/**
+ * Two free loopback ports, chosen once by the runner and inherited by the workers (package mode):
+ * random OS-assigned ports, or the first free ones of E2E_PORT_RANGE=<from>-<to> (e.g. 3560-3579).
+ */
+function freePorts(): [number, number] {
+  const script = `const n=require('node:net');const range=(process.env.E2E_PORT_RANGE||'').split('-').map(Number);
+const free=(p)=>new Promise((ok)=>{const s=n.createServer();s.once('error',()=>ok(false));s.listen(p,'127.0.0.1',()=>s.close(()=>ok(true)))});
+(async()=>{const found=[];
+if(range.length===2){for(let p=range[0];p<=range[1]&&found.length<2;p++)if(await free(p))found.push(p)}
+else{const a=n.createServer(),b=n.createServer();await new Promise((ok)=>a.listen(0,'127.0.0.1',()=>b.listen(0,'127.0.0.1',ok)));found.push(a.address().port,b.address().port);a.close();b.close()}
+console.log(found.join(' '))})()`
+  const [first, second] = spawnSync(process.execPath, ['-e', script], { encoding: 'utf8' }).stdout.trim().split(' ').map(Number)
+  if (!first || !second) throw new Error('No free loopback ports found (E2E_PORT_RANGE?)')
+  return [first, second]
+}
+if (target === 'package' && !process.env.E2E_PORT) {
+  const [main, locked] = freePorts()
+  process.env.E2E_PORT = String(main)
+  process.env.E2E_LOCKED_PORT ??= String(locked)
+}
+if (!process.env.TEST_WORKER_INDEX && !process.env.E2E_BANNER_PRINTED) {
+  process.env.E2E_BANNER_PRINTED = '1'
+  console.log(`[e2e] ${target === 'package' ? `RELEASE_PACKAGE_E2E (package ${process.env.E2E_PACKAGE_DIR})` : 'SOURCE_E2E (this checkout .output)'}`)
+}
 
 const port = Number(process.env.E2E_PORT ?? 3210)
 const baseURL = `http://127.0.0.1:${port}`
@@ -28,7 +65,13 @@ export default defineConfig({
   ...(process.env.E2E_WORKERS ? { workers: Number(process.env.E2E_WORKERS) } : {}),
   forbidOnly: !!process.env.CI,
   retries: 0,
-  reporter: process.env.CI ? 'line' : 'list',
+  reporter: [
+    [process.env.CI ? 'line' : 'list'],
+    // E2E_JSON=<file>: JSON report for tests/e2e/support/matrix.mjs.
+    ...(process.env.E2E_JSON ? [['json', { outputFile: process.env.E2E_JSON }] as ['json', { outputFile: string }]] : [])
+  ],
+  // The report says which target produced it (SOURCE_E2E or RELEASE_PACKAGE_E2E).
+  metadata: { e2eTarget: target === 'package' ? 'RELEASE_PACKAGE_E2E' : 'SOURCE_E2E', ...(target === 'package' ? { packageDir: process.env.E2E_PACKAGE_DIR } : {}) },
   use: {
     baseURL,
     trace: 'retain-on-failure'

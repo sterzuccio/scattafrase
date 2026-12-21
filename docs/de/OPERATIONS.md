@@ -29,7 +29,7 @@ npm run backup:verify -- BACKUP_ID
 
 Auch im laufenden Betrieb entsteht eine konsistente und geprüfte SQLite-Kopie einschließlich Rundenplänen ab Schema 11, verwalteten Inhalten, Editormetadaten und Inhaltssicherungen. Ein Manifest enthält Versionen und Prüfsummen. `config.env`, Sperren, temporäre Dateien und frühere Vollsicherungen bleiben außen vor. Verwahre die Geheimnisse getrennt. Bleibt ein Speichervorgang des Editors trotz Wiederholungen offen, starte den Server vor dem nächsten Versuch neu.
 
-Kopiere wichtige Archive aus `backups/data/` **mit der passenden `.sha256`** auf einen geschützten externen Speicher. Dateinamen beginnen mit `scattafrase-data-` und enthalten eine UTC-Kennung sowie den Anlass. Die letzten zehn Sicherungen der Typen `manual` und `pre-restore` bleiben erhalten. `pre-migration` wird nie automatisch gelöscht. Scheitert eine vorgeschriebene Sicherung, wird die Migration blockiert.
+Kopiere wichtige Archive aus `backups/data/` **mit der passenden `.sha256`** auf einen geschützten externen Speicher. Dateinamen beginnen mit `scattafrase-data-` und enthalten eine UTC-Kennung sowie den Anlass. Die Aufbewahrung gilt je Typ: die letzten zehn `manual`- und getrennt davon die letzten zehn `pre-restore`-Sicherungen bleiben erhalten; zehn manuelle Sicherungen löschen also nie eine `pre-restore`-Sicherung, ein Typ unter dem Limit verliert nichts, und es wird nur beim Anlegen einer neuen Sicherung desselben Typs bereinigt. `pre-migration` wird nie automatisch gelöscht. Scheitert eine vorgeschriebene Sicherung, wird die Migration blockiert.
 
 ## 3. Wiederherstellung bei gestopptem Server
 
@@ -45,11 +45,15 @@ npm run restore -- BACKUP_ID --yes
 
 Das Werkzeug prüft Prüfsummen, sichere Pfade, Linkfreiheit, Manifest, Datenbank und Schema. Verschiebe gemeldete Fremddateien aus den verwalteten Ordnern. Ein neueres Schema benötigt eine neuere Anwendung. Ältere Schemata werden beim nächsten Start migriert. Eine Sicherung vom Typ `pre-restore` schützt den bisherigen Zustand. `config.env` bleibt erhalten. Installiere auf einem neuen Rechner zuerst die Anwendung, übertrage Archiv und Prüfsumme, stelle per Pfad wieder her und starte.
 
-Die Wiederherstellung verschiebt Dateien schrittweise. Behebe bei `rolled back, the data is unchanged` Platz- oder Rechteprobleme und versuche es erneut. Nach Stromausfall oder `could not be fully rolled back` blockiert `.restore-in-progress` Start, Sicherung, Installation und Migration. Lass die Markierung stehen und stelle bei gestopptem Server das ursprüngliche Archiv oder die ausdrücklich genannte `pre-restore`-Sicherung erneut her. Eine erfolgreiche Wiederherstellung entfernt die Markierung.
+Die Wiederherstellung verschiebt Dateien schrittweise. Behebe bei `annullato (rolled back): i dati sono invariati` Platz- oder Rechteprobleme und versuche es erneut. Nach Stromausfall oder `could not be fully rolled back` blockiert `.restore-in-progress` Start, Sicherung, Installation und Migration. Lass die Markierung stehen und stelle bei gestopptem Server das ursprüngliche Archiv oder die ausdrücklich genannte `pre-restore`-Sicherung erneut her. Eine erfolgreiche Wiederherstellung entfernt die Markierung und löscht automatisch die Reste der unterbrochenen (`.restore-staging-*`, `.restore-previous-*`, `.restore-*.sqlite`, nur exakte Namen, jede Löschung wird protokolliert); `.restore-previous-*` bleibt, wenn die genannte `pre-restore`-Sicherung nicht prüfbar ist.
 
 ## 4. Aktualisieren
 
 Erstelle eine Sicherung und kopiere Archiv und Prüfsumme auf einen externen Speicher. Stoppe den Server. Entpacke die neue Version neben der alten. Folge der [Installation](INSTALL.md) mit **demselben Datenordner**. Sichere auch `pre-migration` extern. Starte die neue Version, führe `npm run check` aus und erzeuge gegebenenfalls die Dienstdatei neu.
+
+### Von 2.0.0-rc.1 auf 2.0.0-rc.2
+
+Das Datenbankschema ändert sich nicht (12): das Update wendet keine Migration an und erstellt daher keine `pre-migration`-Sicherung. Folge dem Verfahren oben; die Installation meldet „keine Migration anzuwenden“ und lässt `config.env`, Sitzungen, Spiele sowie eigene Sätze und Räder unberührt. Unter Windows braucht rc.2 kein `--no-check` mehr. Um zur rc.1 zurückzukehren, starte die rc.1 aus ihrem Ordner auf demselben Datenverzeichnis (möglich, weil das Schema gleich ist; Änderungen mit der rc.2 bleiben) oder stelle die vor dem Update erstellte Sicherung mit `npm run restore -- <Sicherung> --yes` aus dem rc.1-Ordner wieder her. Ein Datenbank-Downgrade ist weder vorgesehen noch zugesagt: der sichere Weg zurück ist immer das Wiederherstellen einer Sicherung.
 
 ## 5. Zur alten Version zurückkehren
 
@@ -91,4 +95,4 @@ Stoppe den Server und verschiebe den gesamten Ordner einschließlich `config.env
 
 ## Aktualisieren mit eigenem Katalog
 
-Sichere und exportiere deinen eigenen Katalog vor dem Update. Importiere die Dateien aus `examples/phrases/it` einzeln nach Schwierigkeitsgrad. Prüfe Konflikte und behalte vorhandene Einträge, damit deine Änderungen erhalten bleiben.
+Sichere und exportiere deinen eigenen Katalog vor dem Update. Importiere die Dateien aus `examples/phrases/it` einzeln nach Schwierigkeitsgrad. Prüfe Konflikte und behalte vorhandene Einträge, damit deine Änderungen erhalten bleiben. Eine Importdatei darf höchstens 4 MB groß sein (der vollständige Katalog mit etwa 2,6 MB passt); größere Dateien werden mit HTTP 413 `IMPORT_TOO_LARGE` abgelehnt. Nach fünf falschen Passwörtern erlaubt der Editor alle 30 Sekunden einen Versuch pro Adresse und nennt die echte Wartezeit (`Retry-After`).

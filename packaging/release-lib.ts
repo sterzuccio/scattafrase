@@ -54,6 +54,89 @@ export function selectReleasePaths(paths: readonly string[], manifest: ReleaseMa
   return selected
 }
 
+export type ScriptVerdict = { name: string; reason: string }
+
+type LockFile = { packages?: Record<string, { dev?: boolean; bin?: string | Record<string, string> }> }
+type PackageJson = { scripts?: Record<string, string>; devDependencies?: Record<string, string>; [key: string]: unknown }
+
+const SCRIPT_SEPARATOR = /&&|\|\||;|\|/
+const FILE_LIKE = /\.(?:mjs|cjs|js|ts|json)$/
+
+/** Executables that exist only through devDependencies: bin names of lockfile packages flagged `dev` and not also provided by a production package. */
+export function devOnlyBinaries(lock: LockFile): Set<string> {
+  const dev = new Set<string>()
+  const prod = new Set<string>()
+  for (const [path, entry] of Object.entries(lock.packages ?? {})) {
+    if (path === '' || !entry.bin) continue
+    const names = typeof entry.bin === 'string' ? [path.split('node_modules/').at(-1) as string] : Object.keys(entry.bin)
+    for (const name of names) (entry.dev ? dev : prod).add(name)
+  }
+  for (const name of prod) dev.delete(name)
+  return dev
+}
+
+/**
+ * Which package.json scripts work in the shipped tree. A script is dropped
+ * when it names a file that is not shipped (build output under `.output/`
+ * excepted), runs an executable that only a devDependency provides, runs
+ * `nuxt typecheck` while vue-tsc is a devDependency, or runs an `npm run`
+ * script that was itself dropped. Computed from the package list and the
+ * lockfile, never from a hard-coded list of names.
+ */
+export function analyzeShippedScripts(pkg: PackageJson, shipped: ReadonlySet<string>, lock: LockFile): { keep: string[]; dropped: ScriptVerdict[] } {
+  const devBins = devOnlyBinaries(lock)
+  const exists = (path: string) => {
+    const clean = path.replace(/^\.\//, '').replace(/\/$/, '')
+    return clean.startsWith('.output/') || shipped.has(clean) || [...shipped].some((file) => file.startsWith(`${clean}/`))
+  }
+  const scripts = pkg.scripts ?? {}
+  const dropped = new Map<string, string>()
+  const reasonFor = (command: string): string | null => {
+    for (const segment of command.split(SCRIPT_SEPARATOR)) {
+      const tokens = segment.trim().split(/\s+/).filter(Boolean)
+      while (tokens[0] && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[0])) tokens.shift()
+      const [bin, ...args] = tokens
+      if (!bin) continue
+      if (devBins.has(bin)) return `runs ${bin}, provided only by a devDependency`
+      if (bin === 'nuxt' && args[0] === 'typecheck' && pkg.devDependencies?.['vue-tsc']) return 'nuxt typecheck needs vue-tsc (devDependency)'
+      if (bin === 'npm' && args[0] === 'run' && args[1] && dropped.has(args[1])) return `runs dropped script ${args[1]}`
+      for (const token of args) {
+        if (token.startsWith('-') || token.startsWith('$')) continue
+        if ((token.includes('/') || FILE_LIKE.test(token)) && !exists(token)) return `references ${token}, which is not shipped`
+      }
+    }
+    return null
+  }
+  for (let changed = true; changed; ) {
+    changed = false
+    for (const [name, command] of Object.entries(scripts)) {
+      if (dropped.has(name)) continue
+      const reason = reasonFor(command)
+      if (reason) {
+        dropped.set(name, reason)
+        changed = true
+      }
+    }
+  }
+  return { keep: Object.keys(scripts).filter((name) => !dropped.has(name)), dropped: [...dropped].map(([name, reason]) => ({ name, reason })) }
+}
+
+/**
+ * package.json for the release archive: same file with the scripts that cannot
+ * work in the shipped tree removed. Name, version and every dependency field
+ * are untouched, so `npm ci`, the lockfile root check and the SBOM (which
+ * lists dependencies, not scripts) stay consistent. RELEASE.json hashes the
+ * shipped bytes.
+ */
+export function shipPackageJson(content: Buffer, shipped: ReadonlySet<string>, lock: LockFile): { content: Buffer; dropped: ScriptVerdict[] } {
+  const pkg = JSON.parse(content.toString('utf8')) as PackageJson
+  const { keep, dropped } = analyzeShippedScripts(pkg, shipped, lock)
+  if (dropped.length === 0) return { content, dropped }
+  const scripts = pkg.scripts as Record<string, string>
+  pkg.scripts = Object.fromEntries(keep.map((name) => [name, scripts[name] as string]))
+  return { content: Buffer.from(`${JSON.stringify(pkg, null, 2)}\n`), dropped }
+}
+
 export type GitArchiveFile = { path: string; content: Buffer; executable: boolean }
 
 const octal = (field: Buffer) => Number.parseInt(field.toString('ascii').replace(/\0.*$/s, '').trim() || '0', 8)
@@ -268,6 +351,9 @@ export function verifyReleaseArchive(archive: Buffer, input: { name: string; sum
   }
   const pkg = byPath.get('package.json')
   if (!pkg || (JSON.parse(pkg.content.toString('utf8')) as { version?: string }).version !== info.appVersion) throw new ReleaseError('package.json version does not match the release.')
+  const lockEntry = byPath.get('package-lock.json')
+  const dangling = analyzeShippedScripts(JSON.parse(pkg.content.toString('utf8')) as PackageJson, new Set(byPath.keys()), lockEntry ? (JSON.parse(lockEntry.content.toString('utf8')) as LockFile) : {}).dropped
+  if (dangling.length > 0) throw new ReleaseError(`package.json scripts that cannot work in the shipped tree: ${dangling.map((item) => `${item.name} (${item.reason})`).join('; ')}`)
   const missing = input.manifest.required.filter((path) => !byPath.has(path))
   if (missing.length > 0) throw new ReleaseError(`Required release files missing: ${missing.join(', ')}`)
   const outside = files.filter((entry) => !input.manifest.include.some((rule) => matches(entry.path, rule)) || input.manifest.exclude.some((rule) => matches(entry.path, rule)))

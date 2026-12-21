@@ -16,7 +16,7 @@ async function transfer(target: Page, host: Page, code: string, role: 'host' | '
   await target.getByText('Completa trasferimento',{exact:true}).click()
 }
 
-test('Continuity across pause, device transfers and an intermission admission', async ({ browser }) => {
+test('[mode:classic][scn:resume] Continuity across pause, device transfers and an intermission admission', async ({ browser }) => {
   const roles = await Promise.all([PHONE,PHONE,TV,PHONE,PHONE,PHONE].map(size=>openRole(browser,size)))
   try {
     const [old,player,board,h,p,guest] = roles.map(r=>r.page) as [Page,Page,Page,Page,Page,Page]

@@ -143,6 +143,7 @@ export async function startLobbyTestServer(options: {
       const editorResponse = handleEditorRequest(runtime.editor, editorRequest, raw === '' ? undefined : body)
       const editorHeaders: Record<string, string> = { 'content-type': 'application/json', 'cache-control': 'no-store' }
       if (editorResponse.setCookie) editorHeaders['set-cookie'] = editorCookieHeader(editorResponse.setCookie)
+      Object.assign(editorHeaders, editorResponse.headers)
       if (editorResponse.raw) {
         res.writeHead(editorResponse.status, { ...editorHeaders, ...editorResponse.raw.headers }).end(editorResponse.raw.text)
         return

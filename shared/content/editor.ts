@@ -334,6 +334,8 @@ export const EDITOR_ERROR_CODES = [
   'INVALID_PAYLOAD',
   'FORBIDDEN_ORIGIN',
   'RATE_LIMITED',
+  'PAYLOAD_TOO_LARGE',
+  'IMPORT_TOO_LARGE',
   'NOT_READY',
   'INTERNAL_ERROR',
   'EDITOR_LOCKED',
@@ -360,7 +362,9 @@ export type EditorErrorCode = (typeof EDITOR_ERROR_CODES)[number]
 export const EDITOR_ERROR_MESSAGES: Record<EditorErrorCode, string> = {
   INVALID_PAYLOAD: 'Richiesta non valida.',
   FORBIDDEN_ORIGIN: 'Origine della richiesta non consentita.',
-  RATE_LIMITED: 'Troppe richieste: attendi qualche secondo e riprova.',
+  RATE_LIMITED: 'Troppe richieste: attendi fino a 30 secondi e riprova.',
+  PAYLOAD_TOO_LARGE: 'Richiesta troppo grande: il limite è 64 KB.',
+  IMPORT_TOO_LARGE: 'File troppo grande: il limite per un import è 4 MB.',
   NOT_READY: 'Server non pronto: riprova tra poco.',
   INTERNAL_ERROR: 'Errore interno del server.',
   EDITOR_LOCKED: "Inserisci la password dell'editor.",
@@ -383,4 +387,14 @@ export const EDITOR_ERROR_MESSAGES: Record<EditorErrorCode, string> = {
   BACKUP_INVALID: 'Backup non valido o danneggiato: ripristino rifiutato.'
 }
 
-export type EditorErrorBody = { error: { code: EditorErrorCode; message: string; issues?: FieldIssue[] } }
+export type EditorErrorBody = {
+  error: {
+    code: EditorErrorCode
+    message: string
+    issues?: FieldIssue[]
+    /** RATE_LIMITED: seconds until the next attempt is accepted (also the Retry-After header). */
+    retryAfterSeconds?: number
+    /** PAYLOAD_TOO_LARGE / IMPORT_TOO_LARGE: the body limit in bytes. */
+    limitBytes?: number
+  }
+}

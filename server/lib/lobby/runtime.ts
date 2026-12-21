@@ -1,7 +1,7 @@
 import { createTransfers } from './transfers.ts'
 import { gameControls } from '../game/controls.ts'
 import { createDirector } from '../game/automatic.ts'
-import { lanIPv4Candidates, readInterfaces } from './public-url.ts'
+import { isLoopbackHostname, lanIPv4Candidates, readInterfaces } from './public-url.ts'
 import { hostname as osHostname, networkInterfaces as osNetworkInterfaces } from 'node:os'
 import type { Clock } from '../../../shared/clock.ts'
 import type { RandomBytes } from '../../../shared/lobby/code.ts'
@@ -86,6 +86,8 @@ export type LobbyRuntimeOptions = {
   publicUrl: string | null
   interfaces?: () => NetworkInterfaces
   hostname?: () => string
+  /** Address the HTTP server binds to (HOST/NITRO_HOST). A loopback bind advertises no LAN address. */
+  bindHost?: string | undefined
   randomBytes?: RandomBytes
   rateLimits?: Partial<Record<RateLimitRuleName, RateLimitRule>>
   /** Game randomness (phrase, hint, wheel draw); CSPRNG-backed by default. */
@@ -98,6 +100,9 @@ export type LobbyRuntimeOptions = {
 
 export function createLobbyRuntime(options: LobbyRuntimeOptions): LobbyRuntime {
   const interfaces = options.interfaces ?? (() => readInterfaces(osNetworkInterfaces))
+  // Bound to loopback only: no phone can reach a LAN address, so none is advertised (the request origin is used).
+  const loopbackBind = options.bindHost !== undefined && isLoopbackHostname(options.bindHost.trim())
+  const advertisedInterfaces = (): NetworkInterfaces => (loopbackBind ? {} : interfaces())
   const hostname = options.hostname ?? (() => osHostname())
   const content = createLiveCatalogs(options.contentRoots ?? [])
   const catalog = content.phrases
@@ -117,7 +122,7 @@ export function createLobbyRuntime(options: LobbyRuntimeOptions): LobbyRuntime {
     }
   }
   const services: Omit<LobbyRuntime, 'director'> = {
-    lanAddresses: () => options.publicUrl ? [] : lanIPv4Candidates(interfaces()),
+    lanAddresses: () => options.publicUrl ? [] : lanIPv4Candidates(advertisedInterfaces()),
     transfers: createTransfers(options.db, options.clock),
     controls: gameControls(options.db, options.clock),
     service: createLobbyService({
@@ -157,7 +162,7 @@ export function createLobbyRuntime(options: LobbyRuntimeOptions): LobbyRuntime {
     dedupe: createRequestDeduper<IntentAck>({ clock: options.clock, cacheIf: (ack) => ack.ok }),
     presence: createPresenceTracker(),
     resolveBaseUrl: (requestHost, protocol) =>
-      resolvePublicBaseUrl({ configured: options.publicUrl ?? undefined, requestHost, protocol, interfaces: interfaces() })
+      resolvePublicBaseUrl({ configured: options.publicUrl ?? undefined, requestHost, protocol, interfaces: advertisedInterfaces() })
   }
   return { ...services, director: createDirector(options.db, services) }
 }

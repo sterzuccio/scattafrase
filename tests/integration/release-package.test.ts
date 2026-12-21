@@ -16,7 +16,7 @@ const MANIFEST = {
   format: 'scattafrase-release-manifest',
   version: 1,
   description: 'test',
-  include: ['app/', 'bootstrap/', 'server/', 'package.json', 'README.md'],
+  include: ['app/', 'bootstrap/', 'server/', 'package.json', 'package-lock.json', 'README.md'],
   exclude: ['bootstrap/dev-only.sh'],
   required: ['package.json', 'bootstrap/run.sh']
 }
@@ -35,6 +35,7 @@ function fixtureRepo(manifest: object = MANIFEST): string {
   git(repo, 'init', '-q', '-b', 'main')
   write(repo, '.gitattributes', '* text=auto eol=lf\n*.cmd text eol=crlf\n')
   write(repo, 'package.json', '{"name":"scattafrase","version":"1.2.3-rc.1"}\n')
+  write(repo, 'package-lock.json', '{"lockfileVersion":3,"packages":{"":{"name":"scattafrase","version":"1.2.3-rc.1"}}}\n')
   write(repo, 'packaging/release-manifest.json', JSON.stringify(manifest))
   write(repo, 'README.md', '# readme\n')
   write(repo, 'app/a.ts', 'export const a = 1\n')
@@ -72,6 +73,7 @@ describe('release package', () => {
       'scattafrase-1.2.3-rc.1/app/a.ts',
       'scattafrase-1.2.3-rc.1/bootstrap/run.cmd',
       'scattafrase-1.2.3-rc.1/bootstrap/run.sh',
+      'scattafrase-1.2.3-rc.1/package-lock.json',
       'scattafrase-1.2.3-rc.1/package.json',
       'scattafrase-1.2.3-rc.1/server/api/editor/[...path].ts',
       `scattafrase-1.2.3-rc.1/server/${'deep/'.repeat(25)}long.ts`,

@@ -2,7 +2,12 @@ import { devices, expect, type Browser, type BrowserContext, type Page } from '@
 
 /** Shared helpers for the multi-context lobby flows (one browser context per role/device). */
 
-export const PHONE = devices['Pixel 7']
+// Firefox has no mobile emulation (isMobile/page.setViewportSize on a mobile context are unsupported):
+// there the phone is the same viewport and user agent without isMobile (tests/e2e/browsers.config.ts sets E2E_ENGINE).
+const { isMobile: _isMobile, ...PHONE_WITHOUT_MOBILE } = devices['Pixel 7']
+export const PHONE = process.env.E2E_ENGINE === 'firefox' ? PHONE_WITHOUT_MOBILE : devices['Pixel 7']
+/** A phone context created directly at the given viewport (never resized afterwards: Firefox cannot resize a mobile context). */
+export const phoneAt = (width: number, height: number) => ({ ...PHONE, viewport: { width, height } })
 export const TV = { viewport: { width: 1920, height: 1080 } }
 
 export type RolePage = { context: BrowserContext; page: Page }

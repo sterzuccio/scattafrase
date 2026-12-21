@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { ExternalRequestMonitor, PHONE, TV, createLobby, joinAs, localPath, openRole } from '../support/lobby'
 
-test('Automatic PC keyboard, private answer and podium without a presenter', async ({ browser, baseURL }) => {
+test('[mode:classic][scn:automatic][scn:no-leak] Automatic PC keyboard, private answer and podium without a presenter', async ({ browser, baseURL }) => {
   const net = new ExternalRequestMonitor(baseURL!)
   const pc = await openRole(browser,TV,net)
   const phone = await openRole(browser,PHONE,net)
@@ -32,6 +32,7 @@ test('Automatic PC keyboard, private answer and podium without a presenter', asy
     await expect(p.getByTestId('player-winner')).toBeVisible()
     await expect(h.getByTestId('final-result')).toContainText('Ada',{timeout:10000})
     await expect(p.getByTestId('final-result')).toContainText('Ada')
+    if (process.env.E2E_SHOTS) await h.screenshot({ path: `${process.env.E2E_SHOTS}/podium-automatic-classic.png` })
     expect(net.external).toEqual([])
   } finally { await Promise.all([pc.context.close(),phone.context.close()]) }
 })

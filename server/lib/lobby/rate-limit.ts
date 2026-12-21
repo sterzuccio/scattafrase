@@ -38,8 +38,12 @@ export type RateLimitRuleName = keyof typeof DEFAULT_RATE_LIMITS
 export type RateLimiter = {
   /** Takes one token; false when the bucket is empty (request must be refused). */
   consume(rule: RateLimitRuleName, key: string): boolean
+  /** Whole seconds (rounded up) until `consume` would succeed again for this key; 0 when it would succeed now. Does not take a token. */
+  retryAfterSeconds(rule: RateLimitRuleName, key: string): number
   size(): number
 }
+
+const EPSILON = 1e-6
 
 type Bucket = { tokens: number; updatedAt: number }
 
@@ -85,9 +89,17 @@ export function createRateLimiter(options: {
       } else {
         refill(bucket, rule, now)
       }
-      if (bucket.tokens < 1) return false
+      // Epsilon: refills accumulate float error, and a client that waited the announced time must be let in.
+      if (bucket.tokens < 1 - EPSILON) return false
       bucket.tokens -= 1
       return true
+    },
+    retryAfterSeconds(ruleName, key) {
+      const rule = rules[ruleName]
+      const bucket = buckets.get(`${ruleName}|${key}`)
+      if (!bucket) return 0
+      const tokens = Math.min(rule.capacity, bucket.tokens + (Math.max(0, options.clock.now() - bucket.updatedAt) / 1000) * rule.refillPerSecond)
+      return tokens >= 1 - EPSILON ? 0 : Math.ceil((1 - tokens) / rule.refillPerSecond - 1e-6)
     },
     size: () => buckets.size
   }

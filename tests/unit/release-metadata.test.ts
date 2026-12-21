@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
@@ -10,7 +10,7 @@ const lock = JSON.parse(read('package-lock.json')) as { version: string; package
 
 describe('release metadata', () => {
   it('uses the release version as the single source', () => {
-    expect(pkg.version).toBe('2.0.0-rc.1')
+    expect(pkg.version).toBe('2.0.0-rc.2')
     expect(pkg.version).toMatch(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/)
     expect(lock.version).toBe(pkg.version)
     expect(lock.packages['']?.version).toBe(pkg.version)
@@ -25,6 +25,13 @@ describe('release metadata', () => {
   it('has a changelog entry for the current version first', () => {
     const changelog = read('CHANGELOG.md')
     const first = /^## \[([^\]]+)\]/m.exec(changelog)
+    expect(first?.[1]).toBe(pkg.version)
+  })
+
+  it('keeps the distributed changelog (export overlay) in step with the version', () => {
+    // The development repository ships a different public CHANGELOG through the export overlay; both must lead with the current version.
+    if (!existsSync(fileURLToPath(new URL('../../export/overlay/CHANGELOG.md', import.meta.url)))) return
+    const first = /^## \[([^\]]+)\]/m.exec(read('export/overlay/CHANGELOG.md'))
     expect(first?.[1]).toBe(pkg.version)
   })
 

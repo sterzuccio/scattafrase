@@ -44,7 +44,7 @@ async function close(t: Table): Promise<void> {
   for (const role of [t.host, t.board, t.calm, t.stefano, t.marco]) await role.context.close()
 }
 
-test('Flash: Host-paced replays of the same tiles, buzz-in, lockout until the next flash, prize to the solver', async ({ browser, baseURL }) => {
+test('[mode:flash][scn:round][scn:no-leak] Flash: Host-paced replays of the same tiles, buzz-in, lockout until the next flash, prize to the solver', async ({ browser, baseURL }) => {
   const t = await table(browser, baseURL as string)
   const h = t.host.page
   const s = t.stefano.page
@@ -117,7 +117,7 @@ test('Flash: Host-paced replays of the same tiles, buzz-in, lockout until the ne
   await close(t)
 })
 
-test('Flash Progressive: Host-paced steps with cumulative tiles, decreasing prize, lockout until the next step', async ({ browser, baseURL }) => {
+test('[mode:flash_progressive][scn:round] Flash Progressive: Host-paced steps with cumulative tiles, decreasing prize, lockout until the next step', async ({ browser, baseURL }) => {
   const t = await table(browser, baseURL as string)
   const h = t.host.page
   const s = t.stefano.page
@@ -173,7 +173,7 @@ test('Flash Progressive: Host-paced steps with cumulative tiles, decreasing priz
   await close(t)
 })
 
-test('Timed: solo run with AVVIA TEMPO, automatic reveals, frozen answer, skip, summary and the server time-up', async ({ browser, baseURL }) => {
+test('[mode:timed][scn:round][scn:no-leak] Timed: solo run with AVVIA TEMPO, automatic reveals, frozen answer, skip, summary and the server time-up', async ({ browser, baseURL }) => {
   const t = await table(browser, baseURL as string)
   const h = t.host.page
   const s = t.stefano.page

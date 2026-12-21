@@ -2,6 +2,23 @@
 
 Tutte le modifiche rilevanti di ScattaFrase. Il formato segue le sezioni per versione; la versione dell'applicazione ha un'unica sorgente in `package.json` ed è esposta anche da `/api/health`.
 
+## [2.0.0-rc.2]
+
+Seconda release candidate. Corregge l'installazione su Windows e i difetti emersi dalla qualificazione della 2.0.0-rc.1.
+
+### Correzioni
+
+- **Windows**: `install.cmd` e `install.ps1` non terminano più con errore al controllo di salute finale (il lock lasciato dal server temporaneo veniva considerato un errore). Non serve più `--no-check`.
+- L'avvio mostra gli indirizzi solo dopo che il server è pronto; un rifiuto (lock, porta occupata, directory dati) mostra solo l'errore. Con `HOST=127.0.0.1` non compaiono indirizzi di rete locale e il QR dell'Host non punta a un indirizzo non raggiungibile.
+- Messaggi di ripristino e verifica dei backup in italiano con i dettagli tecnici; pulizia sicura dei residui di un ripristino interrotto; la conservazione dei backup è per tipo (10 manuali e 10 pre-ripristino): i backup manuali non cancellano più le copie di sicurezza pre-ripristino.
+- Editor: errore specifico per importazioni troppo grandi (413, limite indicato) e messaggio di attesa con il tempo reale (`Retry-After`) quando si superano i tentativi.
+- Interfaccia: il nome della lingua delle frasi ha maiuscole coerenti in ogni browser; il marchio e la lobby dell'Host non escono dallo schermo a larghezze molto ridotte (195 px).
+- Pacchetto: il `package.json` distribuito non contiene più script che puntano a file non inclusi; la build del server usa il target Node 24 (nessun avviso BigInt); l'installatore su Windows non usa più una shell per npm.
+
+### Qualità
+
+- Test E2E eseguibili sul pacchetto installato (`E2E_TARGET=package`), copertura completa delle sei modalità (acquisto vocale in Lettere nascoste, partite automatiche fino al podio, resilienza), matrice dei test generata automaticamente.
+
 ## [2.0.0-rc.1]
 
 Primo candidato per la distribuzione pubblica dei sorgenti di ScattaFrase.
