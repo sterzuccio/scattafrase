@@ -14,10 +14,10 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Published version without "v": X.Y.Z or X.Y.Z-rc.N (for example 2.0.0-rc.1)'
+        description: 'Published version without "v": X.Y.Z or X.Y.Z-rc.N (for example 2.0.0-rc.2)'
         required: true
         type: string
-        default: '2.0.0-rc.1'
+        default: '2.0.0-rc.2'
       allow-unpinned:
         description: 'Accept a version without pinned digests (checked against SHA256SUMS only)'
         required: false
