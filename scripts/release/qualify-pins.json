@@ -1,0 +1,10 @@
+{
+  "format": "scattafrase-qualification-pins",
+  "formatVersion": 1,
+  "pins": {
+    "2.0.0-rc.1": {
+      "archive": "b1ee825f12e2ef57fa7f6389e1fedacd169a821c7ad85792531a69cc060643ae",
+      "sbom": "1eb7de2d771d6969abc26e95b2997b922fd4b412b5b48fd70c38d53e122feeef"
+    }
+  }
+}

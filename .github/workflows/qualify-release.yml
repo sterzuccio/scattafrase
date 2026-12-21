@@ -1,0 +1,165 @@
+name: Qualify release
+
+# Manual qualification of a PUBLISHED release package on GitHub-hosted standard runners
+# (free for public repositories). The product under test is downloaded from the release
+# page of this repository and verified against SHA256SUMS and the pinned digests in
+# scripts/release/qualify-pins.json; the checkout only provides the harness script.
+# Read-only: no release, tag, secret or environment is touched.
+#
+# Windows runs the cmd.exe and the PowerShell operator scripts as separate jobs. The harness
+# starts the real start script as a detached process with its output in a log file, because a
+# workflow step cannot keep a foreground server alive; on Windows the whole process tree is
+# stopped with taskkill /T /F (there is no orderly signal), on Unix with SIGTERM.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Published version without "v": X.Y.Z or X.Y.Z-rc.N (for example 2.0.0-rc.1)'
+        required: true
+        type: string
+        default: '2.0.0-rc.1'
+      allow-unpinned:
+        description: 'Accept a version without pinned digests (checked against SHA256SUMS only)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualify-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NPM_CONFIG_FUND: 'false'
+  NPM_CONFIG_AUDIT: 'false'
+
+jobs:
+  qualify:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, os: ubuntu-latest, flow: sh }
+          - { name: linux-arm64, os: ubuntu-24.04-arm, flow: sh }
+          - { name: macos-arm64, os: macos-latest, flow: sh }
+          - { name: macos-intel, os: macos-15-intel, flow: sh }
+          - { name: windows-cmd, os: windows-latest, flow: cmd }
+          - { name: windows-powershell, os: windows-latest, flow: ps1, powershell: powershell }
+          - { name: windows-pwsh, os: windows-latest, flow: ps1, powershell: pwsh }
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+      ALLOW_UNPINNED: ${{ inputs.allow-unpinned }}
+      FLOW: ${{ matrix.flow }}
+      JOB_NAME: ${{ matrix.name }}
+      PORT: '3550'
+      POWERSHELL: ${{ matrix.powershell || 'powershell' }}
+    steps:
+      - name: Validate the version input
+        run: |
+          [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || { echo "::error::The version input must be X.Y.Z or X.Y.Z-rc.N."; exit 1; }
+
+      # Only the harness and its pinned digests are taken from the checkout.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/release/qualify-package.mjs
+            scripts/release/qualify-pins.json
+          sparse-checkout-cone-mode: false
+
+      # The package requires Node.js 24 LTS (>= 24.15).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Prepare directories
+        run: |
+          {
+            echo "WORK=${RUNNER_TEMP}/qualification work"
+            echo "INSTALL_ROOT=${RUNNER_TEMP}/qualification install"
+            echo "DATA=${RUNNER_TEMP}/qualification data"
+          } >> "$GITHUB_ENV"
+
+      - name: Environment report
+        run: |
+          expect=false; [ "${RUNNER_OS}" = "Linux" ] && expect=true
+          node scripts/release/qualify-package.mjs env --work "$WORK" --expect-non-container "$expect"
+
+      - name: Download and verify the release assets
+        run: node scripts/release/qualify-package.mjs download --work "$WORK" --version "$VERSION" --allow-unpinned "$ALLOW_UNPINNED"
+
+      - name: Extract and verify the package contents
+        run: node scripts/release/qualify-package.mjs extract --work "$WORK" --version "$VERSION" --out "$INSTALL_ROOT"
+
+      - name: Locate the application folder
+        run: echo "APP=$(cat "$WORK/dl/app-dir.txt")" >> "$GITHUB_ENV"
+
+      - name: Install without Node.js on PATH (message and exit code)
+        run: node scripts/release/qualify-package.mjs install-missing-node --work "$WORK" --flow "$FLOW" --app "$APP" --powershell "$POWERSHELL"
+
+      - name: Install (first run)
+        run: node scripts/release/qualify-package.mjs install --work "$WORK" --flow "$FLOW" --app "$APP" --data "$DATA" --powershell "$POWERSHELL"
+
+      - name: Install again (data and configuration preserved)
+        run: node scripts/release/qualify-package.mjs install --work "$WORK" --flow "$FLOW" --app "$APP" --data "$DATA" --powershell "$POWERSHELL" --label install-second --expect preserved
+
+      - name: Start the server
+        run: node scripts/release/qualify-package.mjs serve --work "$WORK" --flow "$FLOW" --app "$APP" --data "$DATA" --port "$PORT" --version "$VERSION" --tag a --powershell "$POWERSHELL"
+
+      - name: Play a Classic round over HTTP and Socket.IO
+        run: node scripts/release/qualify-package.mjs drive --work "$WORK" --app "$APP" --port "$PORT" --version "$VERSION"
+
+      - name: Stop the server
+        run: node scripts/release/qualify-package.mjs stop --work "$WORK" --data "$DATA" --port "$PORT" --tag a
+
+      - name: Restart and verify persistence
+        run: |
+          node scripts/release/qualify-package.mjs serve --work "$WORK" --flow "$FLOW" --app "$APP" --data "$DATA" --port "$PORT" --version "$VERSION" --tag b --powershell "$POWERSHELL"
+          node scripts/release/qualify-package.mjs verify --work "$WORK" --app "$APP" --port "$PORT"
+          node scripts/release/qualify-package.mjs stop --work "$WORK" --data "$DATA" --port "$PORT" --tag b
+
+      - name: Backup, verify, restore and verify state
+        run: node scripts/release/qualify-package.mjs backup-cycle --work "$WORK" --flow "$FLOW" --app "$APP" --data "$DATA" --port "$PORT" --version "$VERSION" --powershell "$POWERSHELL"
+
+      - name: Linux boot id and server lock behaviour
+        if: runner.os == 'Linux'
+        run: node scripts/release/qualify-package.mjs linux-lock --work "$WORK" --app "$APP" --data "$DATA" --port "$PORT" --version "$VERSION"
+
+      - name: Network note
+        run: node scripts/release/qualify-package.mjs network-note --work "$WORK"
+
+      - name: Summary
+        if: always()
+        run: |
+          node scripts/release/qualify-package.mjs finish --work "$WORK" --job "$JOB_NAME" --version "$VERSION" --flow "$FLOW"
+          if [ -f "$WORK/out/summary.json" ]; then head -c 6000 "$WORK/out/summary.json"; fi
+
+      - name: Stop leftover servers
+        if: always()
+        run: |
+          node scripts/release/qualify-package.mjs stop --work "$WORK" --data "$DATA" --port "$PORT" --tag cleanup || true
+          if [ "${RUNNER_OS}" != "Windows" ] && [ -n "${APP:-}" ]; then pkill -f "${APP}/.output/server/index.mjs" || true; fi
+
+      # Small result files and logs only: never node_modules, data directories or archives.
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qualification-${{ matrix.name }}
+          path: |
+            ${{ runner.temp }}/qualification work/out/summary.json
+            ${{ runner.temp }}/qualification work/out/results.jsonl
+            ${{ runner.temp }}/qualification work/out/environment.json
+            ${{ runner.temp }}/qualification work/out/outbound.log
+            ${{ runner.temp }}/qualification work/logs/*.log
+          retention-days: 7
+          if-no-files-found: warn
