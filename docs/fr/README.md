@@ -10,7 +10,7 @@ Un jeu de mots multijoueur hors ligne pour la télévision, l'ordinateur et le s
 
 [![Release](https://img.shields.io/github/v/release/sterzuccio/scattafrase?include_prereleases&sort=semver&label=release)](https://github.com/sterzuccio/scattafrase/releases) [![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Licence: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-blue)](../../LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
 
-> **Version candidate 2.0.0-rc.1** — [télécharger la pré-version](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.1). Ce n'est pas encore la version stable.
+> **Version candidate 2.0.0-rc.2** — [télécharger la pré-version](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2). Ce n'est pas encore la version stable.
 
 ScattaFrase est un projet indépendant avec son propre design. Il n'est affilié à aucune émission de télévision, chaîne ou titulaire de marque, et n'est ni parrainé ni approuvé par eux. Le nom reste italien dans toutes les langues.
 
@@ -60,9 +60,9 @@ Captures réelles avec des données d'exemple (interface en italien).
 
 ## Téléchargement
 
-**La première version candidate publique est disponible : [ScattaFrase 2.0.0-rc.1](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.1)** (pré-version, pas encore la version stable).
+**La deuxième version candidate publique est disponible : [ScattaFrase 2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2)** (pré-version, pas encore la version stable).
 
-- Paquet officiel : [`scattafrase-2.0.0-rc.1.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.1/scattafrase-2.0.0-rc.1.tar.gz) et [`SHA256SUMS`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.1/SHA256SUMS). C'est un paquet de sources à installer avec les scripts fournis, pas un installateur exécutable.
+- Paquet officiel : [`scattafrase-2.0.0-rc.2.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.2/scattafrase-2.0.0-rc.2.tar.gz) et [`SHA256SUMS`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.2/SHA256SUMS). C'est un paquet de sources à installer avec les scripts fournis, pas un installateur exécutable.
 - Les téléchargements automatiques « Source code » de GitHub contiennent tout le dépôt et ne sont **pas** le paquet officiel.
 - Vérification : `sha256sum --check --ignore-missing SHA256SUMS` (macOS : `shasum -a 256 --check --ignore-missing SHA256SUMS`).
 - Installation : extraire l'archive, puis `./bootstrap/install.sh` et `./bootstrap/start.sh` (voir [Installation](#installation)).
@@ -142,7 +142,7 @@ Autres documents : [Dépendances](../DEPENDENCIES.md) · [Licences tierces](../T
 | macOS sur Apple Silicon (arm64) | vérifiée en exécution |
 | Linux x64 (conteneur) | vérifiée en exécution |
 | Raspberry Pi 4 et 5 avec Raspberry Pi OS 64 bits | prise en charge sur le papier, **pas encore validée** sur matériel physique |
-| Windows 10/11 natif | scripts `.cmd` et PowerShell exécutés sur un runner Windows Server hébergé, **pas sur un poste Windows 10/11 ni sur un réseau physique** ; avec 2.0.0-rc.1 utilisez `install --no-check` |
+| Windows 10/11 natif | scripts `.cmd` et PowerShell exécutés sur un runner Windows Server hébergé, **pas sur un poste Windows 10/11 ni sur un réseau physique** ; `--no-check` n'est plus nécessaire depuis 2.0.0-rc.2 (2.0.0-rc.1 l'exigeait) |
 | macOS sur Intel | **pas encore validé** |
 | Raspberry Pi OS 32 bits, armv7, Pi 3 ou antérieur | non pris en charge |
 

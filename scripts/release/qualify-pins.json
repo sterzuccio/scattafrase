@@ -5,6 +5,10 @@
     "2.0.0-rc.1": {
       "archive": "b1ee825f12e2ef57fa7f6389e1fedacd169a821c7ad85792531a69cc060643ae",
       "sbom": "1eb7de2d771d6969abc26e95b2997b922fd4b412b5b48fd70c38d53e122feeef"
+    },
+    "2.0.0-rc.2": {
+      "archive": "0a898fb766845d83a82a4937f6d01beb2bb6ab6c144979050af44728a28efa0f",
+      "sbom": "ba325c081a310d705f4ad1d205969c3fbe14836d25c67efbe20199a6c4794f64"
     }
   }
 }

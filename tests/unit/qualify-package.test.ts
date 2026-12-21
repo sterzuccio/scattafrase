@@ -51,9 +51,10 @@ describe('qualification harness helpers', () => {
     expect(() => q.parseSums(`${a}  x\n${b}  x\n`)).toThrow(/duplicate/)
   })
 
-  it('keeps the pinned digests of 2.0.0-rc.1 and refuses unknown versions unless explicitly allowed', () => {
+  it('keeps the pinned digests of 2.0.0-rc.1 and 2.0.0-rc.2 and refuses unknown versions unless explicitly allowed', () => {
     const pinsFile = JSON.parse(read('scripts/release/qualify-pins.json'))
     expect(q.resolvePins('2.0.0-rc.1', pinsFile)).toEqual({ archive: 'b1ee825f12e2ef57fa7f6389e1fedacd169a821c7ad85792531a69cc060643ae', sbom: '1eb7de2d771d6969abc26e95b2997b922fd4b412b5b48fd70c38d53e122feeef' })
+    expect(q.resolvePins('2.0.0-rc.2', pinsFile)).toEqual({ archive: '0a898fb766845d83a82a4937f6d01beb2bb6ab6c144979050af44728a28efa0f', sbom: 'ba325c081a310d705f4ad1d205969c3fbe14836d25c67efbe20199a6c4794f64' })
     expect(() => q.resolvePins('2.0.0', pinsFile)).toThrow(/no pinned digests/)
     expect(q.resolvePins('2.0.0', pinsFile, { allowUnpinned: true })).toBeNull()
     expect(() => q.resolvePins('1.0.0', { pins: { '1.0.0': { archive: 'x', sbom: 'y' } } })).toThrow(/malformed/)
@@ -149,7 +150,7 @@ describe('qualify-release workflow', () => {
 
   it('validates the version input and passes inputs through the environment, never into a script body', () => {
     expect(workflow).toContain('^[0-9]+\\.[0-9]+\\.[0-9]+(-rc\\.[0-9]+)?$')
-    expect(workflow).toMatch(/version:\n\s+description:[^\n]*\n\s+required: true\n\s+type: string\n\s+default: '2\.0\.0-rc\.1'/)
+    expect(workflow).toMatch(/version:\n\s+description:[^\n]*\n\s+required: true\n\s+type: string\n\s+default: '2\.0\.0-rc\.2'/)
     for (const line of workflow.split('\n')) if (/^\s+(run:|node |\[)/.test(line)) expect(line, line).not.toContain('${{')
     const runBlocks = workflow.split(/\n\s+run: /).slice(1).map((block) => block.split(/\n\s+- /)[0])
     for (const block of runBlocks) expect(block).not.toContain('${{')
