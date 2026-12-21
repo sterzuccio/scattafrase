@@ -63,7 +63,11 @@ async function startServer(dataDir: string, port: number) {
   while (Date.now() < deadline) {
     if (child.exitCode !== null) throw new Error(`start exited early (${child.exitCode}):\n${output}`)
     const health = await fetch(`http://127.0.0.1:${port}/api/health`).then((response) => response.json(), () => null)
-    if (health?.status === 'ready') return { child, exit, health, output: () => output }
+    if (health?.status === 'ready') {
+      // The operator CLI prints the addresses only once it has seen the server ready (after a short settle time).
+      for (let wait = 0; wait < 50 && !output.includes('/join'); wait++) await new Promise((resolve) => setTimeout(resolve, 100))
+      return { child, exit, health, output: () => output }
+    }
     await new Promise((resolve) => setTimeout(resolve, 200))
   }
   throw new Error(`server not ready:\n${output}`)
@@ -77,14 +81,17 @@ describe('production start and orderly stop', () => {
     const port = await freePort()
     const first = await startServer(dataDir, port)
     expect(first.health).toMatchObject({ ok: true, schemaVersion: LATEST })
-    expect(first.output()).toMatch(new RegExp(`Join \\(giocatori\\): +http://[^ ]+:${port}/join`))
+    expect(first.output()).toMatch(new RegExp(`Join \\(giocatori\\): +http://127\\.0\\.0\\.1:${port}/join`))
+    expect(first.output()).toMatch(/HOST=127\.0\.0\.1: solo da questo computer/)
     expect(existsSync(join(dataDir, 'config.env'))).toBe(true)
     const created = await fetch(`http://127.0.0.1:${port}/api/games`, { method: 'POST', headers: { 'content-type': 'application/json' } })
     expect(created.status).toBe(201)
     const { code } = (await created.json()) as { code: string }
 
     // While running: a second server and a restore are refused, the health check reads the live server.
-    expect(cliSync(['start', '--data-dir', dataDir], cleanEnv({ PORT: String(await freePort()) })).out).toMatch(/sta usando questa directory dati/)
+    const refused = cliSync(['start', '--data-dir', dataDir], cleanEnv({ PORT: String(await freePort()) })).out
+    expect(refused).toMatch(/sta usando questa directory dati/)
+    expect(refused).not.toMatch(/\/join|ScattaFrase 2\./) // a refusal shows the error only, never usable addresses
     expect(cliSync(['restore', 'missing.tar.gz', '--data-dir', dataDir, '--yes'], cleanEnv()).out).toMatch(/sta usando questa directory dati/)
     // No PORT given: the check finds the server through the port recorded in its lock.
     expect(cliSync(['check', '--data-dir', dataDir], cleanEnv())).toMatchObject({ status: 0 })

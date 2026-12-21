@@ -1,7 +1,7 @@
 <template>
   <main id="main" class="mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-center gap-6 p-6">
     <header class="space-y-2">
-      <h1 class="sf-display text-4xl sm:text-5xl"><BrandWordmark /></h1>
+      <h1 class="sf-display text-[clamp(1.6rem,12vw,2.25rem)] sm:text-5xl"><BrandWordmark /></h1>
       <p class="text-lg text-sf-text-secondary">{{ $t('boardView.tagline') }}</p>
       <p class="text-sf-text-secondary">{{ $t('intro') }}</p>
     </header>

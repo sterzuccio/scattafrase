@@ -29,7 +29,7 @@ npm run backup:verify -- BACKUP_ID
 
 Même en cours de jeu, la sauvegarde prend un instantané cohérent de SQLite, vérifie son intégrité et inclut les programmes dès le schéma 11, les contenus gérés, les métadonnées et les sauvegardes de l’éditeur. Un manifeste contient les versions et empreintes. Les verrous, fichiers temporaires, anciennes sauvegardes complètes et `config.env` sont exclus. Gardez les secrets à part. Si un enregistrement reste en attente malgré les tentatives, redémarrez avant de réessayer.
 
-Copiez les archives importantes de `backups/data/` vers un stockage externe protégé **avec le `.sha256` associé**. Les noms commencent par `scattafrase-data-` et portent un identifiant UTC et le motif. Les dix dernières sauvegardes `manual` et `pre-restore` sont conservées. Les sauvegardes `pre-migration` ne sont jamais purgées automatiquement. Un échec de sauvegarde obligatoire bloque la migration.
+Copiez les archives importantes de `backups/data/` vers un stockage externe protégé **avec le `.sha256` associé**. Les noms commencent par `scattafrase-data-` et portent un identifiant UTC et le motif. La rétention est par type : les dix dernières sauvegardes `manual` et, séparément, les dix dernières `pre-restore` sont conservées ; dix sauvegardes manuelles n’effacent donc jamais une `pre-restore`, un type sous la limite ne perd rien, et on n’élague qu’à la création d’une nouvelle sauvegarde du même type. Les sauvegardes `pre-migration` ne sont jamais purgées automatiquement. Un échec de sauvegarde obligatoire bloque la migration.
 
 ## 3. Restaurer à l’arrêt
 
@@ -45,11 +45,15 @@ npm run restore -- BACKUP_ID --yes
 
 L’outil contrôle les empreintes, les chemins, l’absence de liens, le manifeste, la base et le schéma. Sortez les fichiers étrangers signalés des dossiers gérés. Un schéma plus récent exige une application plus récente. Un ancien schéma migre au prochain démarrage. Une sauvegarde `pre-restore` protège l’état actuel avant remplacement. `config.env` reste intact. Sur une nouvelle machine, installez, transférez l’archive et son empreinte, restaurez par chemin puis démarrez.
 
-La restauration déplace les fichiers par étapes. Si `rolled back, the data is unchanged` apparaît, corrigez l’espace libre ou les droits et recommencez. Après une coupure ou `could not be fully rolled back`, `.restore-in-progress` bloque démarrage, sauvegarde, installation et migration. Laissez ce marqueur en place. Serveur arrêté, restaurez à nouveau l’archive initiale ou la sauvegarde `pre-restore` citée dans le message. Une restauration réussie enlève le marqueur.
+La restauration déplace les fichiers par étapes. Si `annullato (rolled back): i dati sono invariati` apparaît, corrigez l’espace libre ou les droits et recommencez. Après une coupure ou `could not be fully rolled back`, `.restore-in-progress` bloque démarrage, sauvegarde, installation et migration. Laissez ce marqueur en place. Serveur arrêté, restaurez à nouveau l’archive initiale ou la sauvegarde `pre-restore` citée dans le message. Une restauration réussie enlève le marqueur et supprime automatiquement les restes de l’interrompue (`.restore-staging-*`, `.restore-previous-*`, `.restore-*.sqlite`, noms exacts uniquement, chaque suppression est journalisée) ; `.restore-previous-*` est conservé si la sauvegarde `pre-restore` citée n’est pas vérifiable.
 
 ## 4. Mise à jour
 
 Sauvegardez puis copiez l’archive et l’empreinte hors du serveur. Arrêtez le jeu. Extrayez la nouvelle version à côté de l’ancienne. Suivez [Installation](INSTALL.md) avec **le même dossier de données**. Copiez également la sauvegarde `pre-migration` sur un support externe. Démarrez la nouvelle version, lancez `npm run check` et régénérez l’unité de service éventuelle.
+
+### De 2.0.0-rc.1 à 2.0.0-rc.2
+
+Le schéma de la base ne change pas (12) : la mise à jour n'applique aucune migration et ne crée donc pas de sauvegarde `pre-migration`. Suivez la procédure ci-dessus ; l'installation indique « aucune migration à appliquer » et laisse `config.env`, les sessions, les parties et vos propres phrases et roues intactes. Sous Windows, la rc.2 n'exige plus `--no-check`. Pour revenir à la rc.1, lancez la rc.1 depuis son dossier sur le même dossier de données (possible car le schéma est identique ; les changements faits avec la rc.2 restent), ou restaurez la sauvegarde faite avant la mise à jour avec `npm run restore -- <sauvegarde> --yes` depuis le dossier de la rc.1. Aucun retour en arrière de la base n'est prévu ni promis : le moyen sûr est toujours de restaurer une sauvegarde.
 
 ## 5. Retour à la version précédente
 
@@ -91,4 +95,4 @@ Arrêtez le serveur et déplacez tout le dossier avec `config.env` et `backups/`
 
 ## Mise à jour avec un catalogue personnel
 
-Sauvegardez et exportez votre catalogue avant toute mise à jour. Importez séparément les fichiers par niveau depuis `examples/phrases/it`. Vérifiez les conflits et conservez les fiches existantes pour préserver vos modifications.
+Sauvegardez et exportez votre catalogue avant toute mise à jour. Importez séparément les fichiers par niveau depuis `examples/phrases/it`. Vérifiez les conflits et conservez les fiches existantes pour préserver vos modifications. Un fichier d’import peut peser 4 Mo au maximum (le catalogue complet, environ 2,6 Mo, convient) ; au-delà il est refusé avec HTTP 413 `IMPORT_TOO_LARGE`. Après cinq mots de passe erronés, l’éditeur autorise une tentative toutes les 30 secondes par adresse et indique l’attente réelle (`Retry-After`).

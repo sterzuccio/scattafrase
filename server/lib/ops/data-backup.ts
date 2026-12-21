@@ -27,7 +27,11 @@ import { createTarGz, readTarGz, TarError, type TarEntry } from './tar.ts'
  * journal, temporary files, other data backups. Every new archive is read
  * back and verified before it is reported as created.
  *
- * Retention: the last 10 `manual` and `pre-restore` backups; `pre-migration`
+ * Retention, per kind: the last 10 `manual` and, separately, the last 10
+ * `pre-restore` backups. Only the kind of the archive just written is pruned,
+ * so ten manual backups never remove a pre-restore safety copy; a kind below
+ * the limit loses nothing; the archive being restored and the pre-restore
+ * backup named by a restore marker are never removed. `pre-migration`
  * backups (the way back to a previous release) are never pruned
  * automatically, and a start that retries the same pending migrations on
  * unchanged data reuses the existing one instead of piling up copies.
@@ -39,11 +43,17 @@ import { createTarGz, readTarGz, TarError, type TarEntry } from './tar.ts'
  * holding unmanaged files are refused; then the current state is backed up
  * and the managed items are swapped in with renames, rolled back on failure.
  * A marker file makes an interrupted swap visible to the next start.
+ * After a successful restore (lock held, marker gone) the scratch left by an
+ * earlier interrupted one (`.restore-staging-*`, `.restore-previous-*`,
+ * `.restore-*.sqlite`, exact names only) is removed and logged, unless the
+ * safety copy of the interrupted restore cannot be verified.
  * Secrets and the data backups are never touched.
  */
 
 export const DATA_BACKUPS_DIR = 'backups/data'
 export const DATA_BACKUP_RETENTION = 10
+/** Kinds pruned automatically, each with its own window; `pre-migration` is never pruned. */
+const PRUNED_KINDS: readonly BackupReason[] = ['manual', 'pre-restore']
 /** Present only while a restore swaps files; the server refuses to start while it exists. */
 export const RESTORE_MARKER_FILE = '.restore-in-progress'
 
@@ -66,7 +76,7 @@ export class RestoreInProgressError extends Error {
   constructor(dataDir: string) {
     const marker = readRestoreMarker(dataDir)
     super(
-      `An interrupted data restore was found in the data directory: run the restore again with the server stopped (docs/OPERATIONS.md, section 3)${marker?.preRestoreBackup ? `; the state before it is in ${marker.preRestoreBackup}` : ''}.`
+      `Un ripristino dei dati si è interrotto (interrupted data restore): ripetere il ripristino con il server fermo (docs/OPERATIONS.md, sezione 3)${marker?.preRestoreBackup ? `; lo stato precedente è nel backup ${marker.preRestoreBackup}` : ''}.`
     )
     this.name = 'RestoreInProgressError'
   }
@@ -208,13 +218,13 @@ const JOURNAL = join('.editor', 'journal.json')
 function readContentSnapshot(dataDir: string): TarEntry[] {
   const pending = () => existsSync(join(dataDir, JOURNAL))
   for (let attempt = 0; attempt < 5; attempt++) {
-    if (pending()) throw new DataBackupError('A content write is still pending (editor journal): restart the server, then back up again.')
+    if (pending()) throw new DataBackupError('Una scrittura dei contenuti è ancora in sospeso (giornale dell\'editor): riavviare il server, poi ripetere il backup.')
     const paths = managedContentPaths(dataDir)
     const before = fingerprint(dataDir, paths)
     const entries = paths.map((path) => ({ path: `content/${path}`, content: readFileSync(join(dataDir, path)) }))
     if (!pending() && fingerprint(dataDir, managedContentPaths(dataDir)) === before) return entries
   }
-  throw new DataBackupError('The content kept changing during the backup: try again when nobody is editing.')
+  throw new DataBackupError('I contenuti sono cambiati durante il backup: riprovare quando nessuno sta modificando.')
 }
 
 function writeDurable(path: string, data: Buffer | string): void {
@@ -252,7 +262,7 @@ function snapshotDatabase(db: SqliteDatabase, workDir: string): { bytes: Buffer;
     let schemaVersion = 0
     try {
       const result = copy.pragma('integrity_check', { simple: true })
-      if (result !== 'ok') throw new DataBackupError('The database snapshot failed the integrity check.')
+      if (result !== 'ok') throw new DataBackupError('La copia del database non ha superato il controllo di integrità.')
       try {
         schemaVersion = readAppliedMigrations(copy).reduce((max, migration) => Math.max(max, migration.version), 0)
       } catch {
@@ -339,7 +349,7 @@ export function createDataBackup(options: {
     ...content
   ]
   const archive = createTarGz(entries, Math.floor(now / 1000))
-  if (archive.length > MAX_ARCHIVE_BYTES) throw new DataBackupError('The data backup would be larger than 1 GiB: not supported.')
+  if (archive.length > MAX_ARCHIVE_BYTES) throw new DataBackupError('Il backup dei dati supererebbe 1 GiB: non supportato.')
   const name = archiveName(id, options.reason)
   const archivePath = join(dir, name)
   const checksumPath = `${archivePath}.sha256`
@@ -352,7 +362,7 @@ export function createDataBackup(options: {
   } catch (error) {
     rmSync(tmp, { force: true })
     rmSync(archivePath, { force: true })
-    throw new DataBackupError(`Cannot write the data backup: ${error instanceof Error ? error.message : String(error)}`, { cause: error })
+    throw new DataBackupError(`Impossibile scrivere il backup dei dati: ${error instanceof Error ? error.message : String(error)}`, { cause: error })
   }
   // Read back what is on disk: a backup is only reported when it can be restored structurally.
   try {
@@ -360,30 +370,36 @@ export function createDataBackup(options: {
   } catch (error) {
     rmSync(archivePath, { force: true })
     rmSync(checksumPath, { force: true })
-    throw new DataBackupError(`The data backup could not be verified after writing: ${error instanceof Error ? error.message : String(error)}`, { cause: error })
+    throw new DataBackupError(`Il backup dei dati non è risultato valido dopo la scrittura: ${error instanceof Error ? error.message : String(error)}`, { cause: error })
   }
-  pruneDataBackups(options.dataDir, DATA_BACKUP_RETENTION, [archivePath, ...(options.protect ?? [])])
+  pruneDataBackups(options.dataDir, DATA_BACKUP_RETENTION, [archivePath, ...(options.protect ?? [])], [options.reason])
   return { id, archive: archivePath, checksumFile: checksumPath, manifest, reused: false }
 }
 
 /**
- * Keeps the most recent `manual` and `pre-restore` backups (with their
- * checksum files); `pre-migration` backups and `protect`ed archives are never
- * removed here.
+ * Keeps the most recent `keep` backups of each kind in `kinds` (default
+ * `manual` and `pre-restore`, each counted on its own, with their checksum
+ * files). `pre-migration` backups, `protect`ed archives and the pre-restore
+ * backup named by a restore marker are never removed here.
  */
-export function pruneDataBackups(dataDir: string, keep = DATA_BACKUP_RETENTION, protect: readonly string[] = []): number {
+export function pruneDataBackups(dataDir: string, keep = DATA_BACKUP_RETENTION, protect: readonly string[] = [], kinds: readonly BackupReason[] = PRUNED_KINDS): number {
   const dir = join(dataDir, DATA_BACKUPS_DIR)
   if (!existsSync(dir)) return 0
   const kept = new Set(protect.map((path) => basename(path)))
-  const prunable = archiveNames(dir)
-    .filter((name) => !name.endsWith('-pre-migration.tar.gz'))
-    .reverse()
+  const marked = readRestoreMarker(dataDir)?.preRestoreBackup
+  if (marked) kept.add(marked)
   let removed = 0
-  for (const name of prunable.slice(keep)) {
-    if (kept.has(name)) continue
-    rmSync(join(dir, name), { force: true })
-    rmSync(join(dir, `${name}.sha256`), { force: true })
-    removed++
+  for (const kind of kinds) {
+    if (!PRUNED_KINDS.includes(kind)) continue
+    const ofKind = archiveNames(dir)
+      .filter((name) => (ARCHIVE_NAME.exec(name) as RegExpExecArray)[2] === kind)
+      .reverse()
+    for (const name of ofKind.slice(keep)) {
+      if (kept.has(name)) continue
+      rmSync(join(dir, name), { force: true })
+      rmSync(join(dir, `${name}.sha256`), { force: true })
+      removed++
+    }
   }
   // Leftovers of interrupted backups; recent ones may belong to a backup still running.
   const hourAgo = Date.now() - 60 * 60 * 1000
@@ -435,46 +451,46 @@ export type VerifiedBackup = { manifest: DataBackupManifest; database: Buffer | 
  */
 export function verifyDataBackup(archivePath: string, options: { latestSchema: number; database?: { migrations: Migration[]; workDir: string } }): VerifiedBackup {
   const name = basename(archivePath)
-  if (!existsSync(archivePath) || !lstatSync(archivePath).isFile()) throw new DataBackupError('Backup archive not found (or not a regular file).')
-  if (statSync(archivePath).size > MAX_ARCHIVE_BYTES) throw new DataBackupError('Backup archive too large.')
+  if (!existsSync(archivePath) || !lstatSync(archivePath).isFile()) throw new DataBackupError('Archivio di backup non trovato (o non è un file normale).')
+  if (statSync(archivePath).size > MAX_ARCHIVE_BYTES) throw new DataBackupError('Archivio di backup troppo grande.')
   const checksumPath = `${archivePath}.sha256`
-  if (!existsSync(checksumPath)) throw new DataBackupError(`Missing checksum file ${basename(checksumPath)}: copy it together with the archive.`)
+  if (!existsSync(checksumPath)) throw new DataBackupError(`File di controllo ${basename(checksumPath)} mancante: copiarlo insieme all'archivio.`)
   const archive = readFileSync(archivePath)
   const recorded = readFileSync(checksumPath, 'utf8').trim().split(/\s+/)
-  if (recorded[0] !== sha256(archive) || (recorded[1] !== undefined && recorded[1] !== name)) throw new DataBackupError('Backup checksum mismatch: the archive is damaged or altered.')
+  if (recorded[0] !== sha256(archive) || (recorded[1] !== undefined && recorded[1] !== name)) throw new DataBackupError('Checksum del backup non corrispondente (checksum mismatch): l\'archivio è danneggiato o alterato.')
   let entries: TarEntry[]
   try {
     entries = readTarGz(archive, { maxEntries: 100_002, maxTotalBytes: Math.min(2 * MAX_ARCHIVE_BYTES, archive.length * MAX_EXPANSION + 64 * 1024 * 1024) })
   } catch (error) {
-    throw new DataBackupError(`Unsafe or damaged backup archive: ${error instanceof TarError ? error.message : 'unreadable'}`)
+    throw new DataBackupError(`Archivio di backup non sicuro o danneggiato: ${error instanceof TarError ? error.message : 'illeggibile'}`)
   }
   const byPath = new Map(entries.map((entry) => [entry.path, entry]))
   const manifestEntry = byPath.get('manifest.json')
-  if (!manifestEntry) throw new DataBackupError('Backup manifest missing.')
+  if (!manifestEntry) throw new DataBackupError('Manifesto del backup mancante.')
   let manifest: DataBackupManifest
   try {
     manifest = ManifestSchema.parse(JSON.parse(manifestEntry.content.toString('utf8')))
   } catch {
-    throw new DataBackupError('Backup manifest invalid or altered.')
+    throw new DataBackupError('Manifesto del backup non valido o alterato.')
   }
   const named = ARCHIVE_NAME.exec(name)
-  if (named && (named[1] !== manifest.id || named[2] !== manifest.reason)) throw new DataBackupError('Backup file name does not match its manifest.')
+  if (named && (named[1] !== manifest.id || named[2] !== manifest.reason)) throw new DataBackupError('Il nome del file di backup non corrisponde al suo manifesto.')
   const expected = new Set(['manifest.json', ...(manifest.database ? ['database.sqlite'] : []), ...manifest.files.map((file) => file.path)])
-  if (expected.size !== entries.length || entries.some((entry) => !expected.has(entry.path))) throw new DataBackupError('Backup content does not match its manifest.')
+  if (expected.size !== entries.length || entries.some((entry) => !expected.has(entry.path))) throw new DataBackupError('Il contenuto del backup non corrisponde al suo manifesto.')
   for (const file of manifest.files) {
-    if (!CONTENT_PATH.test(file.path)) throw new DataBackupError(`Unexpected path in backup: ${JSON.stringify(file.path)}`)
+    if (!CONTENT_PATH.test(file.path)) throw new DataBackupError(`Percorso inatteso nel backup: ${JSON.stringify(file.path)}`)
     const entry = byPath.get(file.path) as TarEntry
-    if (entry.content.length !== file.bytes || sha256(entry.content) !== file.sha256) throw new DataBackupError(`Backup file damaged: ${file.path}`)
+    if (entry.content.length !== file.bytes || sha256(entry.content) !== file.sha256) throw new DataBackupError(`File del backup danneggiato: ${file.path}`)
   }
   // Invalid editor metadata is tolerated like the server does (the editor refuses writes until it is fixed).
   const warnings: string[] = []
   const meta = byPath.get(`content/${EDITOR_META_FILE}`)
-  if (meta && !EditorMetaSchema.safeParse(safeJson(meta.content)).success) warnings.push('Editor metadata in the backup is invalid: after a restore the content editor refuses changes until it is fixed.')
-  if (manifest.schemaVersion > options.latestSchema) throw new DataBackupError(`Backup from a newer database schema (${manifest.schemaVersion} > ${options.latestSchema}): use the matching or a newer application release.`)
+  if (meta && !EditorMetaSchema.safeParse(safeJson(meta.content)).success) warnings.push('I metadati dell\'editor nel backup non sono validi: dopo il ripristino l\'editor dei contenuti rifiuta le modifiche finché non vengono corretti.')
+  if (manifest.schemaVersion > options.latestSchema) throw new DataBackupError(`Backup di uno schema database più recente (${manifest.schemaVersion} > ${options.latestSchema}): usare la versione dell'applicazione corrispondente o successiva.`)
   let database: Buffer | null = null
   if (manifest.database) {
     database = (byPath.get('database.sqlite') as TarEntry).content
-    if (database.length !== manifest.database.bytes || sha256(database) !== manifest.database.sha256) throw new DataBackupError('Backup database damaged.')
+    if (database.length !== manifest.database.bytes || sha256(database) !== manifest.database.sha256) throw new DataBackupError('Database del backup danneggiato.')
     if (options.database) checkDatabaseBytes(database, options.database.workDir, options.database.migrations, manifest.schemaVersion)
   }
   return { manifest, database, content: entries.filter((entry) => entry.path.startsWith('content/')), warnings }
@@ -495,14 +511,14 @@ function checkDatabaseBytes(bytes: Buffer, workDir: string, migrations: Migratio
   try {
     const db = openDatabase(probe, { readonly: true })
     try {
-      if (db.pragma('integrity_check', { simple: true }) !== 'ok') throw new DataBackupError('Backup database failed the integrity check.')
+      if (db.pragma('integrity_check', { simple: true }) !== 'ok') throw new DataBackupError('Il database del backup non ha superato il controllo di integrità.')
       const applied = readAppliedMigrations(db)
       planMigrations(migrations, applied)
       const version = applied.reduce((max, migration) => Math.max(max, migration.version), 0)
-      if (version !== expectedSchema) throw new DataBackupError(`Backup manifest does not match its database (schema ${expectedSchema} declared, ${version} found).`)
+      if (version !== expectedSchema) throw new DataBackupError(`Il manifesto del backup non corrisponde al suo database (schema ${expectedSchema} dichiarato, ${version} trovato).`)
     } catch (error) {
       if (error instanceof DataBackupError) throw error
-      throw new DataBackupError(`Backup database is not compatible with this release: ${error instanceof Error ? error.message : String(error)}`)
+      throw new DataBackupError(`Il database del backup non è compatibile con questa versione: ${error instanceof Error ? error.message : String(error)}`)
     } finally {
       closeDatabase(db)
     }
@@ -511,7 +527,32 @@ function checkDatabaseBytes(bytes: Buffer, workDir: string, migrations: Migratio
   }
 }
 
-export type RestoreResult = { restored: DataBackupManifest; preRestoreBackup: CreatedBackup | null }
+export type RestoreResult = { restored: DataBackupManifest; preRestoreBackup: CreatedBackup | null; /** Leftovers of earlier interrupted restores that were removed (names only). */ cleaned: string[]; /** Leftovers deliberately kept because the safety copy of the interrupted restore is not verifiable. */ keptLeftovers: string[] }
+
+const TAG = '[0-9a-f]{12}'
+const SCRATCH_DIRS = new RegExp(`^\\.restore-(staging|previous)-${TAG}$`)
+const SCRATCH_DB_FILES = new RegExp(`^\\.restore-(${TAG}|previous-${TAG})\\.sqlite(-wal|-shm)?$`)
+
+/** Scratch entries (exact names only) of restores other than `currentTag`, as absolute paths. */
+export function findRestoreLeftovers(dataDir: string, dbDir: string, currentTag = ''): string[] {
+  const found: string[] = []
+  const scan = (dir: string, wantDir: boolean, pattern: RegExp) => {
+    if (!existsSync(dir)) return
+    for (const name of readdirSync(dir)) {
+      if (!pattern.test(name) || (currentTag !== '' && name.includes(currentTag))) continue
+      try {
+        const stat = lstatSync(join(dir, name))
+        if (stat.isSymbolicLink() || (wantDir ? !stat.isDirectory() : !stat.isFile())) continue
+        found.push(join(dir, name))
+      } catch {
+        // Gone meanwhile.
+      }
+    }
+  }
+  scan(dataDir, true, SCRATCH_DIRS)
+  scan(dbDir, false, SCRATCH_DB_FILES)
+  return [...new Set(found)].sort()
+}
 
 /**
  * Offline restore. Holds the data-directory lock throughout (refused while a
@@ -527,16 +568,18 @@ export function restoreDataBackup(options: {
   appVersion: string
   migrations: Migration[]
   now?: number
+  /** Receives one line per scratch entry removed or kept after a successful restore (default: stderr). */
+  log?: (line: string) => void
   /** Replaceable only to simulate a failure in the middle of the swap (tests). */
   rename?: (from: string, to: string) => void
 }): RestoreResult {
   const running = inspectServerLock(options.dataDir)
-  if (running.state === 'active') throw new DataBackupError(`A ScattaFrase server is running on this data directory${running.info ? ` (pid ${running.info.pid})` : ''}: stop it before restoring.`)
+  if (running.state === 'active') throw new DataBackupError(`Un server ScattaFrase sta usando questa directory dati${running.info ? ` (pid ${running.info.pid})` : ''}: fermarlo prima di ripristinare.`)
   let releaseLock: () => void
   try {
     releaseLock = acquireServerLock(options.dataDir, options.appVersion)
   } catch (error) {
-    throw new DataBackupError(`${error instanceof ServerLockError ? error.message : 'The data directory is busy.'} Stop it before restoring.`, { cause: error })
+    throw new DataBackupError(`${error instanceof ServerLockError ? error.message : 'La directory dati è occupata.'} Fermarlo prima di ripristinare.`, { cause: error })
   }
   try {
     return restoreLocked(options)
@@ -547,7 +590,7 @@ export function restoreDataBackup(options: {
 
 function restoreLocked(options: Parameters<typeof restoreDataBackup>[0]): RestoreResult {
   const rename = options.rename ?? renameSync
-  if (options.databasePath === ':memory:') throw new DataBackupError('An in-memory database cannot be restored.')
+  if (options.databasePath === ':memory:') throw new DataBackupError('Un database in memoria non si può ripristinare.')
   const latestSchema = Math.max(0, ...options.migrations.map((migration) => migration.version))
   const dbDir = dirname(options.databasePath)
   mkdirSync(dbDir, { recursive: true })
@@ -555,7 +598,7 @@ function restoreLocked(options: Parameters<typeof restoreDataBackup>[0]): Restor
   const unmanaged = unmanagedEntries(options.dataDir)
   if (unmanaged.length > 0) {
     const shown = unmanaged.slice(0, 10).map((path) => JSON.stringify(path)).join(', ')
-    throw new DataBackupError(`The managed folders contain files that are not ScattaFrase content and would be lost: ${shown}${unmanaged.length > 10 ? ` and ${unmanaged.length - 10} more` : ''}. Move them out of the data directory, then restore again.`)
+    throw new DataBackupError(`Le cartelle gestite contengono file che non sono contenuti di ScattaFrase e andrebbero persi: ${shown}${unmanaged.length > 10 ? ` e altri ${unmanaged.length - 10}` : ''}. Spostarli fuori dalla directory dati, poi ripetere il ripristino.`)
   }
 
   // Stage everything on the target filesystems before touching the live data.
@@ -576,7 +619,7 @@ function restoreLocked(options: Parameters<typeof restoreDataBackup>[0]): Restor
   } catch (error) {
     rmSync(staging, { recursive: true, force: true })
     rmSync(stagedDb, { force: true })
-    throw new DataBackupError(`Cannot prepare the restore: ${error instanceof Error ? error.message : String(error)}`, { cause: error })
+    throw new DataBackupError(`Impossibile preparare il ripristino: ${error instanceof Error ? error.message : String(error)}`, { cause: error })
   }
 
   let preRestoreBackup: CreatedBackup | null = null
@@ -602,11 +645,11 @@ function restoreLocked(options: Parameters<typeof restoreDataBackup>[0]): Restor
     } catch (error) {
       rmSync(staging, { recursive: true, force: true })
       rmSync(stagedDb, { force: true })
-      throw new DataBackupError(`Cannot back up the current state before restoring (nothing changed): ${error instanceof Error ? error.message : String(error)}`, { cause: error })
+      throw new DataBackupError(`Impossibile salvare lo stato attuale prima del ripristino (nulla è cambiato): ${error instanceof Error ? error.message : String(error)}`, { cause: error })
     }
   }
 
-  const undo = preRestoreBackup ? ` The current state was saved first in ${basename(preRestoreBackup.archive)}.` : ''
+  const undo = preRestoreBackup ? ` Lo stato attuale è stato salvato prima in ${basename(preRestoreBackup.archive)}.` : ''
   rmSync(marker, { force: true })
   writeDurable(marker, `${JSON.stringify({ tag, archive: basename(options.archivePath), preRestoreBackup: preRestoreBackup ? basename(preRestoreBackup.archive) : null })}\n`)
   fsyncDir(options.dataDir)
@@ -640,15 +683,38 @@ function restoreLocked(options: Parameters<typeof restoreDataBackup>[0]): Restor
     const detail = error instanceof Error ? error.message : String(error)
     if (!complete) {
       // The marker stays: the server refuses to start until the operator recovers (docs/OPERATIONS.md).
-      throw new DataBackupError(`Restore failed and could not be fully rolled back: the previous files are kept in ${basename(previous)}.${undo} ${detail}`, { cause: error })
+      throw new DataBackupError(`Ripristino non riuscito e non annullato del tutto (could not be fully rolled back): i file precedenti sono conservati in ${basename(previous)}.${undo} ${detail}`, { cause: error })
     }
     rmSync(previous, { recursive: true, force: true })
     rmSync(marker, { force: true })
-    throw new DataBackupError(`Restore failed and was rolled back, the data is unchanged.${undo} ${detail}`, { cause: error })
+    throw new DataBackupError(`Ripristino non riuscito e annullato (rolled back): i dati sono invariati.${undo} ${detail}`, { cause: error })
   }
   rmSync(marker, { force: true })
   rmSync(previous, { recursive: true, force: true })
   for (const suffix of ['', '-wal', '-shm']) rmSync(`${previousDb}${suffix}`, { force: true })
   rmSync(staging, { recursive: true, force: true })
-  return { restored: verified.manifest, preRestoreBackup }
+
+  // Lock held and marker gone: no other restore can be running, so what earlier interrupted ones left is dead
+  // scratch. Their copies of the data are only dropped when the safety copy of that restore is verified.
+  const log = options.log ?? ((line: string) => console.error(line))
+  const safeToDiscard = !interrupted || interrupted.preRestoreBackup === null || preRestoreBackup !== null
+  const cleaned: string[] = []
+  const keptLeftovers: string[] = []
+  for (const path of findRestoreLeftovers(options.dataDir, dbDir, tag)) {
+    const name = basename(path)
+    if (!safeToDiscard && name.startsWith('.restore-previous-')) {
+      keptLeftovers.push(name)
+      log(`Pulizia ripristino: conservato ${name} (il backup pre-restore del ripristino interrotto non è verificabile).`)
+      continue
+    }
+    try {
+      rmSync(path, { recursive: true, force: true })
+      cleaned.push(name)
+      log(`Pulizia ripristino: rimosso ${name} (residuo di un ripristino interrotto).`)
+    } catch (error) {
+      keptLeftovers.push(name)
+      log(`Pulizia ripristino: ${name} non rimosso (${error instanceof Error ? error.message : String(error)}).`)
+    }
+  }
+  return { restored: verified.manifest, preRestoreBackup, cleaned, keptLeftovers }
 }

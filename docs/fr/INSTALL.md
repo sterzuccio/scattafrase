@@ -17,11 +17,11 @@ Sous PowerShell, utilisez `npm.cmd`. Les premiers essais couvraient Apple Silico
 
 ## 2. Vérifier le téléchargement
 
-Ouvrez le dossier contenant `scattafrase-2.0.0-rc.1.tar.gz` et `SHA256SUMS` de la même version. Lancez la commande de votre système. Sous Windows, comparez manuellement l’empreinte au fichier. **Arrêtez en cas d’écart.**
+Ouvrez le dossier contenant `scattafrase-2.0.0-rc.2.tar.gz` et `SHA256SUMS` de la même version. Lancez la commande de votre système. Sous Windows, comparez manuellement l’empreinte au fichier. **Arrêtez en cas d’écart.**
 
 - Linux / Raspberry Pi OS — `sha256sum -c SHA256SUMS`
 - macOS — `shasum -a 256 -c SHA256SUMS`
-- PowerShell — `Get-FileHash .\scattafrase-2.0.0-rc.1.tar.gz -Algorithm SHA256`
+- PowerShell — `Get-FileHash .\scattafrase-2.0.0-rc.2.tar.gz -Algorithm SHA256`
 
 ## 3. Extraire et installer
 
@@ -31,8 +31,8 @@ Utilisez un nouveau dossier d’installation. Arrêtez à la première erreur. P
 
 ```bash
 mkdir -p "$HOME/scattafrase"
-tar -xzf scattafrase-2.0.0-rc.1.tar.gz -C "$HOME/scattafrase"
-cd "$HOME/scattafrase/scattafrase-2.0.0-rc.1"
+tar -xzf scattafrase-2.0.0-rc.2.tar.gz -C "$HOME/scattafrase"
+cd "$HOME/scattafrase/scattafrase-2.0.0-rc.2"
 ./bootstrap/install.sh
 ```
 
@@ -40,8 +40,8 @@ cd "$HOME/scattafrase/scattafrase-2.0.0-rc.1"
 
 ```powershell
 New-Item -ItemType Directory -Force -Path "$HOME\scattafrase" | Out-Null
-tar.exe -xzf scattafrase-2.0.0-rc.1.tar.gz -C "$HOME\scattafrase"
-Set-Location -LiteralPath "$HOME\scattafrase\scattafrase-2.0.0-rc.1" -ErrorAction Stop
+tar.exe -xzf scattafrase-2.0.0-rc.2.tar.gz -C "$HOME\scattafrase"
+Set-Location -LiteralPath "$HOME\scattafrase\scattafrase-2.0.0-rc.2" -ErrorAction Stop
 .\bootstrap\install.cmd
 ```
 

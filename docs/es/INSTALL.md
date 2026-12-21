@@ -17,11 +17,11 @@ En PowerShell usa `npm.cmd`. Las pruebas anteriores cubrieron Apple Silicon y co
 
 ## 2. Comprobar la descarga
 
-Abre la carpeta con `scattafrase-2.0.0-rc.1.tar.gz` y `SHA256SUMS` de la misma versión. Ejecuta el comando de tu sistema. En Windows compara a mano la huella con el archivo. **Detente si no coincide.**
+Abre la carpeta con `scattafrase-2.0.0-rc.2.tar.gz` y `SHA256SUMS` de la misma versión. Ejecuta el comando de tu sistema. En Windows compara a mano la huella con el archivo. **Detente si no coincide.**
 
 - Linux / Raspberry Pi OS — `sha256sum -c SHA256SUMS`
 - macOS — `shasum -a 256 -c SHA256SUMS`
-- PowerShell — `Get-FileHash .\scattafrase-2.0.0-rc.1.tar.gz -Algorithm SHA256`
+- PowerShell — `Get-FileHash .\scattafrase-2.0.0-rc.2.tar.gz -Algorithm SHA256`
 
 ## 3. Extraer e instalar
 
@@ -31,8 +31,8 @@ Usa una carpeta de instalación nueva. Detente ante el primer error. Si quieres 
 
 ```bash
 mkdir -p "$HOME/scattafrase"
-tar -xzf scattafrase-2.0.0-rc.1.tar.gz -C "$HOME/scattafrase"
-cd "$HOME/scattafrase/scattafrase-2.0.0-rc.1"
+tar -xzf scattafrase-2.0.0-rc.2.tar.gz -C "$HOME/scattafrase"
+cd "$HOME/scattafrase/scattafrase-2.0.0-rc.2"
 ./bootstrap/install.sh
 ```
 
@@ -40,8 +40,8 @@ cd "$HOME/scattafrase/scattafrase-2.0.0-rc.1"
 
 ```powershell
 New-Item -ItemType Directory -Force -Path "$HOME\scattafrase" | Out-Null
-tar.exe -xzf scattafrase-2.0.0-rc.1.tar.gz -C "$HOME\scattafrase"
-Set-Location -LiteralPath "$HOME\scattafrase\scattafrase-2.0.0-rc.1" -ErrorAction Stop
+tar.exe -xzf scattafrase-2.0.0-rc.2.tar.gz -C "$HOME\scattafrase"
+Set-Location -LiteralPath "$HOME\scattafrase\scattafrase-2.0.0-rc.2" -ErrorAction Stop
 .\bootstrap\install.cmd
 ```
 

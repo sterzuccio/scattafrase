@@ -13,12 +13,11 @@ import { parseArgs } from 'node:util'
 // Only modules built on Node.js builtins are loaded up front: install and start
 // run them before `npm ci` has installed better-sqlite3 and zod. The rest is
 // loaded by runtime() once the dependencies exist (tests/unit/operator-cli-imports.test.ts).
-import { readInterfaces } from '../../server/lib/lobby/public-url.ts'
+import { lanIPv4Candidates, readInterfaces } from '../../server/lib/lobby/public-url.ts'
 import { checkDedicatedDataRoot, ensureDataRoot } from '../../server/lib/ops/data-root.ts'
 import {
   buildState,
   ensureConfigFile,
-  lanAddresses,
   permissionWarnings,
   readConfigFile,
   renderSystemdUnit,
@@ -28,6 +27,7 @@ import {
   writeBuildStamp
 } from '../../server/lib/ops/operator.ts'
 import { acquireServerLock, inspectServerLock } from '../../server/lib/ops/server-lock.ts'
+import { VERIFICATION_LOCK_MESSAGE, launchAddresses, npmInvocation, probeBase, serverReady, settleVerificationLock } from './operator-launch.mjs'
 
 const appDir = resolve(import.meta.dirname, '..', '..')
 const version = JSON.parse(readFileSync(join(appDir, 'package.json'), 'utf8')).version
@@ -77,7 +77,16 @@ function databasePathOf(resolved) {
 
 function run(title, command, args) {
   say(`\n> ${title}`)
-  const result = spawnSync(command, args, { cwd: appDir, stdio: 'inherit', shell: windows })
+  // npm is resolved without `shell: true` (DEP0190): see npmInvocation.
+  let invocation = { command, args }
+  if (command === 'npm') {
+    try {
+      invocation = npmInvocation({ platform: process.platform, execPath: process.execPath, env: process.env, exists: existsSync })(args)
+    } catch (error) {
+      throw new CliError(`${title}: ${error instanceof Error ? error.message : String(error)}`)
+    }
+  }
+  const result = spawnSync(invocation.command, invocation.args, { cwd: appDir, stdio: 'inherit' })
   if (result.status !== 0) throw new CliError(`${title}: non riuscito (codice ${result.status ?? result.signal}).`)
 }
 
@@ -187,14 +196,10 @@ async function temporaryServerCheck(resolved) {
     process.stderr.write(output.split('\n').slice(-20).join('\n'))
     throw new CliError(`Verifica di salute non riuscita: ${health ? JSON.stringify(health.body) : 'nessuna risposta da /api/health'}.`)
   }
-  let lock = inspectServerLock(resolved.dataDir)
   // Windows has no orderly stop signal: child.kill() ends the process at once and its shutdown hooks never run,
-  // so the lock of the (already dead) verification server stays behind. That lock is ours: remove it.
-  if (windows && lock.state === 'stale' && lock.info?.pid === child.pid) {
-    rmSync(join(resolved.dataDir, '.server.lock'), { force: true })
-    lock = inspectServerLock(resolved.dataDir)
-  }
-  if (lock.state !== 'free') throw new CliError('Il server di verifica non ha rilasciato la directory dati alla chiusura.')
+  // so the lock of the (already dead) verification server stays behind (see settleVerificationLock).
+  const settled = settleVerificationLock({ platform: process.platform, childPid: child.pid, inspect: () => inspectServerLock(resolved.dataDir), remove: () => rmSync(join(resolved.dataDir, '.server.lock'), { force: true }) })
+  if (!settled.released) throw new CliError(VERIFICATION_LOCK_MESSAGE)
   return health.body
 }
 
@@ -221,27 +226,57 @@ async function check(resolved) {
 
 // Keep the command usable even before dependencies have been installed.
 const launchLabels = {
-  it: ['Host (regia)', 'Board (schermo)', 'Join (giocatori)', 'Contenuti', 'anche dalla LAN, con password', 'solo da questo computer', 'Nessun indirizzo LAN IPv4 rilevato. Gli indirizzi locali funzionano solo su questo computer.', 'limita le interfacce in ascolto', 'Avvio', 'Directory dati'],
-  en: ['Host', 'Board', 'Join', 'Content', 'also on LAN with password', 'this computer only', 'No LAN IPv4 address found. Local links only work on this computer.', 'restricts listening interfaces', 'Start', 'Data folder'],
-  fr: ['Animateur', 'Tableau', 'Rejoindre', 'Contenus', 'aussi sur le réseau avec mot de passe', 'cet ordinateur uniquement', 'Aucune adresse IPv4 sur le réseau. Les liens locaux fonctionnent sur cet ordinateur uniquement.', 'limite les interfaces en écoute', 'Démarrer', 'Dossier des données'],
-  es: ['Presentador', 'Tablero', 'Entrar', 'Contenidos', 'también en la red local con contraseña', 'solo en este equipo', 'Sin dirección IPv4 en la red. Los enlaces locales solo funcionan en este equipo.', 'limita las interfaces de escucha', 'Iniciar', 'Carpeta de datos'],
-  de: ['Spielleitung', 'Tafel', 'Mitspielen', 'Inhalte', 'auch im LAN mit Passwort', 'nur auf diesem Computer', 'Keine IPv4-Adresse im LAN gefunden. Lokale Links funktionieren nur auf diesem Computer.', 'beschränkt die Netzwerkschnittstellen', 'Starten', 'Datenordner']
+  it: ['Host (regia)', 'Board (schermo)', 'Join (giocatori)', 'Contenuti', 'anche dalla LAN, con password', 'solo da questo computer', 'Nessun indirizzo LAN IPv4 rilevato. Gli indirizzi locali funzionano solo su questo computer.', 'limita le interfacce in ascolto', 'Avvio', 'Directory dati', 'Per giocare da altri dispositivi togliere HOST o usare HOST=0.0.0.0'],
+  en: ['Host', 'Board', 'Join', 'Content', 'also on LAN with password', 'this computer only', 'No LAN IPv4 address found. Local links only work on this computer.', 'restricts listening interfaces', 'Start', 'Data folder', 'To play from other devices remove HOST or use HOST=0.0.0.0'],
+  fr: ['Animateur', 'Tableau', 'Rejoindre', 'Contenus', 'aussi sur le réseau avec mot de passe', 'cet ordinateur uniquement', 'Aucune adresse IPv4 sur le réseau. Les liens locaux fonctionnent sur cet ordinateur uniquement.', 'limite les interfaces en écoute', 'Démarrer', 'Dossier des données', 'Pour jouer depuis d\'autres appareils, retirer HOST ou utiliser HOST=0.0.0.0'],
+  es: ['Presentador', 'Tablero', 'Entrar', 'Contenidos', 'también en la red local con contraseña', 'solo en este equipo', 'Sin dirección IPv4 en la red. Los enlaces locales solo funcionan en este equipo.', 'limita las interfaces de escucha', 'Iniciar', 'Carpeta de datos', 'Para jugar desde otros dispositivos quite HOST o use HOST=0.0.0.0'],
+  de: ['Spielleitung', 'Tafel', 'Mitspielen', 'Inhalte', 'auch im LAN mit Passwort', 'nur auf diesem Computer', 'Keine IPv4-Adresse im LAN gefunden. Lokale Links funktionieren nur auf diesem Computer.', 'beschränkt die Netzwerkschnittstellen', 'Starten', 'Datenordner', 'Zum Spielen von anderen Geräten HOST entfernen oder HOST=0.0.0.0 setzen']
 }
 const locale = process.env.SCATTAFRASE_CLI_LANG
 const labels = Object.hasOwn(launchLabels, locale) ? launchLabels[locale] : launchLabels.it
 
 function printAddresses(env) {
   const port = serverPort(env)
-  const urls = lanAddresses(readInterfaces(networkInterfaces), port)
+  const host = env.NITRO_HOST ?? env.HOST
+  const urls = launchAddresses({ host, port, lanIp: lanIPv4Candidates(readInterfaces(networkInterfaces))[0] })
   say('')
   say(`ScattaFrase ${version}`)
   for (const [i, url] of [urls.host, urls.board, urls.join, urls.editor].entries()) {
     const access = i === 3 ? ' (' + labels[env.SCATTAFRASE_EDITOR_PASSWORD ? 4 : 5] + ')' : ''
     say('  ' + (labels[i] + ':').padEnd(19) + url + access)
   }
-  if (!urls.lan) say('  ' + labels[6])
-  if (env.HOST && !['0.0.0.0', '::'].includes(env.HOST)) say('  HOST=' + env.HOST + ' ' + labels[7] + '.')
+  if (urls.mode === 'nolan') say('  ' + labels[6])
+  if (urls.mode === 'loopback') say(`  HOST=${host}: ${labels[5]}. ${labels[10]}.`)
+  else if (urls.mode === 'specific') say('  HOST=' + host + ' ' + labels[7] + '.')
   say('')
+}
+
+/** True when nothing is listening on the port this server is going to use (a refusal here shows the error only, no addresses). */
+function portAvailable(host, port) {
+  return new Promise((resolveAvailable) => {
+    const probe = createServer()
+    probe.once('error', (error) => resolveAvailable(error.code !== 'EADDRINUSE'))
+    probe.listen({ port, ...(host ? { host } : {}) }, () => probe.close(() => resolveAvailable(true)))
+  })
+}
+
+const sleep = (ms) => new Promise((wait) => setTimeout(wait, ms))
+const READY_TIMEOUT_MS = 60_000
+
+/** Waits until the child server answers /api/health and owns the data directory lock; false when it exits first or the time runs out. */
+async function waitUntilReady(child, resolved, env) {
+  const base = probeBase(env.NITRO_HOST ?? env.HOST, serverPort(env))
+  const check = async () => serverReady({ health: await fetchHealth(`${base}/api/health`), lock: inspectServerLock(resolved.dataDir), childPid: child.pid, childAlive: child.exitCode === null && child.signalCode === null, version })
+  const deadline = Date.now() + READY_TIMEOUT_MS
+  while (Date.now() < deadline && child.exitCode === null && child.signalCode === null) {
+    if (await check()) {
+      // A server that is not ours on the same port could answer first: ours would die within moments.
+      await sleep(600)
+      if (await check()) return true
+    }
+    await sleep(250)
+  }
+  return false
 }
 
 const commands = {
@@ -284,7 +319,8 @@ const commands = {
     }
     const env = serverEnvironment(process.env, resolved.dataDir, resolved.release)
     say(`${labels[9]}: ${resolved.dataDir}`)
-    printAddresses(env)
+    const port = serverPort(env)
+    if (!(await portAvailable(env.NITRO_HOST ?? env.HOST, port))) throw new CliError(`Porta ${port} già in uso da un altro programma (o da un altro ScattaFrase): scegliere un'altra porta con PORT=<numero>.`)
     // Foreground server; Ctrl+C / SIGTERM are forwarded for an orderly stop (database closed, lock released).
     const child = spawn(process.execPath, [join(appDir, '.output', 'server', 'index.mjs')], { cwd: appDir, env, stdio: 'inherit' })
     let forwarded = null
@@ -294,7 +330,13 @@ const commands = {
         child.kill(signal)
       })
     }
-    const { code, signal } = await new Promise((resolveExit) => child.on('exit', (exitCode, exitSignal) => resolveExit({ code: exitCode, signal: exitSignal })))
+    const exited = new Promise((resolveExit) => child.on('exit', (exitCode, exitSignal) => resolveExit({ code: exitCode, signal: exitSignal })))
+    // The addresses are shown only once the server is really up: a refusal (lock held, bad data directory, port in use) shows its error alone.
+    void waitUntilReady(child, resolved, env).then((ready) => {
+      if (ready) printAddresses(env)
+      else if (child.exitCode === null && child.signalCode === null) console.error(`ATTENZIONE Il server non risponde entro ${READY_TIMEOUT_MS / 1000} s: controllare i messaggi sopra. Indirizzi non mostrati.`)
+    })
+    const { code, signal } = await exited
     // Killed by the stop we forwarded: a normal end. Any other signal (crash, OOM kill) is an error.
     process.exitCode = code ?? (signal === forwarded ? 0 : 128 + (osConstants.signals[signal] ?? 0))
   },

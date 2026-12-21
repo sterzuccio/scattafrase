@@ -4,7 +4,7 @@
 
 [Überblick](README.md) · [Installation](INSTALL.md) · [Datensicherung und Updates](OPERATIONS.md) · [Italienische Projektseite](../../README.md)
 
-Version **2.0.0-rc.1**
+Version **2.0.0-rc.2**
 
 ## Die erste Runde
 
@@ -144,3 +144,11 @@ Zu Installation, Start, belegtem Port und Datenordner siehe [INSTALL.md](INSTALL
 ## Glossar
 
 **Spielleitung (Host)**: wer das Spiel leitet; sieht die Lösung und bewertet Antworten. **Board**: die schreibgeschützte Anzeige auf dem Fernseher. **Spieler (Player)**: wer vom eigenen Smartphone aus spielt. **Server**: der Computer oder Raspberry Pi, auf dem ScattaFrase läuft. **Lobby**: die Phase vor dem Start, in der Spieler beitreten. **Spielcode**: die 6 Zeichen, die mit dem QR-Code angezeigt werden. **Runde**: ein Satz in einem Modus. **Datenordner**: der Serverordner mit Spielen, Inhalten, Einstellungen und Sicherungen.
+
+## Wie viele Spielende?
+
+ScattaFrase begrenzt die Zahl der Spielenden nicht. Getestet wurden 2 bis 32 Spielende auf demselben Computer (sowie ein durchgehendes 30-Minuten-Spiel mit 16 Spielenden ohne Verluste oder Verlangsamung): der Server kommt problemlos zurecht.
+
+Die praktische Grenze ist die Tafel: auf einem Full-HD-Fernseher bleiben Namen bis **16 Spielende** lesbar (empfohlen); von 17 bis 20 werden Namen gekürzt, darüber ist die Tafel nicht mehr lesbar (auf 4K-Bildschirmen etwa 20).
+
+Für den Beitritt gilt ein Limit pro Netzwerkadresse: 40 auf einmal, danach 1 pro Sekunde. Telefone hinter demselben Router oder Repeater zählen als eine Adresse, eine große Gruppe muss daher einige Sekunden warten. Die Tests liefen auf dem Computer selbst, nicht mit echten Telefonen im WLAN: ein schwaches oder überfülltes Netz kann Telefone ausbremsen, auch wenn der Server frei ist.

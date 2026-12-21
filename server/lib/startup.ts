@@ -93,7 +93,7 @@ export function startServerRuntime(options: StartupOptions): ServerRuntime {
     if (!statSync(config.dataDir).isDirectory()) throw new Error('not a directory')
     accessSync(config.dataDir, constants.R_OK | constants.W_OK)
   } catch (error) {
-    throw new StartupError('data-dir', `Data directory ${config.dataDir} is not usable: ${errorMessage(error)}`, { cause: error })
+    throw new StartupError('data-dir', `Directory dati ${config.dataDir} non utilizzabile: ${errorMessage(error)}`, { cause: error })
   }
 
   // One server per data directory: restore and a second server refuse while this one runs.
@@ -108,7 +108,7 @@ export function startServerRuntime(options: StartupOptions): ServerRuntime {
       ...(host ? { host } : {})
     })
   } catch (error) {
-    throw new StartupError('data-dir', error instanceof ServerLockError ? error.message : `Data directory lock failed: ${errorMessage(error)}`, { cause: error })
+    throw new StartupError('data-dir', error instanceof ServerLockError ? error.message : `Blocco della directory dati non riuscito: ${errorMessage(error)}`, { cause: error })
   }
   if (existsSync(join(config.dataDir, RESTORE_MARKER_FILE))) {
     releaseLock()
@@ -166,7 +166,7 @@ export function startServerRuntime(options: StartupOptions): ServerRuntime {
       { origin: 'data' as const, dir: config.dataDir },
       { origin: 'examples' as const, dir: join(options.cwd, 'examples') }
     ]
-    lobby = createLobbyRuntime({ db, clock, publicUrl: config.publicUrl, contentRoots, ...options.lobby })
+    lobby = createLobbyRuntime({ db, clock, publicUrl: config.publicUrl, contentRoots, bindHost: options.env.NITRO_HOST ?? options.env.HOST, ...options.lobby })
     for (const issue of lobby.catalog.issues) log.warn('content issue', { file: issue.file, path: issue.path, issue: issue.message })
     log.info('phrase catalog loaded', { origin: lobby.catalog.origin, phrases: lobby.catalog.phrases.length })
     for (const issue of lobby.wheels.issues) log.warn('content issue', { file: issue.file, path: issue.path, issue: issue.message })
@@ -177,7 +177,7 @@ export function startServerRuntime(options: StartupOptions): ServerRuntime {
   } catch (error) {
     closeDatabase(db)
     releaseLock()
-    throw new StartupError('migrations', `Lobby runtime initialization failed: ${errorMessage(error)}`, { cause: error })
+    throw new StartupError('migrations', `Inizializzazione della lobby non riuscita: ${errorMessage(error)}`, { cause: error })
   }
 
   let editor: EditorRuntime
@@ -194,7 +194,7 @@ export function startServerRuntime(options: StartupOptions): ServerRuntime {
   } catch (error) {
     closeDatabase(db)
     releaseLock()
-    throw new StartupError('migrations', `Content editor initialization failed: ${errorMessage(error)}`, { cause: error })
+    throw new StartupError('migrations', `Inizializzazione dell'editor dei contenuti non riuscita: ${errorMessage(error)}`, { cause: error })
   }
   log.info('content editor ready', { access: config.editorPasswordDigest ? 'password' : 'server machine only' })
 

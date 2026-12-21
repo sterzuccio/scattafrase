@@ -102,7 +102,7 @@ describe('startServerRuntime', () => {
     // Only the baseline migration: the lobby statements cannot be prepared.
     const error = startupError(() => start({ migrations: migrations.filter((migration) => migration.fileName.startsWith('0001_')) }))
     expect(error.stage).toBe('migrations')
-    expect(error.message).toMatch(/Lobby runtime initialization failed/)
+    expect(error.message).toMatch(/Inizializzazione della lobby non riuscita/)
   })
 
   it('development mode starts with a placeholder secret and warns', () => {

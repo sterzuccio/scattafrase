@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { buildReleaseArchive, checksumLine, parseGitArchiveTar, parseReleaseManifest, releaseArchiveName, selectReleasePaths, verifyReleaseArchive } from './release-lib.ts'
+import { buildReleaseArchive, checksumLine, parseGitArchiveTar, parseReleaseManifest, releaseArchiveName, selectReleasePaths, shipPackageJson, verifyReleaseArchive } from './release-lib.ts'
 
 const repoRoot = resolve(import.meta.dirname, '..')
 
@@ -35,6 +35,11 @@ function pack(argv) {
   if (packed.length !== selected.length || packed.some((path, index) => path !== selected[index])) throw new Error('git archive did not return exactly the selected files.')
   const packageJson = files.find((file) => file.path === 'package.json')
   const appVersion = JSON.parse(packageJson.content.toString('utf8')).version
+  // The archive ships a package.json without the scripts that point at files or tools the archive does not contain.
+  const lockFile = files.find((file) => file.path === 'package-lock.json')
+  if (!lockFile) throw new Error('package-lock.json is not tracked in the commit: it is needed to decide which scripts the package can ship.')
+  const shippedPackage = shipPackageJson(packageJson.content, new Set(packed), JSON.parse(lockFile.content.toString('utf8')))
+  packageJson.content = shippedPackage.content
   const { archive, info } = buildReleaseArchive({ files, appVersion, commit, sourceDateSeconds })
   const name = releaseArchiveName(appVersion)
   mkdirSync(out, { recursive: true })
@@ -42,6 +47,7 @@ function pack(argv) {
   writeFileSync(join(out, 'SHA256SUMS'), checksumLine(archive, name))
   verifyReleaseArchive(readFileSync(join(out, name)), { name, sums: readFileSync(join(out, 'SHA256SUMS'), 'utf8'), manifest })
   console.log(`Release package: ${join(out, name)}`)
+  if (shippedPackage.dropped.length > 0) console.log(`  package.json del pacchetto: script non spediti rimossi: ${shippedPackage.dropped.map((item) => item.name).join(', ')}`)
   console.log(`  versione ${appVersion}, commit ${commit}, ${info.files.length} file, ${archive.length} byte`)
   console.log(`  ${checksumLine(archive, name).trim()}`)
   console.log('  Scansione di sicurezza e verifica: OK. Nessun tag né GitHub Release creati.')

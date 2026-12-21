@@ -2,7 +2,7 @@
 
 **Italiano** · [English](en/USER_GUIDE.md) · [Français](fr/USER_GUIDE.md) · [Español](es/USER_GUIDE.md) · [Deutsch](de/USER_GUIDE.md)
 
-Questa guida descrive ScattaFrase 2.0.0-rc.1. È pensata per chi organizza una serata di gioco e per chi conduce, senza bisogno di conoscenze tecniche.
+Questa guida descrive ScattaFrase 2.0.0-rc.2. È pensata per chi organizza una serata di gioco e per chi conduce, senza bisogno di conoscenze tecniche.
 
 - Prima installazione del gioco sul computer o sul Raspberry Pi: [INSTALL.md](INSTALL.md).
 - Avvio automatico, backup, ripristino, aggiornamenti: [OPERATIONS.md](OPERATIONS.md).
@@ -62,7 +62,7 @@ Servono inoltre:
 
 - una rete locale (Wi-Fi o cavo) a cui sono collegati tutti i dispositivi; alcune reti Wi-Fi "ospiti" isolano i dispositivi tra loro e impediscono il gioco;
 - almeno **un giocatore** per avviare la partita;
-- le **frasi** da indovinare: la versione 2.0.0-rc.1 propone 3.000 frasi italiane. Puoi aggiungere le tue dalla pagina **Contenuti** (a mano o importando un file, [sezione 20](#20-gestire-frasi-suggerimenti-e-ruote--contenuti)).
+- le **frasi** da indovinare: la versione 2.0.0-rc.2 propone 3.000 frasi italiane. Puoi aggiungere le tue dalla pagina **Contenuti** (a mano o importando un file, [sezione 20](#20-gestire-frasi-suggerimenti-e-ruote--contenuti)).
 
 ## 3. Avviare ScattaFrase
 
@@ -79,7 +79,7 @@ Sul server, dalla cartella del gioco:
 Il gioco stampa gli indirizzi da usare, per esempio:
 
 ```text
-ScattaFrase 2.0.0-rc.1
+ScattaFrase 2.0.0-rc.2
   Host (regia):      http://192.168.1.50:3000/host
   Board (schermo):   http://192.168.1.50:3000/board
   Join (giocatori):  http://192.168.1.50:3000/join
@@ -715,7 +715,7 @@ Comandi e procedure: [OPERATIONS.md](OPERATIONS.md#2-backup-completo-dei-dati) (
 
 ScattaFrase è pensato anche per un **Raspberry Pi 4 o Pi 5** con **Raspberry Pi OS a 64 bit** (arm64), collegato alla TV con un cavo HDMI: il Pi fa da server e, nel browser del suo desktop a schermo intero, mostra il Board. Host e giocatori usano i telefoni.
 
-- È una piattaforma supportata: la versione per Linux arm64 è stata provata in container. **Su un Raspberry Pi fisico la 2.0.0-rc.1 non è ancora stata provata.**
+- È una piattaforma supportata: la versione per Linux arm64 è stata provata in container. **Su un Raspberry Pi fisico la 2.0.0-rc.2 non è ancora stata provata.**
 - Non sono supportati Raspberry Pi OS a 32 bit, i Pi 3 e i modelli precedenti.
 - Installazione sul Pi: [INSTALL.md](INSTALL.md#7-raspberry-pi-pi-4-pi-5).
 - Avvio automatico del server all'accensione (systemd, facoltativo): [OPERATIONS.md](OPERATIONS.md#6-avvio-automatico-con-systemd-opzionale-linux-e-raspberry-pi-os). Il servizio avvia solo il server, non il browser.
@@ -771,3 +771,11 @@ Ogni dispositivo conserva la propria preferenza.
 La lingua indicata accanto alla frase è comune a tutti. Prima di **AVVIA TEMPO** rimane nascosta a concorrenti e tabellone. Per cambiare le lingue di gioco usa la configurazione della prossima manche.
 
 In spagnolo N e Ñ sono due tasti diversi. In tedesco trovi ẞ (ß) tra le consonanti. Y resta consonante. Le vocali di base sono A, E, I, O e U. Usa la freccia per passare alle vocali tedesche Ä, Ö e Ü o francesi Œ e Æ e tornare indietro. Ogni tasto speciale vale una lettera distinta. Acquistare A non scopre Ä. Nelle risposte scritte puoi omettere spazi, apostrofi, trattini e accenti ordinari. Scrivi invece le lettere speciali come appaiono sulla tastiera di gioco. Per esempio, in spagnolo “ano” e “año” sono distinti.
+
+## Quanti giocatori?
+
+ScattaFrase non impone un numero massimo di giocatori. Sono stati provati da 2 a 32 giocatori sullo stesso computer (e una partita continua di 30 minuti con 16 giocatori, senza perdite né rallentamenti): il server regge senza difficoltà.
+
+Il limite pratico è il Tabellone: su una TV Full HD i nomi restano leggibili fino a **16 giocatori** (consigliati); da 17 a 20 i nomi vengono abbreviati e oltre 20 il Tabellone non è più leggibile (su schermi 4K si arriva a circa 20).
+
+Per gli ingressi vale un limite per indirizzo di rete: 40 subito, poi 1 al secondo. Telefoni collegati allo stesso router, ripetitore o rete condivisa contano come un solo indirizzo, quindi un gruppo numeroso può dover attendere qualche secondo. Le prove sono state fatte sul computer stesso, non con telefoni reali su Wi-Fi: una rete debole o affollata può rallentare i telefoni anche se il server è libero.

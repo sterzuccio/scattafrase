@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { io } from 'socket.io-client'
 import { gameIdByCode, setBonus } from '../../support/game-fixtures'
 import { openE2eDatabase } from '../support/game-db'
-import { ExternalRequestMonitor, PHONE, TV, createLobby, joinAs, localPath, openRole } from '../support/lobby'
+import { ExternalRequestMonitor, PHONE, TV, createLobby, joinAs, localPath, openRole, phoneAt } from '../support/lobby'
 
 /**
  * Player on phones (Pixel 7) against the production server: turn and
@@ -153,13 +153,12 @@ test('Players see turn/waiting states, vowel credit states and inventory; out-of
 })
 
 test('Live guidance distinguishes offline, inactive, unassigned and pending judgement on narrow phones', async ({ browser }) => {
-  const host = await openRole(browser, PHONE)
-  const solo = await openRole(browser, PHONE)
+  // Both phones are created at 320x640 (a mobile context cannot be resized in every engine).
+  const host = await openRole(browser, phoneAt(320, 640))
+  const solo = await openRole(browser, phoneAt(320, 640))
   const h = host.page
   const p = solo.page
   try {
-    await h.setViewportSize({ width: 320, height: 640 })
-    await p.setViewportSize({ width: 320, height: 640 })
     const lobby = await createLobby(h)
     const guide = h.getByTestId('host-guidance')
     const pass = h.getByTestId('host-pass-turn')

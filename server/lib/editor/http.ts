@@ -46,6 +46,8 @@ export type EditorResponse = {
   setCookie?: EditorCookie
   /** Raw body (export download) with its headers. */
   raw?: { text: string; headers: Record<string, string> }
+  /** Extra response headers (Retry-After, Connection). */
+  headers?: Record<string, string>
 }
 
 export type EditorRuntime = {
@@ -75,6 +77,30 @@ type Route = {
   run(runtime: EditorRuntime, request: EditorRequest, body: never, actor: EditorActor): EditorResponse
 }
 
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+/** `4 MB`, `64 KB`. */
+export const formatLimit = (bytes: number): string => (bytes >= 1024 * 1024 ? `${Math.round(bytes / (1024 * 1024))} MB` : `${Math.round(bytes / 1024)} KB`)
+
+/** 429 carrying the real wait (body field and Retry-After header). */
+function rateLimited(runtime: EditorRuntime, rule: 'http:editor' | 'http:editor-login', ip: string): EditorResponse {
+  const seconds = Math.max(1, runtime.limiter.retryAfterSeconds(rule, ip))
+  const response = errorResponse('RATE_LIMITED', `Troppe richieste: riprova tra ${plural(seconds, 'secondo', 'secondi')}.`)
+  ;(response.body as EditorErrorBody).error.retryAfterSeconds = seconds
+  return { ...response, headers: { 'retry-after': String(seconds) } }
+}
+
+/** 413 for a body above the limit of this operation, naming the limit; the connection is closed (the body is not read). */
+export function editorTooLarge(request: EditorRequest): EditorResponse {
+  const limit = editorBodyLimit(request)
+  const isImport = limit === EDITOR_IMPORT_BODY_LIMIT_BYTES
+  const response = isImport
+    ? errorResponse('IMPORT_TOO_LARGE', `File troppo grande: il limite per un import è ${formatLimit(limit)}.`)
+    : errorResponse('PAYLOAD_TOO_LARGE', `Richiesta troppo grande: il limite è ${formatLimit(limit)}.`)
+  ;(response.body as EditorErrorBody).error.limitBytes = limit
+  return { ...response, headers: { connection: 'close' } }
+}
+
 const ok = (body: unknown): EditorResponse => ({ status: 200, body })
 
 function errorResponse(code: EditorErrorCode, message?: string, issues?: FieldIssue[]): EditorResponse {
@@ -101,7 +127,7 @@ const ROUTES: Record<string, Route> = {
     schema: z.strictObject({ password: z.string().min(1).max(1024) }),
     run: (runtime, request, body: { password: string }) => {
       if (!runtime.auth.passwordConfigured) return errorResponse('EDITOR_LOCAL_ONLY')
-      if (!runtime.limiter.consume('http:editor-login', request.ip)) return errorResponse('RATE_LIMITED')
+      if (!runtime.limiter.consume('http:editor-login', request.ip)) return rateLimited(runtime, 'http:editor-login', request.ip)
       const token = runtime.auth.login(body.password)
       if (!token) {
         runtime.logger.warn('editor login refused', { ip: request.ip })
@@ -214,7 +240,7 @@ export function editorPrecheck(runtime: EditorRuntime, request: EditorRequest): 
   const route = routeOf(request)
   if (!route) return errorResponse('INVALID_PAYLOAD', 'Operazione sconosciuta.')
   if (!runtime.originPolicy.isAllowed(request.origin, request.host)) return errorResponse('FORBIDDEN_ORIGIN')
-  if (!runtime.limiter.consume('http:editor', request.ip)) return errorResponse('RATE_LIMITED')
+  if (!runtime.limiter.consume('http:editor', request.ip)) return rateLimited(runtime, 'http:editor', request.ip)
   if (route.method === 'POST' && !request.contentType?.toLowerCase().startsWith('application/json')) return errorResponse('INVALID_PAYLOAD')
   if (!route.open) {
     const access = runtime.auth.access(request.ip, request.editorToken)
