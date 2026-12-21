@@ -19,11 +19,11 @@ Le operazioni quotidiane (avvio e arresto, backup, ripristino, aggiornamento, ro
 
 | Sistema | Supporto | Verifica eseguita |
 |---|---|---|
-| macOS (Apple Silicon e Intel) | supportato | eseguita su un Mac Apple Silicon (macOS su Intel non provato) |
-| Linux x64 | supportato | eseguita in un container Debian 12 pulito, emulato (QEMU) su un host arm64 |
-| Linux arm64 | supportato | eseguita in un container Debian 12 pulito |
+| macOS (Apple Silicon e Intel) | supportato | eseguita su un Mac Apple Silicon e su runner macOS ospitati (arm64 e Intel nativo); non su un Mac Intel fisico |
+| Linux x64 | supportato | eseguita su un runner Ubuntu x64 ospitato (non in container) e in un container Debian 12 emulato (QEMU) |
+| Linux arm64 | supportato | eseguita in un container Debian 12 pulito e su un runner Ubuntu arm64 ospitato |
 | Raspberry Pi 4 e Pi 5 con Raspberry Pi OS **64 bit** | supportato | **non provata su un Raspberry Pi fisico** (`NOT_RUNTIME_TESTED`) |
-| Windows 10/11 | solo documentazione | script controllati staticamente, mai eseguiti |
+| Windows 10/11 | provato su runner ospitato | script `.cmd` e PowerShell eseguiti su un runner Windows Server di GitHub (installazione, avvio, partita, riavvio, backup e ripristino); non provato su Windows 10/11 desktop né in una rete locale fisica. Con la 2.0.0-rc.1 il controllo finale di `install` termina con un errore sul server temporaneo: usa `--no-check` (corretto nelle versioni successive) |
 | Raspberry Pi OS 32 bit, armv7, Pi 3 o precedenti | **non supportato** | — |
 
 Le piattaforme indicate come non provate non sono ancora state validate: le segnalazioni di chi le prova sono benvenute.

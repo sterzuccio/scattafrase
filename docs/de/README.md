@@ -142,7 +142,7 @@ Weitere Dokumente: [Abhängigkeiten](../DEPENDENCIES.md) · [Drittanbieter-Lizen
 | macOS auf Apple Silicon (arm64) | im Betrieb geprüft |
 | Linux x64 (Container) | im Betrieb geprüft |
 | Raspberry Pi 4 und 5 mit 64-Bit-Raspberry-Pi-OS | auf dem Papier unterstützt, auf echter Hardware **noch nicht validiert** |
-| Natives Windows 10/11 | Skripte vorhanden und statisch geprüft, **noch nicht validiert** |
+| Natives Windows 10/11 | `.cmd`- und PowerShell-Skripte auf einem gehosteten Windows-Server-Runner ausgeführt, **nicht auf einem Windows-10/11-Desktop oder in einem physischen Netzwerk**; mit 2.0.0-rc.1 `install --no-check` verwenden |
 | macOS auf Intel | **noch nicht validiert** |
 | 32-Bit-Raspberry-Pi-OS, armv7, Pi 3 oder älter | nicht unterstützt |
 
