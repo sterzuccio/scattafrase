@@ -23,6 +23,14 @@ on:
         required: false
         type: boolean
         default: false
+      source:
+        description: 'release = qualify the published release assets; candidate = pack the current main commit with the project packaging and qualify that package (the version input must equal the version in package.json)'
+        required: false
+        type: choice
+        options:
+          - release
+          - candidate
+        default: release
 
 permissions:
   contents: read
@@ -57,6 +65,7 @@ jobs:
     env:
       VERSION: ${{ inputs.version }}
       ALLOW_UNPINNED: ${{ inputs.allow-unpinned }}
+      SOURCE: ${{ inputs.source }}
       FLOW: ${{ matrix.flow }}
       JOB_NAME: ${{ matrix.name }}
       PORT: '3550'
@@ -94,7 +103,27 @@ jobs:
           expect=false; [ "${RUNNER_OS}" = "Linux" ] && expect=true
           node scripts/release/qualify-package.mjs env --work "$WORK" --expect-non-container "$expect"
 
+      # Candidate mode only: the package is built from this commit with the project's own packaging, never uploaded anywhere.
+      - name: Check out the candidate commit
+        if: inputs.source == 'candidate'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: candidate
+          persist-credentials: false
+
+      - name: Pack the candidate
+        if: inputs.source == 'candidate'
+        working-directory: candidate
+        run: |
+          npm ci
+          npm run release:pack
+          current="$(node -p "require('./package.json').version")"
+          [ "${current}" = "${VERSION}" ] || { echo "::error::The version input (${VERSION}) must equal the version of this commit (${current})."; exit 1; }
+          mkdir -p "${WORK}/dl"
+          cp "dist/scattafrase-${current}.tar.gz" "${WORK}/dl/"
+
       - name: Download and verify the release assets
+        if: inputs.source != 'candidate'
         run: node scripts/release/qualify-package.mjs download --work "$WORK" --version "$VERSION" --allow-unpinned "$ALLOW_UNPINNED"
 
       - name: Extract and verify the package contents
