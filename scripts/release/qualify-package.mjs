@@ -494,7 +494,11 @@ async function stopServer(port, { dataDir, tag }) {
   if (WINDOWS) {
     killTree(pid)
     if (!(await waitGone(pid, 20_000))) throw new Error('launcher process still alive after taskkill /T /F')
-    if (lockBefore?.pid && !(await waitGone(lockBefore.pid, 20_000))) throw new Error('server process still alive after taskkill /T /F')
+    if (lockBefore?.pid && !(await waitGone(lockBefore.pid, 5_000))) {
+      // PowerShell starts node through a launcher that is not always the parent in the process tree: kill the recorded server pid too.
+      killTree(lockBefore.pid)
+      if (!(await waitGone(lockBefore.pid, 20_000))) throw new Error('server process still alive after taskkill /T /F on the launcher and on the recorded server pid')
+    }
   } else {
     process.kill(pid, 'SIGTERM')
     graceful = await waitGone(pid, 30_000)
