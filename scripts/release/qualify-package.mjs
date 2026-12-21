@@ -466,8 +466,13 @@ const pidFile = () => join(workDir, 'server.pid')
 function launchServer(flow, app, dataDir, port, tag, { powershell } = {}) {
   ensureDirs()
   const fd = openSync(join(logsDir(), `server-${tag}.log`), 'a')
-  const child = spawnFlow(flow, app, 'start', ['--data-dir', dataDir], { env: { PORT: String(port) }, detached: true, stdio: ['ignore', fd, fd], powershell })
+  // A console-less (DETACHED_PROCESS) Windows PowerShell can exit at once without any output, so that flow is started attached
+  // (its own console), with output still going to the log file; cmd.exe and the Unix shells are detached.
+  const detach = !(WINDOWS && flow === 'ps1')
+  const logPath = join(logsDir(), `server-${tag}.log`)
+  const child = spawnFlow(flow, app, 'start', ['--data-dir', dataDir], { env: { PORT: String(port) }, detached: detach, stdio: ['ignore', fd, fd], powershell })
   child.on('error', (error) => fail(`launch-${tag}`, error.message))
+  child.on('exit', (code, signal) => appendFileSync(logPath, `\n[harness] launcher exited: code ${code} signal ${signal}\n`))
   child.unref()
   closeSync(fd)
   writeFileSync(pidFile(), String(child.pid))
@@ -570,6 +575,7 @@ async function cmdServe(values) {
 
 async function cmdStop(values) {
   const port = Number(values.port)
+  if (values.tag === 'cleanup' && !existsSync(pidFile())) return info('stop-cleanup', 'no server was running, nothing to stop')
   await step(`stop-${values.tag ?? 'a'}`, () => stopServer(port, { dataDir: values.data && resolve(values.data), tag: values.tag ?? 'a' }))
 }
 
