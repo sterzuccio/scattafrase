@@ -142,7 +142,7 @@ Other documents: [Dependencies](../DEPENDENCIES.md) · [Third-party licenses](..
 | macOS on Apple Silicon (arm64) | verified in execution |
 | Linux x64 (container) | verified in execution |
 | Raspberry Pi 4 and 5 with 64-bit Raspberry Pi OS | supported on paper, **not yet validated** on physical hardware |
-| Native Windows 10/11 | scripts present and statically checked, **not yet validated** |
+| Native Windows 10/11 | `.cmd` and PowerShell scripts run on a hosted Windows Server runner, **not on a Windows 10/11 desktop or a physical network**; with 2.0.0-rc.1 use `install --no-check` |
 | macOS on Intel | **not yet validated** |
 | 32-bit Raspberry Pi OS, armv7, Pi 3 or earlier | not supported |
 
