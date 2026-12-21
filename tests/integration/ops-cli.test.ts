@@ -58,7 +58,7 @@ describe('npm run db:migrate', () => {
     writeFileSync(join(dataDir, SERVER_LOCK_FILE), JSON.stringify({ pid: process.pid, hostname: hostname(), startedAt: 'x', appVersion: 'x' }))
     const result = run('bootstrap/scripts/db.mjs', ['migrate'], { SCATTAFRASE_DATA_DIR: dataDir })
     expect(result.status).toBe(1)
-    expect(result.out).toMatch(/Another ScattaFrase server is using this data directory/)
+    expect(result.out).toMatch(/Un altro server ScattaFrase sta usando questa directory dati/)
     expect(schemaOf(dataDir)).toBe(7)
   })
 

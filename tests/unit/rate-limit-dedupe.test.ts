@@ -23,6 +23,21 @@ describe('rate limiter (token bucket)', () => {
     expect([1, 2, 3].map(() => limiter.consume('http:join', 'ip'))).toEqual([true, true, false])
   })
 
+  it('reports the real wait until the next token (rounded up), without consuming', () => {
+    const clock = createManualClock(0)
+    const limiter = createRateLimiter({ clock, rules: { 'http:editor-login': { capacity: 2, refillPerSecond: 1 / 30 } } })
+    expect(limiter.retryAfterSeconds('http:editor-login', 'ip')).toBe(0)
+    limiter.consume('http:editor-login', 'ip')
+    limiter.consume('http:editor-login', 'ip')
+    expect(limiter.retryAfterSeconds('http:editor-login', 'ip')).toBe(30)
+    expect(limiter.retryAfterSeconds('http:editor-login', 'ip')).toBe(30)
+    clock.advance(12_500)
+    expect(limiter.retryAfterSeconds('http:editor-login', 'ip')).toBe(18)
+    clock.advance(17_500)
+    expect(limiter.retryAfterSeconds('http:editor-login', 'ip')).toBe(0)
+    expect(limiter.consume('http:editor-login', 'ip')).toBe(true)
+  })
+
   it('isolates keys and rules', () => {
     const clock = createManualClock(0)
     const limiter = createRateLimiter({ clock, rules: { 'http:join': { capacity: 1, refillPerSecond: 0.001 } } })

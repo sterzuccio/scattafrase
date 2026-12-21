@@ -151,10 +151,10 @@ export function readConfigFile(dataDir: string): Record<string, string> {
  */
 export function checkReleaseEnvironment(env: Record<string, string | undefined>, appDir: string): void {
   const dataDir = env.SCATTAFRASE_DATA_DIR
-  if (!dataDir) throw new OperatorConfigError('Release installation: start the server with bootstrap/start (or the systemd unit), which sets SCATTAFRASE_DATA_DIR.')
-  if (env.SCATTAFRASE_DB !== undefined) throw new OperatorConfigError('Release installation: SCATTAFRASE_DB is not allowed, the database lives in the data directory.')
+  if (!dataDir) throw new OperatorConfigError('Installazione di release: avviare il server con bootstrap/start (o con l\'unità systemd), che imposta SCATTAFRASE_DATA_DIR.')
+  if (env.SCATTAFRASE_DB !== undefined) throw new OperatorConfigError('Installazione di release: SCATTAFRASE_DB non è ammesso, il database sta nella directory dati.')
   const root = validateDataRoot(dataDir, appDir)
-  if (!existsSync(join(root, CONFIG_FILE_NAME))) throw new OperatorConfigError(`Release installation: ${CONFIG_FILE_NAME} missing in the data directory (run bootstrap/install).`)
+  if (!existsSync(join(root, CONFIG_FILE_NAME))) throw new OperatorConfigError(`Installazione di release: ${CONFIG_FILE_NAME} manca nella directory dati (eseguire bootstrap/install).`)
   readConfigFile(root)
 }
 

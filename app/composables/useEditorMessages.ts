@@ -7,6 +7,9 @@ export function useEditorMessages() {
     if (locale.value === 'it') return result.message
     if (result.message.startsWith('Un salvataggio interrotto')) return t('editor.interrupted')
     if (result.message.startsWith('Server non raggiungibile')) return t('editor.offline')
+    if (result.code === 'RATE_LIMITED' && result.retryAfterSeconds) return t('editor.RATE_LIMITED_WAIT', result.retryAfterSeconds)
+    if (result.code === 'IMPORT_TOO_LARGE') return t('editor.IMPORT_TOO_LARGE', { n: Math.round((result.limitBytes ?? 4 * 1024 * 1024) / (1024 * 1024)) })
+    if (result.code === 'PAYLOAD_TOO_LARGE') return t('editor.PAYLOAD_TOO_LARGE', { n: Math.round((result.limitBytes ?? 64 * 1024) / 1024) })
     return t('editor.' + result.code)
   }
   function detail(message: string): string {

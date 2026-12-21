@@ -4,7 +4,7 @@
 
 Questa guida è per chi **usa** il gioco da un pacchetto di release (`scattafrase-<versione>.tar.gz`). Per sviluppare sul codice si usa invece il repository con `npm run setup` e `npm run dev` (vedi `README.md`).
 
-Versione: **2.0.0-rc.1**. Per usare il gioco una volta installato: [`USER_GUIDE.md`](USER_GUIDE.md).
+Versione: **2.0.0-rc.2**. Per usare il gioco una volta installato: [`USER_GUIDE.md`](USER_GUIDE.md).
 
 Le operazioni quotidiane (avvio e arresto, backup, ripristino, aggiornamento, rollback, avvio automatico, Board a schermo intero) sono in [`OPERATIONS.md`](OPERATIONS.md).
 
@@ -23,7 +23,7 @@ Le operazioni quotidiane (avvio e arresto, backup, ripristino, aggiornamento, ro
 | Linux x64 | supportato | eseguita su un runner Ubuntu x64 ospitato (non in container) e in un container Debian 12 emulato (QEMU) |
 | Linux arm64 | supportato | eseguita in un container Debian 12 pulito e su un runner Ubuntu arm64 ospitato |
 | Raspberry Pi 4 e Pi 5 con Raspberry Pi OS **64 bit** | supportato | **non provata su un Raspberry Pi fisico** (`NOT_RUNTIME_TESTED`) |
-| Windows 10/11 | provato su runner ospitato | script `.cmd` e PowerShell eseguiti su un runner Windows Server di GitHub (installazione, avvio, partita, riavvio, backup e ripristino); non provato su Windows 10/11 desktop né in una rete locale fisica. Con la 2.0.0-rc.1 il controllo finale di `install` termina con un errore sul server temporaneo: usa `--no-check` (corretto nelle versioni successive) |
+| Windows 10/11 | provato su runner ospitato | script `.cmd` e PowerShell eseguiti su un runner Windows Server di GitHub (installazione, avvio, partita, riavvio, backup e ripristino); non provato su Windows 10/11 desktop né in una rete locale fisica. La 2.0.0-rc.1 terminava `install` con un errore al controllo finale su Windows (si usava `--no-check`); corretto dalla 2.0.0-rc.2 |
 | Raspberry Pi OS 32 bit, armv7, Pi 3 o precedenti | **non supportato** | — |
 
 Le piattaforme indicate come non provate non sono ancora state validate: le segnalazioni di chi le prova sono benvenute.
@@ -42,7 +42,7 @@ sha256sum -c SHA256SUMS          # Linux, Raspberry Pi OS
 Su Windows (PowerShell) confrontare a vista il valore con la riga di `SHA256SUMS`:
 
 ```powershell
-Get-FileHash .\scattafrase-2.0.0-rc.1.tar.gz -Algorithm SHA256
+Get-FileHash .\scattafrase-2.0.0-rc.2.tar.gz -Algorithm SHA256
 ```
 
 Se l'impronta non coincide, non installare: il file è danneggiato o modificato.
@@ -53,8 +53,8 @@ L'archivio contiene una sola cartella, `scattafrase-<versione>/`. Conviene una c
 
 ```bash
 mkdir -p ~/scattafrase
-tar -xzf scattafrase-2.0.0-rc.1.tar.gz -C ~/scattafrase
-cd ~/scattafrase/scattafrase-2.0.0-rc.1
+tar -xzf scattafrase-2.0.0-rc.2.tar.gz -C ~/scattafrase
+cd ~/scattafrase/scattafrase-2.0.0-rc.2
 ```
 
 Su Windows 10/11 `tar` è già presente nel prompt dei comandi e in PowerShell (`tar -xzf ...`).
@@ -142,7 +142,7 @@ powershell -ExecutionPolicy Bypass -File .\bootstrap\start.ps1     # Windows Pow
 Il server resta in primo piano e stampa gli indirizzi:
 
 ```text
-ScattaFrase 2.0.0-rc.1
+ScattaFrase 2.0.0-rc.2
   Host (regia):      http://192.168.1.50:3000/host
   Board (schermo):   http://192.168.1.50:3000/board
   Join (giocatori):  http://192.168.1.50:3000/join
@@ -169,7 +169,7 @@ Per l'avvio automatico all'accensione su Linux e Raspberry Pi c'è un servizio s
 - Node.js 24 LTS per arm64: il pacchetto ufficiale `linux-arm64` di nodejs.org, oppure un gestore di versioni come `nvm`. `node -v` deve mostrare `v24.x` (24.15 o successiva).
 - Poi i passi 2–6 come su Linux. La prima installazione e la build sul Pi richiedono qualche minuto.
 - Board a schermo intero sull'uscita HDMI del Pi: vedi `OPERATIONS.md`.
-- La 2.0.0-rc.1 **non è stata provata su un Raspberry Pi fisico**: la piattaforma Linux arm64 è stata qualificata in container.
+- La 2.0.0-rc.2 **non è stata provata su un Raspberry Pi fisico**: la piattaforma Linux arm64 è stata qualificata in container.
 
 ## 8. Windows
 
@@ -195,6 +195,6 @@ Gli script `install.ps1`, `install.cmd`, `start.ps1` e `start.cmd` esistono e so
 
 ## Prima partita con il catalogo italiano
 
-Il pacchetto 2.0.0-rc.1 include la V4 italiana. Su dati nuovi scegli Italiano e il livello desiderato in Host. Per dati esistenti consulta [Gestione del catalogo](OPERATIONS.md#catalogo-italiano-v4) prima di importare.
+Il pacchetto 2.0.0-rc.2 include la V4 italiana. Su dati nuovi scegli Italiano e il livello desiderato in Host. Per dati esistenti consulta [Gestione del catalogo](OPERATIONS.md#catalogo-italiano-v4) prima di importare.
 
 Per scegliere la lingua degli indirizzi di avvio, imposta la variabile di ambiente `SCATTAFRASE_CLI_LANG` su `it` (predefinita), `en`, `fr`, `es` o `de`. I messaggi di manutenzione restano in italiano. Ogni schermo ha la propria preferenza.

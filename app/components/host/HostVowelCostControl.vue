@@ -41,7 +41,7 @@ async function apply(value: number | null): Promise<void> {
 <template>
   <section class="sf-surface flex flex-col gap-3 p-4" aria-labelledby="vowel-cost-title" data-testid="vowel-cost-control">
     <h3 id="vowel-cost-title" class="font-semibold">{{ $t('host.vowelCost') }}</h3>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <UButton
         variant="outline"
         color="neutral"

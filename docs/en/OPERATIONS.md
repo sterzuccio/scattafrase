@@ -29,7 +29,7 @@ npm run backup:verify -- BACKUP_ID
 
 A live backup takes a consistent SQLite snapshot, checks integrity and includes saved plans from schema 11, managed content, editor metadata and content backups. A manifest records versions and file hashes. It excludes `config.env`, locks, temporary files and prior full backups. Keep the secret file separately. If an editor save is pending after retries, restart the server before retrying.
 
-Copy important archives from `backups/data/` to secure external storage **with the matching `.sha256`**. Filenames start with `scattafrase-data-` and include a UTC identifier and reason. Retention covers the last ten `manual` and `pre-restore` backups. `pre-migration` backups are never pruned automatically. An unsuccessful mandatory backup blocks migration.
+Copy important archives from `backups/data/` to secure external storage **with the matching `.sha256`**. Filenames start with `scattafrase-data-` and include a UTC identifier and reason. Retention is per kind: the last ten `manual` and, separately, the last ten `pre-restore` backups are kept, so ten manual backups never remove a pre-restore copy; a kind below ten loses nothing, and an archive is pruned only when a new one of the same kind is created. `pre-migration` backups are never pruned automatically. An unsuccessful mandatory backup blocks migration.
 
 ## 3. Restore with the server stopped
 
@@ -45,11 +45,15 @@ npm run restore -- BACKUP_ID --yes
 
 The tool verifies checksums, safe paths, absence of links, manifest, database and schema. Move any unrelated files it flags out of managed folders. A newer schema needs a newer application. An older one migrates at next startup. A `pre-restore` backup saves the current state before replacement. The tool preserves `config.env`. On a new machine install first, transfer the archive and checksum, restore by path and start.
 
-The restore moves files in stages. If you see `rolled back, the data is unchanged`, fix space or permissions and retry. After a power cut or `could not be fully rolled back`, `.restore-in-progress` blocks startup, backups, installation and migration. Leave the marker in place, keep the server stopped and restore again from the original archive or the specific `pre-restore` named in the message. Success clears the marker.
+The restore moves files in stages. If you see `annullato (rolled back): i dati sono invariati`, fix space or permissions and retry. After a power cut or `could not be fully rolled back`, `.restore-in-progress` blocks startup, backups, installation and migration. Leave the marker in place, keep the server stopped and restore again from the original archive or the specific `pre-restore` named in the message. Success clears the marker and automatically removes the scratch left by the interrupted restore (`.restore-staging-*`, `.restore-previous-*`, `.restore-*.sqlite`, exact names only, each removal logged); `.restore-previous-*` is kept if the named `pre-restore` backup cannot be verified.
 
 ## 4. Upgrade
 
 Back up first and copy the archive and hash off the machine. Stop the server. Extract the new version alongside the old one. Follow [Installation](INSTALL.md) with **the same data directory**. Save the automatic `pre-migration` backup externally. Start the new version, run `npm run check` and regenerate any service unit.
+
+### From 2.0.0-rc.1 to 2.0.0-rc.2
+
+The database schema does not change (12): the upgrade applies no migration and therefore creates no `pre-migration` backup. Follow the procedure above; the installer reports "no migration to apply" and leaves `config.env`, sessions, games and your own phrases and wheels untouched. On Windows rc.2 no longer needs `--no-check`. To go back to rc.1, start rc.1 from its own folder on the same data directory (possible because the schema is the same; changes made with rc.2 stay), or restore the backup taken before the upgrade with `npm run restore -- <backup> --yes` from the rc.1 folder. No database downgrade is provided or promised: the safe way back is always restoring a backup.
 
 ## 5. Rollback
 
@@ -91,4 +95,4 @@ Stop the server and move the entire folder including `config.env` and `backups/`
 
 ## Updating with a personal catalogue
 
-Back up and export before updating a personal catalog. Import the level files from `examples/phrases/it` separately. Preview conflicts and keep existing records to preserve local edits.
+Back up and export before updating a personal catalog. Import the level files from `examples/phrases/it` separately. Preview conflicts and keep existing records to preserve local edits. An import file may be at most 4 MB (the full catalogue, about 2.6 MB, fits); larger files are refused with HTTP 413 `IMPORT_TOO_LARGE`, other editor requests are limited to 64 KB. After five wrong passwords the editor allows one attempt every 30 seconds per address and reports the real wait (`Retry-After`).

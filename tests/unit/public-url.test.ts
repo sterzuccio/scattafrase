@@ -1,4 +1,9 @@
 import { readInterfaces } from '../../server/lib/lobby/public-url'
+import { fileURLToPath } from 'node:url'
+import { createManualClock } from '../../shared/clock'
+import { closeDatabase, openDatabase } from '../../server/lib/db/connection'
+import { applyMigrations, parseMigrations, readMigrationDirectory } from '../../server/lib/db/migrations'
+import { createLobbyRuntime } from '../../server/lib/lobby/runtime'
 import type { NetworkInterfaceInfo } from 'node:os'
 import { describe, expect, it } from 'vitest'
 import {
@@ -128,5 +133,30 @@ describe('restricted network adapter discovery', () => {
     const blocked = Object.assign(new Error('restricted'), { syscall: 'uv_interface_addresses' })
     expect(readInterfaces(() => { throw blocked })).toEqual({})
     expect(() => readInterfaces(() => { throw new Error('unexpected') })).toThrow('unexpected')
+  })
+})
+
+describe('loopback bind (D-03)', () => {
+  const lanInterfaces = () => ({ en0: [{ address: '192.168.1.50', netmask: '255.255.255.0', family: 'IPv4', mac: '00:00:00:00:00:00', internal: false, cidr: '192.168.1.50/24' }] }) as NetworkInterfaces
+  const build = (bindHost: string | undefined) => {
+    const db = openDatabase(':memory:')
+    applyMigrations(db, parseMigrations(readMigrationDirectory(fileURLToPath(new URL('../../database/migrations', import.meta.url)))))
+    const runtime = createLobbyRuntime({ db, clock: createManualClock(0), publicUrl: null, contentRoots: [], interfaces: lanInterfaces, bindHost })
+    return { runtime, close: () => closeDatabase(db) }
+  }
+
+  it.each(['127.0.0.1', '127.0.1.1', '::1', 'localhost'])('advertises no LAN address when bound to %s', (host) => {
+    const { runtime, close } = build(host)
+    expect(runtime.resolveBaseUrl('127.0.0.1:3000', 'http')).toEqual({ baseUrl: 'http://127.0.0.1:3000', source: 'loopback' })
+    expect(runtime.resolveBaseUrl('localhost:3000', 'http')).toEqual({ baseUrl: 'http://localhost:3000', source: 'loopback' })
+    expect(runtime.lanAddresses()).toEqual([])
+    close()
+  })
+
+  it.each([undefined, '0.0.0.0', '::', '192.168.1.50'])('keeps the LAN behaviour for bind %s', (host) => {
+    const { runtime, close } = build(host)
+    expect(runtime.resolveBaseUrl('localhost:3000', 'http')).toEqual({ baseUrl: 'http://192.168.1.50:3000', source: 'lan' })
+    expect(runtime.lanAddresses()).toEqual(['192.168.1.50'])
+    close()
   })
 })

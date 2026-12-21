@@ -49,7 +49,7 @@ export function migrateWithBackup(
     try {
       backup = (options.backup ?? createDataBackup)({ dataDir: options.dataDir, databasePath: options.databasePath, db, reason: 'pre-migration', appVersion: options.appVersion, now: clock.now() })
     } catch (error) {
-      throw new PreMigrationBackupError(`Pre-migration backup failed, the database was NOT migrated: ${error instanceof Error ? error.message : String(error)}`, { cause: error })
+      throw new PreMigrationBackupError(`Backup pre-migrazione non riuscito: il database NON è stato migrato (pre-migration backup failed): ${error instanceof Error ? error.message : String(error)}`, { cause: error })
     }
   }
   return { ...applyMigrations(db, options.migrations, clock), pending, backup }

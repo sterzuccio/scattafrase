@@ -2,7 +2,7 @@
 
 **Italiano** · [English](en/OPERATIONS.md) · [Français](fr/OPERATIONS.md) · [Español](es/OPERATIONS.md) · [Deutsch](de/OPERATIONS.md)
 
-Operazioni su un'installazione da pacchetto di release (vedi [`INSTALL.md`](INSTALL.md)). Tutti i comandi si danno dalla cartella dell'applicazione, per esempio `~/scattafrase/scattafrase-2.0.0-rc.1`. Per l'uso del gioco (partite, modalità, Contenuti) vedi [`USER_GUIDE.md`](USER_GUIDE.md).
+Operazioni su un'installazione da pacchetto di release (vedi [`INSTALL.md`](INSTALL.md)). Tutti i comandi si danno dalla cartella dell'applicazione, per esempio `~/scattafrase/scattafrase-2.0.0-rc.2`. Per l'uso del gioco (partite, modalità, Contenuti) vedi [`USER_GUIDE.md`](USER_GUIDE.md).
 
 Se la directory dati non è quella predefinita, aggiungere `--data-dir <percorso>` a ogni comando (con `npm run`, dopo `--`: `npm run backup -- --data-dir <percorso>`), oppure impostare `SCATTAFRASE_DATA_DIR`.
 
@@ -50,7 +50,7 @@ Backup automatici:
 
 Conservazione:
 
-- dei backup `manual` e `pre-restore` restano gli ultimi **10** (i più vecchi vengono cancellati; mai l'archivio appena creato né quello che si sta ripristinando);
+- per ogni tipo, `manual` e `pre-restore` **separatamente**, restano gli ultimi **10** (i più vecchi *dello stesso tipo* vengono cancellati; mai l'archivio appena creato, quello che si sta ripristinando né il `pre-restore` indicato da un ripristino interrotto). Dieci backup `manual` non cancellano quindi mai i `pre-restore`, e un tipo con meno di 10 archivi non perde nulla; i vecchi archivi vengono potati con questa stessa regola solo quando si crea un nuovo archivio dello stesso tipo;
 - i backup `pre-migration` non vengono **mai** cancellati automaticamente, perché servono a tornare alla versione precedente: dopo un aggiornamento riuscito e verificato, quelli vecchi si possono copiare altrove e cancellare a mano (archivio e `.sha256`).
 
 Copiare i backup importanti fuori dal computer, **sempre insieme al loro `.sha256`**. I backup contengono i contenuti e lo storico delle partite: conservarli con cura.
@@ -79,7 +79,7 @@ Il ripristino:
 - è rifiutato se nelle cartelle dei contenuti (`phrases/`, `wheels/`, `games/`, `presets/`, `backups/content/`) ci sono file che non sono contenuti di ScattaFrase: il messaggio li elenca, vanno spostati fuori dalla directory dati;
 - rifiuta i backup di una versione dello schema **più recente** di quella dell'applicazione (usare la stessa versione dell'applicazione o una più recente); un backup **più vecchio** viene migrato al successivo avvio, con un nuovo backup automatico;
 - salva lo stato corrente in un backup `pre-restore` e lo indica a fine operazione;
-- sostituisce solo database e contenuti gestiti; **non** tocca mai `config.env`. Tra i backup dei dati aggiunge solo il `pre-restore` (che può far uscire dalla conservazione il backup `manual`/`pre-restore` più vecchio, mai quello ripristinato né un `pre-migration`).
+- sostituisce solo database e contenuti gestiti; **non** tocca mai `config.env`. Tra i backup dei dati aggiunge solo il `pre-restore` (che può far uscire dalla conservazione il `pre-restore` più vecchio, mai un `manual`, quello ripristinato o un `pre-migration`).
 
 Su un computer nuovo: installare (`./bootstrap/install.sh`), copiare archivio e `.sha256` in qualunque cartella, ripristinare indicando il percorso del file, avviare.
 
@@ -87,9 +87,9 @@ Su un computer nuovo: installare (`./bootstrap/install.sh`), copiare archivio e 
 
 Il ripristino non è un'unica operazione atomica: sposta più file uno dopo l'altro, annulla gli spostamenti a qualunque errore e segna l'operazione in corso con il file `.restore-in-progress` nella directory dati. Finché quel file esiste, il server **non parte** e lo dice («interrupted data restore», con il nome del backup `pre-restore` che contiene lo stato di prima); anche `npm run backup`, `npm run db:migrate` e l'installazione si rifiutano, per non salvare o migrare uno stato a metà.
 
-- Messaggio **«rolled back, the data is unchanged»**: la directory dati è com'era prima. Correggere la causa (spazio, permessi) e ripetere.
-- Messaggio **«could not be fully rolled back»**, oppure il server che non parte per un ripristino interrotto (per esempio dopo una mancanza di corrente): con il server fermo, ripetere il ripristino. Si può ripristinare lo stesso backup oppure il backup `pre-restore` **citato nel messaggio**, che contiene lo stato di prima del ripristino interrotto (il nuovo ripristino non ne crea un altro dallo stato a metà: conserva quello). Un ripristino riuscito toglie `.restore-in-progress` e il server riparte.
-- Dopo un ripristino riuscito, eventuali cartelle o file rimasti da un'interruzione precedente (`.restore-previous-*`, `.restore-staging-*`, `.restore-*.sqlite`) contengono solo copie e si possono cancellare.
+- Messaggio **«annullato (rolled back): i dati sono invariati»**: la directory dati è com'era prima. Correggere la causa (spazio, permessi) e ripetere.
+- Messaggio **«non annullato del tutto (could not be fully rolled back)»**, oppure il server che non parte per un ripristino interrotto (per esempio dopo una mancanza di corrente): con il server fermo, ripetere il ripristino. Si può ripristinare lo stesso backup oppure il backup `pre-restore` **citato nel messaggio**, che contiene lo stato di prima del ripristino interrotto (il nuovo ripristino non ne crea un altro dallo stato a metà: conserva quello). Un ripristino riuscito toglie `.restore-in-progress` e il server riparte.
+- Dopo un ripristino **riuscito**, i residui di un'interruzione precedente (cartelle `.restore-previous-<codice>` e `.restore-staging-<codice>`, file `.restore-<codice>.sqlite` e `.restore-previous-<codice>.sqlite` con eventuali `-wal`/`-shm`, dove `<codice>` è di 12 cifre esadecimali) vengono **rimossi automaticamente** e ogni rimozione è scritta nell'output («Pulizia ripristino: rimosso …»). Si toccano solo nomi esattamente di questa forma, mai file con altri nomi; finché il ripristino non è completato (marcatore presente, archivio rifiutato, server avviato) non si cancella nulla. Se il backup `pre-restore` dell'interruzione non è verificabile, le cartelle `.restore-previous-*` restano (sono l'unica copia dello stato di prima) e l'output lo segnala: copiarle altrove prima di cancellarle a mano.
 
 ## 4. Aggiornamento
 
@@ -109,6 +109,10 @@ La directory dati resta; si sostituisce solo l'applicazione.
 6. Con il servizio systemd: rigenerare e reinstallare l'unità dalla nuova cartella (sezione 6).
 
 `config.env` e i dati non vengono mai sovrascritti. Le migrazioni del database vanno solo in avanti: tornare indietro significa usare la versione precedente con il backup fatto prima della migrazione.
+
+### Da 2.0.0-rc.1 a 2.0.0-rc.2
+
+Lo schema del database non cambia (12): l'aggiornamento non applica migrazioni e quindi non crea un backup `pre-migration`. Segui la procedura qui sopra; l'installazione conferma «nessuna migrazione da applicare» e lascia intatti `config.env`, sessioni, partite, frasi e ruote proprie. Su Windows la rc.2 non richiede più `--no-check`. Per tornare alla rc.1 avvia la rc.1 dalla sua cartella con la stessa directory dati (possibile perché lo schema è lo stesso; le modifiche fatte con la rc.2 restano), oppure ripristina il backup fatto prima dell'aggiornamento con `npm run restore -- <backup> --yes` dalla cartella della rc.1. Non è previsto né promesso alcun downgrade del database: il ritorno sicuro è sempre il ripristino di un backup.
 
 ## 5. Rollback a una versione precedente
 
@@ -196,6 +200,6 @@ Se il sistema operativo impedisce di elencare le interfacce di rete, l’avvio p
 
 ## Catalogo italiano V4
 
-La 2.0.0-rc.1 distribuisce tre file in `examples/phrases/it`. L’archivio personale in data ha precedenza. Anche un archivio gestito e svuotato intenzionalmente può restare vuoto. Aggiornare i sorgenti non aggiorna automaticamente le frasi personali. Dopo il backup puoi anche importare i singoli file JSON per livello. Controlla ogni anteprima e mantieni le frasi personalizzate.
+La 2.0.0-rc.2 distribuisce tre file in `examples/phrases/it`. L’archivio personale in data ha precedenza. Anche un archivio gestito e svuotato intenzionalmente può restare vuoto. Aggiornare i sorgenti non aggiorna automaticamente le frasi personali. Dopo il backup puoi anche importare i singoli file JSON per livello. Controlla ogni anteprima e mantieni le frasi personalizzate.
 
-A server fermo conserva una copia completa dei dati e prova su una copia separata. Esporta da Contenuti. Dal checkout di sviluppo con dipendenze installate esegui `npm run content:bundle` e porta `dist/content/scattafrase-content.it.json` in Import/Export. Usa l’anteprima: su un'installazione vuota il catalogo integra 3.000 frasi, su un archivio con frasi proprie compaiono i conflitti con gli ID del catalogo. Mantieni i record esistenti in presenza di modifiche locali. Sostituisci solo se tutti i conflitti sono stati verificati. Non forzare gli ID ritirati. Dopo il riavvio confronta export, ruote, note e ordine degli indizi. Il bundle contiene solo frasi.
+A server fermo conserva una copia completa dei dati e prova su una copia separata. Esporta da Contenuti. Dal checkout di sviluppo con dipendenze installate esegui `npm run content:bundle` e porta `dist/content/scattafrase-content.it.json` in Import/Export. Usa l’anteprima: su un'installazione vuota il catalogo integra 3.000 frasi, su un archivio con frasi proprie compaiono i conflitti con gli ID del catalogo. Mantieni i record esistenti in presenza di modifiche locali. Sostituisci solo se tutti i conflitti sono stati verificati. Non forzare gli ID ritirati. Dopo il riavvio confronta export, ruote, note e ordine degli indizi. Il bundle contiene solo frasi. Un file di import può pesare al massimo **4 MB** (il catalogo completo, circa 2,6 MB, rientra): oltre, l'editor risponde «File troppo grande: il limite per un import è 4 MB» (HTTP 413, codice `IMPORT_TOO_LARGE`); le altre richieste dell'editor hanno un limite di 64 KB (`PAYLOAD_TOO_LARGE`). Dopo 5 password sbagliate l'editor concede un nuovo tentativo ogni 30 secondi per indirizzo e indica l'attesa reale («riprova tra N secondi», intestazione `Retry-After`).

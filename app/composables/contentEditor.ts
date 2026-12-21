@@ -6,7 +6,7 @@ import { EDITOR_ERROR_MESSAGES, type EditorErrorBody, type EditorErrorCode, type
  * decides access on every call. Never throws.
  */
 
-export type EditorResult<T> = { ok: true; data: T } | { ok: false; code: EditorErrorCode; message: string; issues: FieldIssue[] }
+export type EditorResult<T> = { ok: true; data: T } | { ok: false; code: EditorErrorCode; message: string; issues: FieldIssue[]; retryAfterSeconds?: number; limitBytes?: number }
 
 export async function editorApi<T>(method: 'GET' | 'POST', operation: string, body?: unknown): Promise<EditorResult<T>> {
   try {
@@ -18,8 +18,16 @@ export async function editorApi<T>(method: 'GET' | 'POST', operation: string, bo
     })
     const json = (await response.json().catch(() => null)) as (T & Partial<EditorErrorBody>) | null
     if (response.ok && json) return { ok: true, data: json }
-    const code = json?.error?.code ?? (response.status === 429 ? 'RATE_LIMITED' : 'INTERNAL_ERROR')
-    return { ok: false, code, message: json?.error?.message ?? EDITOR_ERROR_MESSAGES[code], issues: json?.error?.issues ?? [] }
+    const code = json?.error?.code ?? (response.status === 429 ? 'RATE_LIMITED' : response.status === 413 ? 'PAYLOAD_TOO_LARGE' : 'INTERNAL_ERROR')
+    const retry = json?.error?.retryAfterSeconds ?? Number(response.headers.get('retry-after'))
+    return {
+      ok: false,
+      code,
+      message: json?.error?.message ?? EDITOR_ERROR_MESSAGES[code],
+      issues: json?.error?.issues ?? [],
+      ...(Number.isFinite(retry) && retry > 0 ? { retryAfterSeconds: Math.ceil(retry) } : {}),
+      ...(typeof json?.error?.limitBytes === 'number' ? { limitBytes: json.error.limitBytes } : {})
+    }
   } catch {
     return { ok: false, code: 'NOT_READY', message: 'Server non raggiungibile: controlla la rete e riprova.', issues: [] }
   }

@@ -104,6 +104,10 @@ export default defineNuxtConfig({
 
   nitro: {
     experimental: { websocket: true },
+    // The server bundle runs on Node.js 24 only (package.json engines). Nitro's esbuild default ("es2019") predates
+    // BigInt literals (server/lib/content/working.ts) and warned on every build. Server code only: the client bundle
+    // is built by Vite with its own browser target and is not affected.
+    esbuild: { options: { target: 'node24' } },
     virtual: { '#scattafrase/migrations': migrationsModule },
     typescript: { tsConfig: { compilerOptions: strictCompilerOptions } }
   },

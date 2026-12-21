@@ -186,7 +186,7 @@ export type AcquireOptions = {
   link?: (existing: string, target: string) => void
 }
 
-const TAKEN = 'Another ScattaFrase server took this data directory at the same time.'
+const TAKEN = 'Un altro server ScattaFrase ha preso questa directory dati nello stesso momento.'
 
 /** Takes ownership for this process; returns the release function. */
 export function acquireServerLock(dataDir: string, appVersion: string, options: AcquireOptions = {}): () => void {
@@ -215,7 +215,7 @@ export function acquireServerLock(dataDir: string, appVersion: string, options: 
     const current = stateOf(raw)
     const ownedHere = options.takeOverSameProcess === true && current.info?.pid === process.pid && current.info.hostname === hostname()
     if (current.state === 'active' && !ownedHere) {
-      throw new ServerLockError(`Another ScattaFrase server is using this data directory${current.info ? ` (pid ${current.info.pid} on ${current.info.hostname})` : ''}.`, current.info)
+      throw new ServerLockError(`Un altro server ScattaFrase sta usando questa directory dati${current.info ? ` (pid ${current.info.pid} su ${current.info.hostname})` : ''}.`, current.info)
     }
     // A, B and C may all have observed the same dead owner. Only a
     // reclaimer holding this guard may remove it. Fresh creators still race
