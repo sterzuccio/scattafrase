@@ -17,9 +17,13 @@ metadata (`config.metadata.e2eTarget`).
 
 ```sh
 npm run build
-npx playwright test                       # all projects (server, desktop, mobile, flows)
+npx playwright test                       # all projects (server, desktop, mobile, flows, editor-content)
 npx playwright test --project=flows tests/e2e/flows/modes-complete.spec.ts
 ```
+
+The editor specs that import, restore backups or switch catalogs (`content-editor`, `editor-audience`) form the
+`editor-content` project: it runs after `flows`, one test at a time, because it changes the content the other flows read.
+Run it alone with `npx playwright test --project=editor-content --no-deps`.
 
 ### Package mode
 
@@ -71,6 +75,28 @@ E2E_ENGINE=webkit  npx playwright test -c tests/e2e/browsers.config.ts --project
 Firefox has no mobile emulation: with `E2E_ENGINE=firefox` the `PHONE` helper is the Pixel 7 viewport without
 `isMobile` (`support/lobby.ts`). Tests that need a phone of a given width create the context at that size
 (`phoneAt(width, height)`) instead of resizing it.
+
+## Real catalogs and accessibility (extended qualification, outside the ordinary gate)
+
+`tests/e2e/real-catalogs/` is run only by its own config, never by `npx playwright test`. It starts two servers with the
+**official shipped catalogs enabled** (the ordinary suite switches the five Classic catalogs off on purpose and uses small
+fixtures): instance A has no personal content (Custom is empty), instance B has a few synthetic personal phrases and
+classifications. The catalog files are read by the test itself and the phrase the Host shows is looked up in them; the
+product has no debug endpoint.
+
+```sh
+npm run build
+npx playwright test -c tests/e2e/real-catalogs.config.ts                       # everything below
+npx playwright test -c tests/e2e/real-catalogs.config.ts classic-matrix        # Classic IT/EN/ES/FR/DE x six modes (30)
+npx playwright test -c tests/e2e/real-catalogs.config.ts audiences scenarios   # Junior, Family, Custom, plans, Timed 5/10/15/20, exhaustion, automatic
+npx playwright test -c tests/e2e/real-catalogs.config.ts board-players         # Board with 1..20 players, screenshots
+E2E_AXE_PATH=<abs path of axe.min.js> npx playwright test -c tests/e2e/real-catalogs.config.ts a11y   # axe-core sweep, 5 languages
+```
+
+`E2E_REAL_EVIDENCE_DIR=<dir>` receives `REAL-CATALOG-E2E.csv` and `AUDIENCE-MATRIX.csv` (one PASS row per combination that
+passed every assertion), the `board/` screenshots and `a11y-results.jsonl`. `E2E_REAL_PORT` (default 3310) and the next
+port are the two servers. axe-core is not a dependency of the repository: install it in a temporary folder
+(`npm install axe-core`) and point `E2E_AXE_PATH` at its `axe.min.js`.
 
 ## Coverage matrix
 

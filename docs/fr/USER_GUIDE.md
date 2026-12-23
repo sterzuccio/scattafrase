@@ -4,7 +4,27 @@
 
 [Présentation](README.md) · [Installation](INSTALL.md) · [Sauvegardes et mises à jour](OPERATIONS.md) · [Présentation en italien](../../README.md)
 
-Version **2.0.0-rc.2**
+Version **2.3.0-rc.1**
+
+## La façon la plus simple de commencer
+
+Choisissez la ligne qui correspond à l’ordinateur qui fera office de serveur. La télé et les téléphones n’installent rien : ils ouvrent une page dans le navigateur, sur le même réseau Wi‑Fi ou filaire. Les paquets pour ordinateur (macOS, Windows, Linux) et Docker sont expérimentaux : quel fichier télécharger et comment l’ouvrir est expliqué dans [DOWNLOADS.md](DOWNLOADS.md).
+
+- **Mac à puce Apple** : ouvrez le fichier `.dmg`, glissez ScattaFrase dans Applications puis ouvrez-le. Si macOS dit qu’il ne peut pas vérifier le développeur, ouvrez *Réglages Système → Confidentialité et sécurité* et appuyez sur **Ouvrir quand même**. Autorisez les connexions entrantes quand on vous le demande, sinon les téléphones ne peuvent pas entrer.
+- **Windows 64 bits** : extrayez le dossier ZIP et ouvrez `ScattaFrase.exe`. Si « Windows a protégé votre PC » apparaît, appuyez sur *Informations complémentaires → Exécuter quand même*. Dans la fenêtre du pare-feu, autorisez l’accès au réseau privé.
+- **Linux 64 bits** : extrayez l’archive et lancez `ScattaFrase` (ou `ScattaFrase.desktop`). Un panneau de contrôle s’ouvre dans le navigateur.
+- **NAS, mini-PC ou Raspberry Pi 4/5** : utilisez Docker (les instructions pas à pas accompagnent le paquet Docker).
+- **Paquet source** (Node.js 24 requis) : voir [INSTALL.md](INSTALL.md).
+
+**La séquence la plus simple pour essayer sur une télé et des téléphones**
+
+1. Connectez l’ordinateur, la télé et les téléphones au même réseau.
+2. Lancez ScattaFrase et appuyez sur **Nouvelle partie** : l’animateur s’ouvre dans le navigateur.
+3. Appuyez sur **Ouvrir le tableau** et déplacez la fenêtre sur la télé (ou ouvrez l’adresse du plateau depuis le navigateur de la télé).
+4. Chaque joueur scanne le QR avec son téléphone et saisit un nom.
+5. Choisissez le public, la langue et le mode, puis appuyez sur **LANCER LA PARTIE**.
+
+Fermer le navigateur n’arrête pas le jeu : pour l’arrêter, utilisez **Quitter ScattaFrase** (ou Ctrl+C dans le terminal).
 
 ## Jouer une première manche
 
@@ -21,7 +41,7 @@ Choisissez **Langue de l’interface** dans chaque navigateur. Il mémorise le c
 
 Dans **Langues des phrases**, choisissez **Ajouter une langue** pour mélanger les sources. En contre-la-montre, le tableau et les téléphones découvrent la première langue au démarrage du chronomètre. Passer une phrase peut aussi changer la langue.
 
-Les exemples fournis sont italiens. Pour jouer en anglais, ajoutez ou importez des phrases anglaises dans **Contenus**. Si les menus restent en italien, utilisez **Lingue delle frasi**.
+Les catalogues officiels italien, anglais, espagnol, français et allemand sont inclus : n’ajoutez ou n’importez que vos propres phrases. Si les menus restent en italien, utilisez **Lingue delle frasi**.
 
 | Langues de jeu | Réglage |
 |---|---|
@@ -145,10 +165,48 @@ Pour l’installation, le démarrage, un port occupé ou le dossier de données,
 
 **Animateur (Host)** : la personne qui mène la partie ; elle voit la solution et juge les réponses. **Plateau (Board)** : l’affichage en lecture seule sur la télé. **Joueur (Player)** : une personne qui joue depuis son téléphone. **Serveur** : l’ordinateur ou le Raspberry Pi qui exécute ScattaFrase. **Salon (Lobby)** : la phase avant le début où les joueurs rejoignent. **Code de partie** : les 6 caractères affichés avec le QR. **Manche** : une phrase dans un mode. **Dossier de données** : le dossier du serveur qui contient les parties, les contenus, la configuration et les sauvegardes.
 
+## Public, catalogues et contenus personnels
+
+Avant la partie, choisissez le **public** :
+
+- **Classique** : catalogues officiels en italien, anglais, espagnol, français et allemand (5 800 solutions), disponibles hors ligne dès le premier démarrage. Choisissez une ou plusieurs langues, plusieurs catégories et plusieurs difficultés par langue.
+- **Junior** : 1 500 solutions en italien pour enfants et adolescents. Choisissez une tranche : Petits (6–8 ans), Junior (9–11), Ados (12–14) ou Toutes. Les tranches sont indicatives. Le jeu ne demande jamais l'âge, le nom ni aucune autre donnée des enfants.
+- **Famille** : les 1 301 fiches Junior adaptées à une partie entre adultes et enfants, plus vos contenus classés explicitement Famille. Le préréglage **Anniversaire** prépare une soirée prête et modifiable.
+- **Personnalisé** : uniquement les contenus que vous avez créés ou importés.
+
+Pour l'instant Junior et Famille sont uniquement en italien, quelle que soit la langue de l'interface. Cela vaut aussi pour vos phrases : dans l'éditeur, une phrase dans une autre langue ne peut pas être classée Junior ou Famille, et une phrase Junior ne peut pas changer de langue tant qu'elle reste Junior. Si une phrase enregistrée est classée Junior sans être en italien, l'éditeur le signale : elle est conservée et peut être jouée en Personnalisé, mais n'apparaît jamais en Junior ou Famille. Le jeu affiche le nombre de phrases encore utilisables après chaque filtre. Si une durée **Contre la montre** (5, 10, 15 ou 20 phrases) n'est pas possible, elle est désactivée avec la raison et quelques suggestions : la configuration ne change jamais d'elle-même.
+
+Dans l'éditeur, chaque phrase indique si elle est **officielle**, **modifiée** ou **personnelle**. Vous pouvez modifier une phrase officielle (votre version est conservée lors des mises à jour), restaurer la version officielle, masquer puis réafficher une phrase, désactiver un catalogue entier et classer vos contenus par public. Les contenus personnels non classés restent dans le Classique et n'apparaissent jamais dans Junior ou Famille. Pour importer, choisissez un seul fichier (jusqu'à 20 000 solutions) : le jeu affiche un aperçu, crée une sauvegarde et applique tout en une seule confirmation, ou rien du tout.
+
+## Mettre à jour depuis une version précédente
+
+Vos données (parties, phrases, modifications, phrases masquées, historique) sont dans un dossier séparé du jeu : remplacer le jeu n’y touche pas. Faites une sauvegarde avant de mettre à jour (voir ci-dessous). Quand la nouvelle version ouvre les mêmes données, même venant de la 2.0.0-rc.2, le jeu crée lui-même une copie de sécurité, adapte les données et conserve phrases, phrases masquées, historique et personnalisations. Si l’adaptation échoue, les données restent comme avant. Une version plus ancienne n’ouvre pas des données plus récentes : le jeu s’arrête avec un message et ne modifie rien.
+
+## Sauvegarde et restauration pour tous
+
+- **Application Mac** : appuyez sur **Plus…** puis **Créer une sauvegarde** ; **Gérer les données…** montre les copies. **Windows et Linux** : le panneau de contrôle a une section de sauvegarde (créer, vérifier, restaurer). **Docker et paquet source** : commandes dans [OPERATIONS.md](OPERATIONS.md).
+- Copiez toujours une sauvegarde **avec son fichier `.sha256`**, sur une clé USB ou un autre ordinateur.
+- On restaure jeu arrêté. Une restauration enregistre d’abord l’état actuel dans une copie de sécurité.
+- L’éditeur de **Contenus** garde en plus des sauvegardes automatiques des seules phrases et roues.
+
+## Ce qui a été vérifié et ce qui ne l’a pas été
+
+- **Testé automatiquement** : les catalogues officiels (5 800 solutions Classique et 1 500 Junior, dont 1 301 Famille) dans les six modes, avec l’écran dans les cinq langues ; l’import tout ou rien ; la sauvegarde et la restauration ; la mise à jour depuis des données 2.0.0-rc.2.
+- **Testé en émulation ou en conteneur** : Windows (avec Wine), Linux et Docker.
+- **Pas encore testé sur de vrais appareils** : Windows et Linux sur PC physiques, Docker sur NAS et Raspberry Pi, l’application sur d’autres Mac, VoiceOver et autres lecteurs d’écran, Safari sur iPhone et iPad. D’ici là, considérez ces combinaisons comme expérimentales.
+- Les applications n’ont pas de signature payante : le système peut demander une autorisation au premier lancement (voir plus haut).
+
+## En cas de problème à l’installation
+
+- **Les téléphones n’entrent pas** : ils doivent être sur le même réseau que l’ordinateur (pas en données mobiles, pas sur un réseau invité qui isole les appareils). Autorisez la connexion entrante si le système le demande et coupez les VPN.
+- **Le QR affiche une mauvaise adresse** : choisissez le bon réseau dans le menu **Réseau** de l’application ou du panneau, puis rouvrez le plateau.
+- **Le système bloque l’application** (macOS ou Windows) : c’est normal, faute de signature payante ; voir plus haut comment l’autoriser.
+- **« Port occupé »** ou autres erreurs de démarrage : [INSTALL.md](INSTALL.md).
+
 ## Combien de joueurs ?
 
 ScattaFrase n'impose aucun nombre maximal de joueurs. De 2 à 32 joueurs ont été essayés sur le même ordinateur (et une partie continue de 30 minutes à 16 joueurs, sans perte ni ralentissement) : le serveur tient sans difficulté.
 
-La limite pratique est le Tableau : sur une télévision Full HD les noms restent lisibles jusqu'à **16 joueurs** (recommandé) ; de 17 à 20 les noms sont abrégés et au-delà de 20 le Tableau n'est plus lisible (sur des écrans 4K, environ 20).
+La limite pratique est le Tableau : sur une télévision Full HD les noms restent lisibles jusqu'à **16 joueurs** (recommandé) ; de 17 à 20 les cartes des joueurs passent sur trois rangées et la phrase rapetisse, et au-delà de 20 le Tableau n'est plus lisible (sur des écrans 4K, environ 20).
 
 L'entrée est limitée par adresse réseau : 40 d'un coup, puis 1 par seconde. Des téléphones derrière le même routeur ou répéteur comptent comme une seule adresse : un grand groupe peut devoir attendre quelques secondes. Les essais ont été faits sur l'ordinateur lui-même, pas avec de vrais téléphones en Wi-Fi : un réseau faible ou saturé peut ralentir les téléphones même si le serveur est libre.

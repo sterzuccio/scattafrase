@@ -2,6 +2,26 @@
 
 Tutte le modifiche rilevanti di ScattaFrase. Il formato segue le sezioni per versione; la versione dell'applicazione ha un'unica sorgente in `package.json` ed è esposta anche da `/api/health`.
 
+## [2.3.0-rc.1]
+
+Prima candidata della serie 2.3. Prima di aggiornare dalla 2.0.0-rc.2, esegui un backup completo della cartella dati.
+
+### Novità
+
+- Classico include 5.800 frasi in italiano, inglese, spagnolo, francese e tedesco. Si può giocare in più lingue nella stessa partita.
+- Junior aggiunge 1.500 frasi italiane per tre fasce di età. Famiglia ne seleziona 1.301 e offre la configurazione Compleanno.
+- Personalizzato usa le frasi personali. La scheda Cataloghi permette di disattivare i contenuti ufficiali senza cancellare i dati locali.
+- L'editor importa fino a 20.000 soluzioni con anteprima e conferma. Le modifiche puntuali trasferiscono meno dati e lo storico delle partite richiede meno letture.
+- Avvio semplificato (sperimentale): app per macOS Apple Silicon (DMG e ZIP), ZIP portatile per Windows x64, tar.gz portatile per Linux x64 e archivi di immagini Docker arm64 e amd64 da caricare in locale, senza registro. Non richiedono Node.js. I pacchetti per macOS e Windows non sono firmati né notarizzati. Guida: `docs/DOWNLOADS.md`.
+- L'aggiornamento dalla 2.0.0-rc.2 mantiene lo schema 12 e i dati esistenti; fai prima un backup. Un'importazione fino a 20.000 soluzioni è qualificata con 768 MiB di memoria al server; con meno di circa 700 MiB i file molto grandi non sono garantiti.
+- Junior e Famiglia sono per ora solo in italiano. Documentazione aggiornata nelle cinque lingue.
+
+### Correzioni e sicurezza dei dati
+
+- Il blocco della cartella dati è più prudente: un nuovo avvio prende il posto di un server precedente solo se può dimostrare che è terminato. Non bastano il tempo trascorso, l'ora registrata o un riavvio non verificabile. Funziona anche dove i socket locali non sono disponibili. Nei rari casi in cui il blocco resta attivo, `docs/OPERATIONS.md` spiega come verificare e sbloccare a mano.
+- Esportazione dell'editor: le esclusioni delle frasi ufficiali e le classificazioni Junior e Famiglia restano dopo esportazione e reimportazione. I file esportati dalle versioni precedenti si importano come prima.
+- Importazione dei dati nell'app desktop: cartelle di origine e destinazione sovrapposte sono riconosciute anche con maiuscole diverse, forme Unicode o collegamenti simbolici. Una destinazione non vuota è rifiutata prima della copia e i messaggi d'errore sono distinti. Corretto l'errore `EEXIST` con Node.js 24.24.
+
 ## [2.0.0-rc.2]
 
 Seconda release candidate. Corregge l'installazione su Windows e i difetti emersi dalla qualificazione della 2.0.0-rc.1.

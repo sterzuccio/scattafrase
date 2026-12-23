@@ -8,7 +8,8 @@ export function useEditorMessages() {
     if (result.message.startsWith('Un salvataggio interrotto')) return t('editor.interrupted')
     if (result.message.startsWith('Server non raggiungibile')) return t('editor.offline')
     if (result.code === 'RATE_LIMITED' && result.retryAfterSeconds) return t('editor.RATE_LIMITED_WAIT', result.retryAfterSeconds)
-    if (result.code === 'IMPORT_TOO_LARGE') return t('editor.IMPORT_TOO_LARGE', { n: Math.round((result.limitBytes ?? 4 * 1024 * 1024) / (1024 * 1024)) })
+    // The chunked import names its limit in the message (MB); the single-request import sends `limitBytes`.
+    if (result.code === 'IMPORT_TOO_LARGE') return t('editor.IMPORT_TOO_LARGE', { n: result.limitBytes ? Math.round(result.limitBytes / (1024 * 1024)) : Number(result.message.match(/(\d+) MB/)?.[1] ?? 4) })
     if (result.code === 'PAYLOAD_TOO_LARGE') return t('editor.PAYLOAD_TOO_LARGE', { n: Math.round((result.limitBytes ?? 64 * 1024) / 1024) })
     return t('editor.' + result.code)
   }
@@ -27,6 +28,11 @@ export function useEditorMessages() {
 }
 
 const FIELD_MESSAGES: [RegExp, string][] = [
+  [/file è interrotto/i, 'importTruncated'],
+  [/annidamento oltre/i, 'importNesting'],
+  [/troppo lungo nel file/i, 'importValueTooLong'],
+  [/^JSON non valido/i, 'importJsonInvalid'],
+  [/solo contenuti in italiano/i, 'juniorItalianOnly'],
   [/campo obbligatorio/i, 'required'],
   [/tabellone/i, 'tooLong'],
   [/almeno una lettera/i, 'needLetter'],

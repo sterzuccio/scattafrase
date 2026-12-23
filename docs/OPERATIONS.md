@@ -2,7 +2,7 @@
 
 **Italiano** · [English](en/OPERATIONS.md) · [Français](fr/OPERATIONS.md) · [Español](es/OPERATIONS.md) · [Deutsch](de/OPERATIONS.md)
 
-Operazioni su un'installazione da pacchetto di release (vedi [`INSTALL.md`](INSTALL.md)). Tutti i comandi si danno dalla cartella dell'applicazione, per esempio `~/scattafrase/scattafrase-2.0.0-rc.2`. Per l'uso del gioco (partite, modalità, Contenuti) vedi [`USER_GUIDE.md`](USER_GUIDE.md).
+Operazioni su un'installazione da pacchetto di release (vedi [`INSTALL.md`](INSTALL.md)). Tutti i comandi si danno dalla cartella dell'applicazione, per esempio `~/scattafrase/scattafrase-2.3.0-rc.1`. Per l'uso del gioco (partite, modalità, Contenuti) vedi [`USER_GUIDE.md`](USER_GUIDE.md).
 
 Se la directory dati non è quella predefinita, aggiungere `--data-dir <percorso>` a ogni comando (con `npm run`, dopo `--`: `npm run backup -- --data-dir <percorso>`), oppure impostare `SCATTAFRASE_DATA_DIR`.
 
@@ -18,7 +18,21 @@ Se la directory dati non è quella predefinita, aggiungere `--data-dir <percorso
 
 L'arresto con Ctrl+C o SIGTERM è ordinato: il server chiude il database (il file `-wal` viene riassorbito) e libera la directory dati.
 
-Un solo server per directory dati: mentre il server gira, la directory contiene il file `.server.lock` e un secondo avvio, un'installazione o un ripristino sulla stessa directory vengono rifiutati. Dopo un arresto improvviso (crash, mancanza di corrente) il file resta, ma viene riconosciuto e sostituito al successivo avvio. Se il rifiuto persiste e si è sicuri che nessun server ScattaFrase sia in esecuzione (per esempio perché il nome del computer è cambiato), verificare anche che non siano attivi installazione, migrazione o ripristino prima di rimuovere manualmente il lock. Il ramo post-1.0 usa una directory temporanea `.server.lock.reclaim` per serializzare il recupero. Se un arresto la lascia sul disco, solo dopo questi controlli a server fermo rimuoverla con `rmdir .server.lock.reclaim` dalla directory dati. Se non è vuota, fermarsi e verificare il contenuto.
+Un solo server per directory dati. Il server in esecuzione tiene aperto anche `.server.sock`, che il sistema operativo chiude solo quando il processo termina: un server rallentato, sospeso o bloccato da un lavoro lungo non viene mai sostituito, mentre dopo un arresto improvviso il lock viene recuperato subito al successivo avvio. Le cartelle dati su file system di rete (NFS, SMB) non sono supportate; un lock di un altro computer o di un formato precedente resta in attesa di verifica manuale. In sintesi: mentre il server gira, la directory contiene il file `.server.lock` e un secondo avvio, un'installazione o un ripristino sulla stessa directory vengono rifiutati. Dopo un arresto improvviso (crash, mancanza di corrente) il file resta, ma viene riconosciuto e sostituito al successivo avvio. Se il rifiuto persiste e si è sicuri che nessun server ScattaFrase sia in esecuzione (per esempio perché il nome del computer è cambiato), verificare anche che non siano attivi installazione, migrazione o ripristino prima di rimuovere manualmente il lock. Il ramo post-1.0 usa una directory temporanea `.server.lock.reclaim` per serializzare il recupero. Se un arresto la lascia sul disco, solo dopo questi controlli a server fermo rimuoverla con `rmdir .server.lock.reclaim` dalla directory dati. Se non è vuota, fermarsi e verificare il contenuto.
+
+**Quando il blocco resta attivo e va rimosso a mano.** ScattaFrase sostituisce un blocco solo quando può dimostrare che il server precedente è terminato; nel dubbio rifiuta l'avvio. Non bastano il tempo trascorso, l'ora registrata nel blocco o un riavvio non verificabile. Il rifiuto può quindi restare anche quando nessun server è in esecuzione, in particolare:
+
+- dopo un arresto improvviso di una versione 2.0.x, se si avvia la nuova versione senza aver riavviato il computer;
+- dopo un riavvio, se la cartella dati è su una cartella condivisa o montata da un'altra macchina o da una macchina virtuale (per esempio una cartella del Mac montata in Docker Desktop);
+- se il numero del processo registrato nel blocco è stato riassegnato a un altro programma Node.js in esecuzione.
+
+Prima di rimuovere `.server.lock` a mano:
+
+1. Controllare che nessun server ScattaFrase usi la cartella, **su ogni computer, contenitore o macchina virtuale che la vede**: `node bootstrap/scripts/desktop-cli.mjs status --data-dir <cartella>`, `systemctl status scattafrase`, `docker ps`, l'app desktop chiusa. Su Linux e macOS, con il server fermo, `lsof <cartella>/.server.sock` non deve mostrare nessun processo.
+2. Controllare che non siano in corso installazione, aggiornamento, migrazione o ripristino.
+3. Solo allora rimuovere `.server.lock` (e `.server.sock`, se presente) dalla cartella dati e riavviare.
+
+Le cartelle dati su file system di rete (NFS, SMB, AFP) non sono supportate: su Linux il blocco non viene mai recuperato automaticamente; su macOS e Windows il blocco protegge solo dagli avvii dello stesso computer, quindi non usare la stessa cartella di rete da due computer.
 
 I log vanno sul terminale (o nel journal con systemd). Livello con `SCATTAFRASE_LOG_LEVEL` in `config.env`. I log non contengono segreti né le soluzioni delle frasi.
 
@@ -31,7 +45,7 @@ npm run backup
 Crea in `<directory dati>/backups/data/` un archivio `scattafrase-data-<id>-<motivo>.tar.gz` (motivo `manual`, `pre-migration` o `pre-restore`; l'id inizia con data e ora UTC) e il suo `.sha256`. Contiene:
 
 - una copia consistente del database, incluse le scalette Host salvate dallo schema 11 (presa con una sola transazione di lettura, anche a server avviato, e verificata con `PRAGMA integrity_check`);
-- tutti i contenuti gestiti: frasi, ruote, partite, preset, metadati dell'editor e backup dell'editor;
+- tutti i contenuti gestiti: frasi, ruote, partite, preset, metadati dell'editor (con classificazioni, cataloghi disattivati e personalizzazioni dei record ufficiali) e backup dell'editor;
 - un manifest con versione dell'applicazione, versione dello schema e SHA-256 di ogni file.
 
 **Non** contiene `config.env` (segreti), il lock del server, file temporanei o altri backup dei dati. Ogni archivio viene riletto e verificato prima di essere dichiarato creato.
@@ -109,6 +123,12 @@ La directory dati resta; si sostituisce solo l'applicazione.
 6. Con il servizio systemd: rigenerare e reinstallare l'unità dalla nuova cartella (sezione 6).
 
 `config.env` e i dati non vengono mai sovrascritti. Le migrazioni del database vanno solo in avanti: tornare indietro significa usare la versione precedente con il backup fatto prima della migrazione.
+
+### Da 2.0.0-rc.2 a 2.3.0-rc.1
+
+Prima di tutto fai un backup completo e copialo, con il suo file `.sha256`, fuori dal computer. Lo schema del database resta il 12: l'aggiornamento non applica migrazioni e quindi non crea un backup `pre-migration`. I cataloghi ufficiali Classico (5.800 frasi), Junior (1.500 frasi italiane) e Famiglia (1.301 frasi italiane idonee) compaiono al primo avvio senza modificare le tue frasi, le modifiche, le esclusioni, la cronologia o le preferenze; se non li vuoi, disattivali da Contenuti → Cataloghi. Per tornare indietro riavvia la cartella della versione precedente sugli stessi dati (lo schema è lo stesso) oppure ripristina il backup fatto prima dell'aggiornamento. Con i pacchetti per computer e con Docker l'aggiornamento è la sostituzione del pacchetto o dell'immagine: vedi [DOWNLOADS.md](DOWNLOADS.md).
+
+**Importazioni grandi e memoria.** Un'importazione fino a 20.000 soluzioni è qualificata con 768 MiB di memoria disponibili al server. Con meno di circa 700 MiB l'importazione di file molto grandi non è garantita: il gioco la rifiuta prima di iniziare il lavoro, senza modificare i dati.
 
 ### Da 2.0.0-rc.1 a 2.0.0-rc.2
 
@@ -200,6 +220,10 @@ Se il sistema operativo impedisce di elencare le interfacce di rete, l’avvio p
 
 ## Catalogo italiano V4
 
-La 2.0.0-rc.2 distribuisce tre file in `examples/phrases/it`. L’archivio personale in data ha precedenza. Anche un archivio gestito e svuotato intenzionalmente può restare vuoto. Aggiornare i sorgenti non aggiorna automaticamente le frasi personali. Dopo il backup puoi anche importare i singoli file JSON per livello. Controlla ogni anteprima e mantieni le frasi personalizzate.
+La 2.3.0-rc.1 distribuisce tre file di esempio in `examples/phrases/it`. L’archivio personale in data ha precedenza. Anche un archivio gestito e svuotato intenzionalmente può restare vuoto. Aggiornare i sorgenti non aggiorna automaticamente le frasi personali. Dopo il backup puoi anche importare i singoli file JSON per livello. Controlla ogni anteprima e mantieni le frasi personalizzate. Dalla 2.3.0-rc.1 i cataloghi ufficiali (cinque lingue Classico e Junior) sono sempre disponibili sopra l'archivio personale, anche quando questo contiene file propri: un catalogo ufficiale si può disattivare dall'editor (Contenuti → Cataloghi), le frasi personali e le modifiche restano invariate.
 
-A server fermo conserva una copia completa dei dati e prova su una copia separata. Esporta da Contenuti. Dal checkout di sviluppo con dipendenze installate esegui `npm run content:bundle` e porta `dist/content/scattafrase-content.it.json` in Import/Export. Usa l’anteprima: su un'installazione vuota il catalogo integra 3.000 frasi, su un archivio con frasi proprie compaiono i conflitti con gli ID del catalogo. Mantieni i record esistenti in presenza di modifiche locali. Sostituisci solo se tutti i conflitti sono stati verificati. Non forzare gli ID ritirati. Dopo il riavvio confronta export, ruote, note e ordine degli indizi. Il bundle contiene solo frasi. Un file di import può pesare al massimo **4 MB** (il catalogo completo, circa 2,6 MB, rientra): oltre, l'editor risponde «File troppo grande: il limite per un import è 4 MB» (HTTP 413, codice `IMPORT_TOO_LARGE`); le altre richieste dell'editor hanno un limite di 64 KB (`PAYLOAD_TOO_LARGE`). Dopo 5 password sbagliate l'editor concede un nuovo tentativo ogni 30 secondi per indirizzo e indica l'attesa reale («riprova tra N secondi», intestazione `Retry-After`).
+A server fermo conserva una copia completa dei dati e prova su una copia separata. Esporta da Contenuti. Dal checkout di sviluppo con dipendenze installate esegui `npm run content:bundle` e porta `dist/content/scattafrase-content.it.json` in Import/Export. Usa l’anteprima: su un'installazione vuota il catalogo italiano integra 3.000 frasi, su un archivio con frasi proprie compaiono i conflitti con gli ID del catalogo. Mantieni i record esistenti in presenza di modifiche locali. Sostituisci solo se tutti i conflitti sono stati verificati. Non forzare gli ID ritirati. Dopo il riavvio confronta export, ruote, note e ordine degli indizi. Il bundle contiene solo frasi. Un file di import può pesare al massimo **4 MB** (il catalogo completo, circa 2,6 MB, rientra): oltre, l'editor risponde «File troppo grande: il limite per un import è 4 MB» (HTTP 413, codice `IMPORT_TOO_LARGE`); le altre richieste dell'editor hanno un limite di 64 KB (`PAYLOAD_TOO_LARGE`). Dopo 5 password sbagliate l'editor concede un nuovo tentativo ogni 30 secondi per indirizzo e indica l'attesa reale («riprova tra N secondi», intestazione `Retry-After`).
+
+### Da 2.0.0-rc.2 a 2.3.0-rc.1: cataloghi ufficiali
+
+Al primo avvio della 2.3.0-rc.1 i cinque cataloghi Classico ufficiali (italiano, inglese, spagnolo, francese, tedesco) sono attivi anche se la cartella dati contiene già frasi tue, scritte a mano o con l'editor. L'aggiornamento non modifica né cancella nulla: frasi personali, modifiche, frasi disattivate o eliminate, identificativi, cronologia delle partite e preferenze restano come sono, e un secondo avvio dà lo stesso risultato. Le tue frasi senza classificazione restano nel pubblico Classico. Junior e Famiglia si usano solo se li scegli esplicitamente nel setup della partita. Se non vuoi un catalogo ufficiale, disattivalo da Contenuti → Cataloghi: resta disattivato anche negli aggiornamenti successivi.

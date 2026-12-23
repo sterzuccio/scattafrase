@@ -10,7 +10,7 @@ An offline multiplayer word game for TV, computers and smartphones, played on yo
 
 [![Release](https://img.shields.io/github/v/release/sterzuccio/scattafrase?include_prereleases&sort=semver&label=release)](https://github.com/sterzuccio/scattafrase/releases) [![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Licence: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-blue)](../../LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
 
-> **Release candidate 2.0.0-rc.2** — [download the pre-release](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2). It is not the stable version yet.
+> **Pre-release for testing.** The release published today is [2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2) (source package only). This version of the repository is **2.3.0-rc.1**, in preparation: it is not the stable version.
 
 ScattaFrase is an independent project with its own design. It is not affiliated with, sponsored or endorsed by any TV show, broadcaster or trademark owner. The name stays Italian in every language.
 
@@ -25,6 +25,7 @@ ScattaFrase is an independent project with its own design. It is not affiliated 
 - Six game modes, interface in five languages (Italian, English, French, Spanish, German) and synthesised sound effects that work offline.
 - The server owns the game state: wheel, letters and scores never depend on the phones, and the solution reaches Board and players only once it has been solved.
 - Persistent games and sessions: reload a page or restart the server and the same player rejoins.
+- **Offline catalogs**: Classic in five languages, Junior and Family in Italian, Custom for your own phrases (7,300 phrases and 29,200 hints).
 - **Content** editor for phrases, hints and wheels, with import, export, backup and restore.
 - Data kept apart from the application, full backup, upgrade and rollback, optional systemd service on Linux.
 
@@ -60,16 +61,27 @@ Real screenshots with sample data (Italian interface).
 
 ## Download
 
-**The second public release candidate is available: [ScattaFrase 2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2)** (a pre-release, not the stable version yet).
+**Which download to choose** (version **2.3.0-rc.1**). The TV and the phones only use a browser: the choice is about the computer that acts as the server.
 
-- Official package: [`scattafrase-2.0.0-rc.2.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.2/scattafrase-2.0.0-rc.2.tar.gz) and [`SHA256SUMS`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.2/SHA256SUMS). It is a source package installed with the included scripts, not an executable installer.
+| You have… | File | Node.js needed? |
+|---|---|---|
+| A Mac with an Apple chip (macOS 14 or later) | `scattafrase-2.3.0-rc.1-macos-arm64.dmg` / `.zip` | No |
+| A 64-bit Windows PC | `scattafrase-2.3.0-rc.1-windows-x64.zip` | No |
+| A 64-bit Linux PC | `scattafrase-2.3.0-rc.1-linux-x64.tar.gz` | No |
+| A NAS, mini PC or computer with Docker (Intel/AMD) | `scattafrase-2.3.0-rc.1-docker-amd64.tar.gz` | No (Docker needed) |
+| A 64-bit Raspberry Pi 4/5 or an ARM NAS with Docker | `scattafrase-2.3.0-rc.1-docker-arm64.tar.gz` | No (Docker needed) |
+| Comfort with the terminal | `scattafrase-2.3.0-rc.1.tar.gz` | Yes, Node.js 24 LTS |
+
+- **What is really available.** The 2.3.0-rc.1 files appear on the [releases page](https://github.com/sterzuccio/scattafrase/releases) only after publication, and only the ones that passed qualification: the list attached to the release is authoritative. Until it is published, the available release is [2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2), which contains the source package only.
+- The portable packages and the Docker images are **experimental**; the macOS and Windows packages are **not signed and not notarized** and the system shows a warning the first time. Instructions, checksum check and warnings: [downloads guide](DOWNLOADS.md).
 - GitHub's automatic "Source code" downloads contain the whole repository and are **not** the official package.
 - Verify: `sha256sum --check --ignore-missing SHA256SUMS` (macOS: `shasum -a 256 --check --ignore-missing SHA256SUMS`).
-- Install: extract the archive, then `./bootstrap/install.sh` and `./bootstrap/start.sh` (see [Installation](#installation)).
 
-This is a release candidate: please report problems and suggestions through the [issue forms](https://github.com/sterzuccio/scattafrase/issues/new/choose).
+The source package instructions are in the next section. This is a pre-release for testing: please report problems and suggestions through the [issue forms](https://github.com/sterzuccio/scattafrase/issues/new/choose).
 
 ## Installation
+
+This section covers the **source package** (it needs Node.js). For the macOS app, the Windows and Linux packages and Docker, which need no Node.js, see the [downloads guide](DOWNLOADS.md).
 
 Install the game **only on the computer that will act as the server**: the TV and the phones only need a browser.
 
@@ -119,7 +131,14 @@ On the server computer you can use `localhost`; other devices need the local net
 
 ## Available catalogue
 
-The bundled catalogue is **Italian only**: 3,000 phrases with four hints each, in 30 categories and three difficulty levels. The **Content** page lets you add your own phrases and wheels, including in other languages; the Italian catalogue is the only one distributed. Information and rights scope: [catalogue](https://github.com/sterzuccio/scattafrase/blob/main/docs/content/README.md).
+7,300 phrases and 29,200 hints (four per phrase), all included and available offline:
+
+- **Classic**: 5,800 phrases in five languages (Italian 3,000, English 1,000, Spanish, French and German 600 each).
+- **Junior**: 1,500 phrases, **Italian only**, in three age bands.
+- **Family**: 1,301 suitable Italian phrases (selected from Junior), with the Birthday preset.
+- **Custom**: only the content you create or import.
+
+The **interface language** (five languages) is independent of the **phrase language**; Junior and Family are Italian only for now. Information and rights scope: [catalogue](https://github.com/sterzuccio/scattafrase/blob/main/docs/content/README.md).
 
 ## Documentation
 
@@ -133,20 +152,21 @@ Documentation is available in five languages.
 | Español | [README](../es/README.md) | [INSTALL](../es/INSTALL.md) | [OPERATIONS](../es/OPERATIONS.md) | [USER_GUIDE](../es/USER_GUIDE.md) |
 | Deutsch | [README](../de/README.md) | [INSTALL](../de/INSTALL.md) | [OPERATIONS](../de/OPERATIONS.md) | [USER_GUIDE](../de/USER_GUIDE.md) |
 
-Other documents: [Dependencies](../DEPENDENCIES.md) · [Third-party licenses](../THIRD_PARTY_LICENSES.md) · [Changelog](../../CHANGELOG.md).
+Other documents: [Which download to choose](DOWNLOADS.md) · [Dependencies](../DEPENDENCIES.md) · [Third-party licenses](../THIRD_PARTY_LICENSES.md) · [Changelog](../../CHANGELOG.md).
 
 ## Platforms and known limits
 
-| Platform | Status |
-|---|---|
-| macOS on Apple Silicon (arm64) | verified in execution |
-| Linux x64 (container) | verified in execution |
-| Raspberry Pi 4 and 5 with 64-bit Raspberry Pi OS | supported on paper, **not yet validated** on physical hardware |
-| Native Windows 10/11 | `.cmd` and PowerShell scripts run on a hosted Windows Server runner, **not on a Windows 10/11 desktop or a physical network**; `--no-check` is no longer needed from 2.0.0-rc.2 (2.0.0-rc.1 required it) |
-| macOS on Intel | **not yet validated** |
-| 32-bit Raspberry Pi OS, armv7, Pi 3 or earlier | not supported |
+| Platform | How | Test status |
+|---|---|---|
+| macOS Apple Silicon | app (DMG or ZIP) | automated tests; not signed or notarized; not tried on other physical Macs |
+| Windows 10/11 x64 | portable ZIP, or source package | native test on a hosted Windows Server runner; not signed; **not on a physical Windows 10/11 PC** |
+| Linux x64 | portable tar.gz, or source package | tested on a hosted Ubuntu runner; not on a physical Linux PC |
+| Docker amd64 and arm64 | archive loaded locally, no registry | loaded and tested in a container; not on real NAS devices |
+| Raspberry Pi 4 and 5 (64-bit) | Docker arm64, or source package | **not tested on physical hardware** |
+| macOS on Intel | source package | **not yet validated** on a physical Mac |
+| 32-bit Raspberry Pi OS, armv7, Pi 3 or earlier | — | not supported |
 
-A full evening on a real TV and real phones has not yet been validated. Reports from people trying these setups are welcome. No installers or Docker images are available.
+A file is available only if it is in the list attached to the release. A full evening on a real TV and real phones has not yet been validated: reports from people trying these setups are welcome. Large imports: up to 20,000 solutions with 768 MiB of memory for the server; with less than about 700 MiB very large files are not guaranteed (the game refuses them before starting).
 
 ## Reports and suggestions
 

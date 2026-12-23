@@ -4,7 +4,27 @@
 
 [Überblick](README.md) · [Installation](INSTALL.md) · [Datensicherung und Updates](OPERATIONS.md) · [Italienische Projektseite](../../README.md)
 
-Version **2.0.0-rc.2**
+Version **2.3.0-rc.1**
+
+## Der einfachste Einstieg
+
+Wähle die Zeile für den Computer, der als Server dient. Fernseher und Handys installieren nichts: Sie öffnen im Browser eine Seite, im selben WLAN oder Kabelnetz. Die Pakete für Desktop (macOS, Windows, Linux) und Docker sind experimentell: Welche Datei du lädst und wie du sie öffnest, steht in [DOWNLOADS.md](DOWNLOADS.md).
+
+- **Mac mit Apple-Chip**: Die `.dmg`-Datei öffnen, ScattaFrase in „Programme“ ziehen und starten. Meldet macOS, den Entwickler nicht prüfen zu können, öffne *Systemeinstellungen → Datenschutz & Sicherheit* und wähle **Dennoch öffnen**. Erlaube eingehende Verbindungen, sonst kommen die Handys nicht hinein.
+- **Windows 64 Bit**: Den ZIP-Ordner entpacken und `ScattaFrase.exe` öffnen. Erscheint „Der Computer wurde durch Windows geschützt“, wähle *Weitere Informationen → Trotzdem ausführen*. In der Firewall-Abfrage den Zugriff im privaten Netzwerk erlauben.
+- **Linux 64 Bit**: Das Archiv entpacken und `ScattaFrase` (oder `ScattaFrase.desktop`) starten. Im Browser öffnet sich ein Bedienfeld.
+- **NAS, Mini-PC oder Raspberry Pi 4/5**: Docker verwenden (die Schritt-für-Schritt-Anleitung liegt dem Docker-Paket bei).
+- **Quellpaket** (braucht Node.js 24): siehe [INSTALL.md](INSTALL.md).
+
+**Der einfachste Ablauf zum Ausprobieren mit Fernseher und Handys**
+
+1. Computer, Fernseher und Handys mit demselben Netzwerk verbinden.
+2. ScattaFrase starten und **Neues Spiel** drücken: Die Spielleitung öffnet sich im Browser.
+3. **Tafel öffnen** drücken und das Fenster auf den Fernseher ziehen (oder die Adresse der Tafel im Browser des Fernsehers öffnen).
+4. Jede Mitspielerin und jeder Mitspieler scannt den QR-Code mit dem Handy und gibt einen Namen ein.
+5. Publikum, Sprache und Modus wählen, dann **SPIEL STARTEN** drücken.
+
+Den Browser zu schließen beendet das Spiel nicht: Zum Beenden **ScattaFrase beenden** verwenden (oder Strg+C im Terminal).
 
 ## Die erste Runde
 
@@ -21,7 +41,7 @@ Stelle die **Sprache der Oberfläche** in jedem Browser einzeln ein. Wenn lokale
 
 Wähle unter **Sprachen der Rätsel** die Option **Sprache hinzufügen**, um Quellen zu kombinieren. Beim Zeitspiel zeigen Tafel und Smartphones die erste Sprache erst beim Start der Uhr. Auch nach dem Überspringen kann die Sprache wechseln.
 
-Die mitgelieferten Beispiele sind italienisch. Für ein englisches Spiel musst du unter **Inhalte** erst englische Rätsel anlegen oder importieren. Bei italienischer Oberfläche öffnest du **Lingue delle frasi**.
+Die offiziellen Kataloge in Italienisch, Englisch, Spanisch, Französisch und Deutsch sind enthalten: Du legst nur eigene Rätsel an oder importierst sie. Bei italienischer Oberfläche öffnest du **Lingue delle frasi**.
 
 | Ziel | Auswahl |
 |---|---|
@@ -145,10 +165,48 @@ Zu Installation, Start, belegtem Port und Datenordner siehe [INSTALL.md](INSTALL
 
 **Spielleitung (Host)**: wer das Spiel leitet; sieht die Lösung und bewertet Antworten. **Board**: die schreibgeschützte Anzeige auf dem Fernseher. **Spieler (Player)**: wer vom eigenen Smartphone aus spielt. **Server**: der Computer oder Raspberry Pi, auf dem ScattaFrase läuft. **Lobby**: die Phase vor dem Start, in der Spieler beitreten. **Spielcode**: die 6 Zeichen, die mit dem QR-Code angezeigt werden. **Runde**: ein Satz in einem Modus. **Datenordner**: der Serverordner mit Spielen, Inhalten, Einstellungen und Sicherungen.
 
+## Zielgruppe, Kataloge und eigene Inhalte
+
+Vor dem Spiel wählst du die **Zielgruppe**:
+
+- **Klassik**: offizielle Kataloge auf Italienisch, Englisch, Spanisch, Französisch und Deutsch (5.800 Lösungen), offline ab dem ersten Start. Wähle eine oder mehrere Sprachen, mehrere Kategorien und mehrere Schwierigkeitsgrade pro Sprache.
+- **Junior**: 1.500 italienische Lösungen für Kinder und Jugendliche. Wähle eine Stufe: Kleine (6–8 Jahre), Junior (9–11), Jugendliche (12–14) oder Alle. Die Stufen sind Richtwerte. Das Spiel fragt nie nach Alter, Namen oder anderen Daten von Kindern.
+- **Familie**: die 1.301 Junior-Karten, die sich für Erwachsene und Kinder gemeinsam eignen, plus eigene Inhalte, die ausdrücklich als Familie eingestuft sind. Die Vorlage **Geburtstag** bereitet einen fertigen, anpassbaren Spielabend vor.
+- **Eigene**: nur Inhalte, die du erstellt oder importiert hast.
+
+Junior und Familie gibt es vorerst nur auf Italienisch, unabhängig von der Sprache der Oberfläche. Das gilt auch für eigene Rätsel: Im Editor kann ein Rätsel in einer anderen Sprache nicht als Junior oder Familie eingestuft werden, und ein Junior-Rätsel kann seine Sprache nicht ändern, solange es Junior bleibt. Ist ein gespeichertes Rätsel als Junior eingestuft, aber nicht italienisch, zeigt der Editor das an: Es bleibt erhalten und ist unter Eigene spielbar, erscheint aber nie in Junior oder Familie. Das Spiel zeigt nach jedem Filter, wie viele Rätsel noch nutzbar sind. Ist eine **Zeitspiel**-Länge (5, 10, 15 oder 20 Rätsel) nicht möglich, wird sie mit Begründung und Vorschlägen deaktiviert: Die Einstellungen ändern sich nie von selbst.
+
+Im Editor zeigt jedes Rätsel, ob es **offiziell**, **geändert** oder **eigen** ist. Du kannst ein offizielles Rätsel bearbeiten (deine Fassung bleibt bei Updates erhalten), die offizielle Fassung wiederherstellen, ein Rätsel aus- und wieder einblenden, einen ganzen Katalog abschalten und eigene Inhalte einer Zielgruppe zuordnen. Nicht eingestufte eigene Inhalte bleiben in Klassik und erscheinen nie in Junior oder Familie. Zum Importieren wählst du eine einzige Datei (bis zu 20.000 Lösungen): Das Spiel zeigt eine Vorschau, legt eine Sicherung an und übernimmt alles mit einer Bestätigung – oder gar nichts.
+
+## Von einer früheren Version aktualisieren
+
+Deine Daten (Spiele, Rätsel, Änderungen, ausgeblendete Rätsel, Verlauf) liegen in einem eigenen Ordner außerhalb des Spiels: Das Spiel zu ersetzen berührt sie nicht. Mache vor dem Aktualisieren eine Sicherung (siehe unten). Öffnet die neue Version dieselben Daten, auch solche aus 2.0.0-rc.2, legt das Spiel selbst eine Sicherheitskopie an, passt die Daten an und behält Rätsel, ausgeblendete Rätsel, Verlauf und Anpassungen. Schlägt die Anpassung fehl, bleiben die Daten, wie sie waren. Eine ältere Version öffnet keine neueren Daten: Das Spiel stoppt mit einer Meldung und ändert nichts.
+
+## Sicherung und Wiederherstellung für alle
+
+- **Mac-App**: **Mehr…** drücken, dann **Sicherung erstellen**; **Daten verwalten…** zeigt die Kopien. **Windows und Linux**: Das Bedienfeld hat einen Sicherungsbereich (erstellen, prüfen, wiederherstellen). **Docker und Quellpaket**: Befehle in [OPERATIONS.md](OPERATIONS.md).
+- Kopiere eine Sicherung **immer zusammen mit ihrer `.sha256`-Datei**, auf einen USB-Stick oder einen anderen Computer.
+- Wiederhergestellt wird bei gestopptem Spiel. Vorher speichert die Wiederherstellung den aktuellen Stand als Sicherheitskopie.
+- Der **Inhalte**-Editor legt zusätzlich automatische Sicherungen nur von Rätseln und Rädern an.
+
+## Was geprüft wurde und was nicht
+
+- **Automatisch getestet**: die offiziellen Kataloge (5.800 Klassik-Lösungen und 1.500 Junior, davon 1.301 Familie) in allen sechs Modi, mit der Oberfläche in den fünf Sprachen; der Alles-oder-nichts-Import; Sicherung und Wiederherstellung; die Aktualisierung von Daten aus 2.0.0-rc.2.
+- **In Emulation oder im Container getestet**: Windows (mit Wine), Linux und Docker.
+- **Noch nicht auf echten Geräten getestet**: Windows und Linux auf physischen PCs, Docker auf einem NAS und Raspberry Pi, die App auf anderen Macs, VoiceOver und andere Screenreader, Safari auf iPhone und iPad. Bis dahin gelten diese Kombinationen als experimentell.
+- Die Apps haben keine kostenpflichtige Signatur: Das Betriebssystem kann beim ersten Start nach Erlaubnis fragen (siehe oben).
+
+## Wenn bei der Installation etwas schiefgeht
+
+- **Die Handys kommen nicht hinein**: Sie müssen im selben Netzwerk wie der Computer sein (nicht Mobilfunk, kein Gastnetz, das Geräte trennt). Erlaube die eingehende Verbindung, falls das System fragt, und schalte VPNs aus.
+- **Der QR-Code zeigt eine falsche Adresse**: Wähle im Menü **Netzwerk** der App oder des Bedienfelds das richtige Netz und öffne die Tafel neu.
+- **Das System blockiert die App** (macOS oder Windows): Das ist erwartet, da es keine kostenpflichtige Signatur gibt; oben steht, wie du sie erlaubst.
+- **„Port belegt“** oder andere Startfehler: [INSTALL.md](INSTALL.md).
+
 ## Wie viele Spielende?
 
 ScattaFrase begrenzt die Zahl der Spielenden nicht. Getestet wurden 2 bis 32 Spielende auf demselben Computer (sowie ein durchgehendes 30-Minuten-Spiel mit 16 Spielenden ohne Verluste oder Verlangsamung): der Server kommt problemlos zurecht.
 
-Die praktische Grenze ist die Tafel: auf einem Full-HD-Fernseher bleiben Namen bis **16 Spielende** lesbar (empfohlen); von 17 bis 20 werden Namen gekürzt, darüber ist die Tafel nicht mehr lesbar (auf 4K-Bildschirmen etwa 20).
+Die praktische Grenze ist die Tafel: auf einem Full-HD-Fernseher bleiben Namen bis **16 Spielende** lesbar (empfohlen); von 17 bis 20 stehen die Spielerkarten in drei Reihen und das Rätsel wird kleiner, darüber ist die Tafel nicht mehr lesbar (auf 4K-Bildschirmen etwa 20).
 
 Für den Beitritt gilt ein Limit pro Netzwerkadresse: 40 auf einmal, danach 1 pro Sekunde. Telefone hinter demselben Router oder Repeater zählen als eine Adresse, eine große Gruppe muss daher einige Sekunden warten. Die Tests liefen auf dem Computer selbst, nicht mit echten Telefonen im WLAN: ein schwaches oder überfülltes Netz kann Telefone ausbremsen, auch wenn der Server frei ist.

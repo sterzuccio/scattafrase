@@ -245,7 +245,7 @@ const roundLabel = computed(() => {
       </p>
     </div>
 
-    <section class="round-players" :aria-label="$t('boardView.scores')">
+    <section class="round-players" :class="{ crowded: displayed.players.length > 8 }" :aria-label="$t('boardView.scores')">
       <GamePlayerScoreCard
         v-for="(player, index) in displayed.players"
         :key="player.username"
@@ -601,6 +601,16 @@ const roundLabel = computed(() => {
 .round-player {
   flex: 1 1 0;
   max-width: 21cqw;
+}
+/* From 9 players the cards wrap into rows of eight (names stay readable on a TV instead of shrinking to one letter). */
+.round-players.crowded {
+  flex-wrap: wrap;
+  row-gap: 0.9cqw;
+  font-size: 1.2cqw;
+}
+.round-players.crowded .round-player {
+  flex: 0 1 calc((100% - 7 * 1.2cqw) / 8);
+  max-width: none;
 }
 
 .round-connection {

@@ -1,6 +1,13 @@
 import { z } from 'zod'
+import { OFFICIAL_CATALOG_IDS, PersonalClassificationSchema } from '../../../shared/content/catalog.ts'
 import {
   EDITOR_ERROR_MESSAGES,
+  EditorChangesSchema,
+  EditorQuerySchema,
+  IMPORT_ID_PATTERN,
+  ImportPartSchema,
+  ImportPolicySchema,
+  ImportStartSchema,
   PhraseDraftSchema,
   WheelDraftSchema,
   type EditorAccess,
@@ -60,11 +67,14 @@ export type EditorRuntime = {
 
 export const EDITOR_BODY_LIMIT_BYTES = 64 * 1024
 export const EDITOR_IMPORT_BODY_LIMIT_BYTES = 4 * 1024 * 1024
+/** One part of a chunked import: 1 MiB of file bytes in base64 plus the envelope. */
+export const EDITOR_IMPORT_PART_BODY_LIMIT_BYTES = 1536 * 1024
 
 const id = z.string().min(1).max(200)
 const revision = z.string().min(1).max(64)
 const segment = z.string().min(1).max(64)
 const confirm = z.literal(true)
+const importId = z.string().regex(IMPORT_ID_PATTERN)
 
 type Route = {
   method: 'GET' | 'POST'
@@ -148,16 +158,29 @@ const ROUTES: Record<string, Route> = {
     }
   },
   content: { method: 'GET', bodyLimit: 0, run: (runtime) => ok(runtime.service.view()) },
+  'content/query': {
+    method: 'POST',
+    bodyLimit: EDITOR_BODY_LIMIT_BYTES,
+    schema: EditorQuerySchema,
+    run: (runtime, _request, body: Parameters<ContentEditor['view']>[0]) => ok(runtime.service.view(body))
+  },
+  /** Changes since the version the page holds (after a refused stale write, an import, another tab); the whole view when unknown. */
+  'content/changes': {
+    method: 'POST',
+    bodyLimit: EDITOR_BODY_LIMIT_BYTES,
+    schema: EditorChangesSchema,
+    run: (runtime, _request, body: { since: string }) => ok(runtime.service.changes(body.since))
+  },
   'phrases/create': {
     method: 'POST',
     bodyLimit: EDITOR_BODY_LIMIT_BYTES,
-    schema: z.strictObject({ language: segment, difficulty: segment, revision: revision.nullable(), phrase: PhraseDraftSchema }),
+    schema: z.strictObject({ language: segment, difficulty: segment, revision: revision.nullable(), phrase: PhraseDraftSchema, classification: PersonalClassificationSchema.optional() }),
     run: (runtime, _request, body: Parameters<ContentEditor['createPhrase']>[0], actor) => ok(runtime.service.createPhrase(body, actor))
   },
   'phrases/update': {
     method: 'POST',
     bodyLimit: EDITOR_BODY_LIMIT_BYTES,
-    schema: z.strictObject({ id, revision, language: segment, difficulty: segment, targetRevision: revision.nullable(), phrase: PhraseDraftSchema }),
+    schema: z.strictObject({ id, revision, language: segment, difficulty: segment, targetRevision: revision.nullable(), phrase: PhraseDraftSchema, classification: PersonalClassificationSchema.optional() }),
     run: (runtime, _request, body: Parameters<ContentEditor['updatePhrase']>[0], actor) => ok(runtime.service.updatePhrase(body, actor))
   },
   'phrases/delete': {
@@ -166,6 +189,31 @@ const ROUTES: Record<string, Route> = {
     confirm: true,
     schema: z.strictObject({ id, revision, confirm }),
     run: (runtime, _request, body: { id: string; revision: string }, actor) => ok(runtime.service.deletePhrase({ id: body.id, revision: body.revision }, actor))
+  },
+  'phrases/restore-official': {
+    method: 'POST',
+    bodyLimit: EDITOR_BODY_LIMIT_BYTES,
+    confirm: true,
+    schema: z.strictObject({ id, revision, confirm }),
+    run: (runtime, _request, body: { id: string; revision: string }, actor) => ok(runtime.service.restoreOfficial({ id: body.id, revision: body.revision }, actor))
+  },
+  'phrases/classify': {
+    method: 'POST',
+    bodyLimit: EDITOR_BODY_LIMIT_BYTES,
+    schema: z.strictObject({ id, revision, classification: PersonalClassificationSchema }),
+    run: (runtime, _request, body: Parameters<ContentEditor['classifyPhrase']>[0], actor) => ok(runtime.service.classifyPhrase(body, actor))
+  },
+  'phrases/keep-personal': {
+    method: 'POST',
+    bodyLimit: EDITOR_BODY_LIMIT_BYTES,
+    schema: z.strictObject({ id, revision }),
+    run: (runtime, _request, body: { id: string; revision: string }, actor) => ok(runtime.service.keepAsPersonal(body, actor))
+  },
+  'catalogs/toggle': {
+    method: 'POST',
+    bodyLimit: EDITOR_BODY_LIMIT_BYTES,
+    schema: z.strictObject({ catalog: z.enum(OFFICIAL_CATALOG_IDS), enabled: z.boolean(), revision }),
+    run: (runtime, _request, body: Parameters<ContentEditor['toggleCatalog']>[0], actor) => ok(runtime.service.toggleCatalog(body, actor))
   },
   'wheels/create': {
     method: 'POST',
@@ -192,13 +240,61 @@ const ROUTES: Record<string, Route> = {
     schema: z.strictObject({ source: z.unknown(), language: segment.optional(), difficulty: segment.optional() }),
     run: (runtime, _request, body: { source: unknown; language?: string; difficulty?: string }) => ok(runtime.service.previewImport(body))
   },
+  /** Single-request commit (`source`, body ≤ 4 MiB) or chunked commit (`importId`, the content contract). */
   'import/commit': {
     method: 'POST',
     bodyLimit: EDITOR_IMPORT_BODY_LIMIT_BYTES,
     confirm: true,
-    schema: z.strictObject({ source: z.unknown(), language: segment.optional(), difficulty: segment.optional(), strategy: z.enum(['replace', 'keep']), revision, confirm }),
-    run: (runtime, _request, body: { source: unknown; language?: string; difficulty?: string; strategy: 'replace' | 'keep'; revision: string }, actor) =>
-      ok(runtime.service.commitImport({ source: body.source, language: body.language, difficulty: body.difficulty, strategy: body.strategy, revision: body.revision }, actor))
+    schema: z.union([
+      z.strictObject({ importId, policy: ImportPolicySchema, confirm }),
+      z.strictObject({ source: z.unknown(), language: segment.optional(), difficulty: segment.optional(), strategy: z.enum(['replace', 'keep']), revision, confirm })
+    ]),
+    run: (
+      runtime,
+      _request,
+      body: { importId: string; policy: 'keep' | 'replace' } | { source: unknown; language?: string; difficulty?: string; strategy: 'replace' | 'keep'; revision: string },
+      actor
+    ) =>
+      'importId' in body
+        ? ok(runtime.service.importCommit({ importId: body.importId, policy: body.policy }, actor))
+        : ok(runtime.service.commitImport({ source: body.source, language: body.language, difficulty: body.difficulty, strategy: body.strategy, revision: body.revision }, actor))
+  },
+  'import/status': { method: 'GET', bodyLimit: 0, run: (runtime) => ok(runtime.service.importStatus()) },
+  'import/start': {
+    method: 'POST',
+    bodyLimit: EDITOR_BODY_LIMIT_BYTES,
+    schema: ImportStartSchema,
+    run: (runtime, _request, body: Parameters<ContentEditor['importStart']>[0]) => ok(runtime.service.importStart(body))
+  },
+  'import/part': {
+    method: 'POST',
+    bodyLimit: EDITOR_IMPORT_PART_BODY_LIMIT_BYTES,
+    schema: ImportPartSchema,
+    run: (runtime, _request, body: Parameters<ContentEditor['importPart']>[0]) => ok(runtime.service.importPart(body))
+  },
+  'import/finish': {
+    method: 'POST',
+    bodyLimit: EDITOR_BODY_LIMIT_BYTES,
+    schema: z.strictObject({ importId }),
+    run: (runtime, _request, body: { importId: string }) => ok(runtime.service.importFinish(body))
+  },
+  'import/cancel': {
+    method: 'POST',
+    bodyLimit: EDITOR_BODY_LIMIT_BYTES,
+    schema: z.strictObject({ importId }),
+    run: (runtime, _request, body: { importId: string }) => ok(runtime.service.importCancel(body))
+  },
+  'export/local': {
+    method: 'GET',
+    bodyLimit: 0,
+    run: (runtime) => {
+      const bundle = runtime.service.exportBundle({ localOnly: true })
+      return {
+        status: 200,
+        body: null,
+        raw: { text: bundle.body, headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': 'attachment; filename="scattafrase-content-local.json"' } }
+      }
+    }
   },
   export: {
     method: 'GET',
@@ -279,6 +375,16 @@ export function runEditorRoute(runtime: EditorRuntime, request: EditorRequest, b
     runtime.logger.error('editor request failed', { route: request.path, error: safeErrorMessage(error) })
     return errorResponse('INTERNAL_ERROR')
   }
+}
+
+/** The `Accept-Encoding` header accepts gzip (`gzip` or `*`, not with q=0). */
+export function acceptsGzip(header: string | undefined): boolean {
+  return (header ?? '').split(',').some((part) => {
+    const [name, ...params] = part.trim().toLowerCase().split(';')
+    if (name !== 'gzip' && name !== '*') return false
+    const q = params.map((param) => param.trim()).find((param) => param.startsWith('q='))
+    return q === undefined || Number(q.slice(2)) > 0
+  })
 }
 
 /** Set-Cookie header value of an editor cookie (HttpOnly, SameSite=Strict, scoped to the editor API). */

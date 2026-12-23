@@ -1,6 +1,6 @@
 # Third-Party Software and Licenses
 
-Status: inventory of the direct dependencies, verified against the package metadata and official project sources; direct versions aligned on 2026-12-19 with the resolved `package-lock.json` (see `docs/DEPENDENCIES.md`). The complete transitive inventory and the SBOM are generated from the lockfile (section "SBOM and full inventory").
+Status: inventory of the direct dependencies, verified against the package metadata and official project sources; direct versions aligned on 2026-12-23 with the resolved `package-lock.json` (see `docs/DEPENDENCIES.md`). The complete transitive inventory and the SBOM are generated from the lockfile (section "SBOM and full inventory").
 
 This file is an inventory, not a substitute for the license texts shipped by each dependency. Third-party software retains its own license. The list must be regenerated/verified as part of release packaging.
 
@@ -11,26 +11,42 @@ This file is an inventory, not a substitute for the license texts shipped by eac
 | `@nuxtjs/i18n` | Nuxt localization | 10.8.0 | MIT | https://www.npmjs.com/package/@nuxtjs/i18n |
 | `vue-i18n` | Translation runtime | 11.5.2 | MIT | https://www.npmjs.com/package/vue-i18n |
 | Vue | UI framework (Nuxt dependency) | 3.5.48 | MIT | https://vuejs.org/ |
-| `@nuxt/ui` | UI component system / Tailwind integration | 4.11.3 | MIT | https://www.npmjs.com/package/@nuxt/ui |
+| `@nuxt/ui` | UI component system / Tailwind integration | 4.13.3 | MIT | https://www.npmjs.com/package/@nuxt/ui |
 | `socket.io` | realtime server | 4.8.4 | MIT | https://www.npmjs.com/package/socket.io |
 | `socket.io-client` | realtime client | 4.8.4 | MIT | https://www.npmjs.com/package/socket.io-client |
 | `engine.io` | realtime engine (Nitro mount) | 6.6.13 | MIT | https://www.npmjs.com/package/engine.io |
-| `@fontsource/rajdhani` | Rajdhani font files (display) | 5.3.0 | OFL-1.1 (font) | https://www.npmjs.com/package/@fontsource/rajdhani |
-| `@fontsource/inter` | Inter font files (UI) | 5.3.0 | OFL-1.1 (font) | https://www.npmjs.com/package/@fontsource/inter |
-| `@iconify-json/lucide` | local icon data for Nuxt UI | 1.2.140 | ISC | https://www.npmjs.com/package/@iconify-json/lucide |
+| `@fontsource/rajdhani` | Rajdhani font files (display) | 5.3.1 | OFL-1.1 (font) | https://www.npmjs.com/package/@fontsource/rajdhani |
+| `@fontsource/inter` | Inter font files (UI) | 5.3.2 | OFL-1.1 (font) | https://www.npmjs.com/package/@fontsource/inter |
+| `@iconify-json/lucide` | local icon data for Nuxt UI | 1.2.167 | ISC | https://www.npmjs.com/package/@iconify-json/lucide |
 | `spin-wheel` | wheel rendering and spin animation (used by `GameWheel.vue`, loaded as a client-side dynamic import) | 5.0.2 | MIT | https://www.npmjs.com/package/spin-wheel |
-| `@lucide/vue` | icons | 1.52.0 | ISC | https://www.npmjs.com/package/@lucide/vue |
-| `qrcode.vue` | QR rendering | 3.11.0 | MIT | https://www.npmjs.com/package/qrcode.vue |
-| `motion-v` | animation library required by `@nuxt/ui` (transitive, not a direct dependency of ScattaFrase) | 2.6.0 | MIT | https://www.npmjs.com/package/motion-v |
+| `@lucide/vue` | icons | 1.94.0 | ISC | https://www.npmjs.com/package/@lucide/vue |
+| `qrcode.vue` | QR rendering | 3.11.1 | MIT | https://www.npmjs.com/package/qrcode.vue |
+| `motion-v` | animation library required by `@nuxt/ui` (transitive, not a direct dependency of ScattaFrase) | 2.14.1 | MIT | https://www.npmjs.com/package/motion-v |
 | Zod | boundary/schema validation | 4.6.7 | MIT | https://www.npmjs.com/package/zod |
-| `better-sqlite3` | SQLite binding | 13.0.3 | MIT | https://www.npmjs.com/package/better-sqlite3 |
+| `better-sqlite3` | SQLite binding | 13.2.0 | MIT | https://www.npmjs.com/package/better-sqlite3 |
 | TypeScript | type system/compiler | 6.0.3 | Apache-2.0 | https://www.npmjs.com/package/typescript |
-| `vue-tsc` | Vue type checking (`nuxt typecheck`) | 3.3.12 | MIT | https://www.npmjs.com/package/vue-tsc |
-| Vitest | unit/integration test runner | 5.0.3 | MIT | https://www.npmjs.com/package/vitest |
-| Playwright / `@playwright/test` | E2E testing | 1.63.0 | Apache-2.0 | https://www.npmjs.com/package/@playwright/test |
+| `vue-tsc` | Vue type checking (`nuxt typecheck`) | 3.4.3 | MIT | https://www.npmjs.com/package/vue-tsc |
+| Vitest | unit/integration test runner | 5.1.2 | MIT | https://www.npmjs.com/package/vitest |
+| Playwright / `@playwright/test` | E2E testing | 1.66.0 | Apache-2.0 | https://www.npmjs.com/package/@playwright/test |
 | `@types/better-sqlite3` | TypeScript definitions | 9.6.0 | MIT | https://www.npmjs.com/package/@types/better-sqlite3 |
-| `@types/node` | TypeScript definitions | 24.x | MIT | https://www.npmjs.com/package/@types/node |
+| `@types/node` | TypeScript definitions | 24.19.5 | MIT | https://www.npmjs.com/package/@types/node |
 
+
+## Desktop packages and Docker images (redistributed third-party software)
+
+The source package contains no third-party binaries. The **desktop packages** (macOS, Windows and Linux) and the **Docker images** of release 2.3.0-rc.1 are different: they redistribute third-party software, so their users and redistributors take on the notice duties below. Nothing here is legal advice, and the licence texts shipped inside each package or image prevail.
+
+| Component | Where | Version | Licence | Notes |
+|---|---|---|---|---|
+| Node.js runtime (official binary from nodejs.org) | embedded in the macOS, Windows and Linux packages (`runtime/`) | 24.21.0 | MIT for the Node.js project; the binary also contains components under their own licences (V8, ICU, OpenSSL, zlib, c-ares, nghttp2, undici, simdjson and others), all listed in the `LICENSE` file of the official Node.js archive | The archive is downloaded from nodejs.org at build time, checked against the SHA-256 pinned in `desktop/runtime-pins.json` and its OpenPGP-signed checksum list. It is redistributed unmodified; the Node.js `LICENSE` file is kept in the package. |
+| Node.js application dependencies | `app/` of the desktop packages and the Docker images | see `docs/sbom/scattafrase.cdx.json` | as in the inventory above | The built server (`.output`) with the runtime packages listed in "Runtime inventory", and a minimal `node_modules` (`better-sqlite3` for the target platform only, and `zod`). |
+| `better-sqlite3` native module and SQLite | desktop packages and Docker images | see lockfile | MIT (binding); SQLite is in the public domain | One prebuilt binary per target platform. |
+| Windows launcher (`ScattaFrase.exe`) | Windows package | built from `desktop/windows/launcher/` | PolyForm Noncommercial 1.0.0 (own code) | Cross-compiled with mingw-w64 and linked statically; the runtime parts of mingw-w64 that end up in the executable are under permissive licences (see the mingw-w64 project). It uses only system DLLs. |
+| macOS launcher | macOS package | built from `desktop/macos/Launcher/` | PolyForm Noncommercial 1.0.0 (own code) | Built with Apple's command line tools and the system frameworks; signed ad hoc only. |
+| Docker base image | Docker images (final stage) | `gcr.io/distroless/nodejs24-debian13`, pinned by digest in `docker/Dockerfile` | Debian packages under their own licences (for example the GNU C library under LGPL-2.1-or-later, the GCC runtime libraries under GPL-3.0-or-later with the GCC Runtime Library Exception, OpenSSL under Apache-2.0, ca-certificates and tzdata); the distroless build files under Apache-2.0 | Contains only Node.js and the minimal system libraries. The licence and copyright files of the Debian packages are in `/usr/share/doc/*/copyright` inside the image. The corresponding source of the Debian packages is available from the Debian project and its source archive (https://www.debian.org/). |
+| Docker build image | build stage only, not in the final image | `node:24.21.0-bookworm-slim`, pinned by digest | Debian and Node.js licences as above | Used to install and build the application; nothing from it except the built application and the native module reaches the final image. |
+
+GPL and LGPL components of the base image are distributed unmodified as separate files of the operating system layer, not linked into ScattaFrase's own code. Anyone who passes the image on must keep the licence files that are in it.
 
 ## Packaging rule
 
@@ -58,17 +74,17 @@ The source release archive (`packaging/release-manifest.json`) contains only the
 
 Notes verified on 2026-12-19:
 - Board audio is synthesised with the Web Audio API (`app/components/board/BoardSound.vue`: oscillators and gain envelopes); the repository contains no audio files and no audio samples. `howler`, `canvas-confetti` and the direct `motion-v` and `@types/howler` dependencies were verified unused (no static or dynamic import, no auto-import, plugin, config, alias, CSS, test or script reference, nothing in the build output) and were removed. `motion-v` stays installed only because `@nuxt/ui` depends on it. `spin-wheel` **is** used.
-- Anyone who redistributes a built `.output/` or a container image takes on the third-party notice duties below; the operator must then include the license texts of the packages involved (they are present in each package directory under `node_modules/`).
+- Anyone who redistributes a built `.output/`, a desktop package or a container image takes on the third-party notice duties below; the operator must then include the license texts of the packages involved (they are present in each package directory under `node_modules/`).
 
 ## Components that needed a specific check
 
 | Component | Version | Finding (tarball and upstream checked 2026-12-19) | Treatment |
 |---|---|---|---|
-| Inter (`@fontsource/inter`) | 5.3.0 | `LICENSE` in the package: SIL OFL 1.1, "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)". Embedded in the `.woff` files (name table): same copyright, license URL https://openfontlicense.org. No Reserved Font Name. Served files: Latin and Latin-ext, weights 400-700, `woff2` + `woff`. | Distributed unmodified from the package. OFL applies to the font files only. The font may not be sold on its own. The license text and copyright must accompany any redistribution of the font files (they do in the npm package; keep them if `.output/` is redistributed). |
-| Rajdhani (`@fontsource/rajdhani`) | 5.3.0 | `LICENSE` in the package: SIL OFL 1.1, "Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com)". Embedded copyright in the `.woff` files matches; license URL http://scripts.sil.org/OFL. No Reserved Font Name. Served: Latin and Latin-ext, weights 600 and 700. | Same as Inter. |
-| Lucide (`@lucide/vue`, `@iconify-json/lucide`) | 1.52.0 / 1.2.140 | ISC, "Copyright (c) 2026 Lucide Icons and Contributors". The `LICENSE` of `@lucide/vue` additionally lists the icons derived from **Feather** (a list that includes `check`, `chevron-*`, `x`, `search`, `info`, `lock`, `download`, `upload`, `monitor`, `smartphone`, `tv`...), which are under the **MIT License, "Copyright (c) 2013-present Cole Bemis"**. `@iconify-json/lucide` declares ISC only (`info.json`), with a link to the upstream LICENSE. | Both texts (ISC and the Feather MIT) must be retained when icons are redistributed. Used icons are compiled into the client bundle served by the operator's own server; the built bundle carries no license comment (checked: no copyright string in `.output`), so the notices of this file and of `NOTICE.md` are the attribution for an operator who redistributes a build. |
+| Inter (`@fontsource/inter`) | 5.3.2 | `LICENSE` in the package: SIL OFL 1.1, "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)". Embedded in the `.woff` files (name table): same copyright, license URL https://openfontlicense.org. No Reserved Font Name. Served files: Latin and Latin-ext, weights 400-700, `woff2` + `woff`. | Distributed unmodified from the package. OFL applies to the font files only. The font may not be sold on its own. The license text and copyright must accompany any redistribution of the font files (they do in the npm package; keep them if `.output/` is redistributed). |
+| Rajdhani (`@fontsource/rajdhani`) | 5.3.1 | `LICENSE` in the package: SIL OFL 1.1, "Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com)". Embedded copyright in the `.woff` files matches; license URL http://scripts.sil.org/OFL. No Reserved Font Name. Served: Latin and Latin-ext, weights 600 and 700. | Same as Inter. |
+| Lucide (`@lucide/vue`, `@iconify-json/lucide`) | 1.94.0 / 1.2.167 | ISC, "Copyright (c) 2026 Lucide Icons and Contributors". The `LICENSE` of `@lucide/vue` additionally lists the icons derived from **Feather** (a list that includes `check`, `chevron-*`, `x`, `search`, `info`, `lock`, `download`, `upload`, `monitor`, `smartphone`, `tv`...), which are under the **MIT License, "Copyright (c) 2013-present Cole Bemis"**. `@iconify-json/lucide` declares ISC only (`info.json`), with a link to the upstream LICENSE. | Both texts (ISC and the Feather MIT) must be retained when icons are redistributed. Used icons are compiled into the client bundle served by the operator's own server; the built bundle carries no license comment (checked: no copyright string in `.output`), so the notices of this file and of `NOTICE.md` are the attribution for an operator who redistributes a build. |
 | `caniuse-lite` | 1.0.30001835 | CC-BY-4.0 (data), `LICENSE` in the package, "Attribution 4.0 International". | Build-time dependency of the browserslist/autoprefixer toolchain; the data is not in the release archive and is not in the server bundle (`.output/server`) or in the client bundle. Attribution (CC-BY-4.0 requires credit to the caniuse.com contributors and the license link) is given here. Not treated as incompatible: attribution is the only condition. |
-| Lightning CSS (`lightningcss` and platform binaries) | 1.32.0 / 1.33.0 | MPL-2.0 (file-level copyleft), `LICENSE` in the package. | Used unmodified, at build time only (Tailwind/Vite CSS pipeline). Not in the release archive, not in `.output/`. MPL-2.0 obligations (source of the MPL files if distributed; they stay under MPL) apply only to whoever redistributes the Lightning CSS binaries, which this project does not. Not incompatible with PolyForm Noncommercial. The 24 `MPL-2.0` entries of the lockfile are Lightning CSS platform packages, one per OS/architecture (optional). |
+| Lightning CSS (`lightningcss` and platform binaries) | 1.32.0 / 1.33.0 | MPL-2.0 (file-level copyleft), `LICENSE` in the package. | Used unmodified, at build time only (Tailwind/Vite CSS pipeline). Not in the release archive, not in `.output/`. MPL-2.0 obligations (source of the MPL files if distributed; they stay under MPL) apply only to whoever redistributes the Lightning CSS binaries, which this project does not. Not incompatible with PolyForm Noncommercial. The 12 `MPL-2.0` entries of the lockfile are Lightning CSS platform packages, one per OS/architecture (optional). |
 | `tosource` | 2.0.0-alpha.3 | No `license` field in `package.json`, but the tarball has a `LICENSE`: a **zlib-style** permissive license, "Copyright (c) 2011 Marcello Bastea-Forte" (no SPDX `license` field; text matches the zlib license: origin not misrepresented, altered versions marked, notice not removed). Transitive: `@nuxtjs/i18n` -> `@rollup/plugin-yaml` -> `tosource`. | Build-time only (YAML locale conversion); not in `.output/`. Classified as permissive (zlib). Missing metadata is a gap of the upstream package, not of the license. |
 | `vaul-vue` | 0.4.1 | No `license` field and **no LICENSE file** in the npm tarball. Upstream repository (github.com/Elliot-Alexander/vaul-vue) has `LICENSE` = MIT, "Copyright (c) 2025 unovue"; the package README states "MIT LICENSE". Transitive: `@nuxt/ui` -> `vaul-vue`. | Not found in the client bundle or in `.output/` as of 2026-12-19 (drawer components unused). Treated as MIT per upstream; the package tarball does not carry the text, so a redistributor must take it from upstream. |
 | `xmlhttprequest-ssl` | 2.1.2 | `package.json` has the legacy `licenses: [{type: MIT}]` array (no SPDX `license` field); the tarball has a `LICENSE`: MIT, "Copyright (c) 2010 passive.ly LLC". Transitive: `socket.io-client` -> `engine.io-client`. | **Runtime** (it is part of the Socket.IO client code and is in `.output/server/node_modules`). MIT: the copyright and permission notice must be kept; recorded here. |
@@ -84,7 +100,7 @@ Packages present in `.output/server/node_modules` after `npm run build` on the f
 
 ## SBOM and full inventory
 
-The SBOM is committed at `docs/sbom/scattafrase.cdx.json` (CycloneDX 1.5, about 0.75 MB, 964 components). It is generated **from `package-lock.json`** by `scripts/sbom/lib.mjs`, so it is deterministic (no timestamps, no absolute paths, same bytes on every platform) and covers the platform-specific optional packages too. Reproduce and verify:
+The SBOM is committed at `docs/sbom/scattafrase.cdx.json` (CycloneDX 1.5, about 0.7 MB, 907 components). It is generated **from `package-lock.json`** by `scripts/sbom/lib.mjs`, so it is deterministic (no timestamps, no absolute paths, same bytes on every platform) and covers the platform-specific optional packages too. Reproduce and verify:
 
 ```
 npm run sbom          # rewrites docs/sbom/scattafrase.cdx.json from package-lock.json
@@ -96,7 +112,7 @@ npm run sbom -- --runtime   # after `npm run build`: packages in .output/server/
 
 Build tools are not separated from runtime in `npm:scope` (`nuxt` and its tooling are production dependencies). The server bundle contents are listed by `npm run sbom -- --runtime` (48 packages) and in the previous section.
 
-Current lockfile: 964 resolved packages, of which 15 development-only and 229 optional (platform binaries). Licence metadata in the lockfile: MIT 835, ISC 46, Apache-2.0 25, MPL-2.0 24 (Lightning CSS binaries), BlueOak-1.0.0 9, BSD-3-Clause 7, BSD-2-Clause 5, CC0-1.0 2, OFL-1.1 2, and single entries of `MIT OR Apache-2.0`, `(MIT OR CC0-1.0)`, `(BSD-3-Clause OR GPL-2.0)`, Python-2.0, CC-BY-4.0 and 0BSD, plus 3 packages without a `license` field (resolved in the table above). Tools: npm and Node only; no extra dependency and no paid service.
+Current lockfile: 907 resolved packages, of which 14 development-only and 206 optional (platform binaries). Licence metadata in the lockfile: MIT 797, ISC 43, Apache-2.0 24, MPL-2.0 12 (Lightning CSS binaries), BlueOak-1.0.0 8, BSD-3-Clause 7, BSD-2-Clause 5, CC0-1.0 2, OFL-1.1 2, and single entries of `MIT OR Apache-2.0`, `(MIT OR CC0-1.0)`, `(BSD-3-Clause OR GPL-2.0)`, Python-2.0, CC-BY-4.0 and 0BSD, plus 1 package whose licence is a zlib-style text without an SPDX field (resolved in the table above). Tools: npm and Node only; no extra dependency and no paid service.
 
 ## Attributions required by the licenses in use
 
@@ -107,5 +123,9 @@ Current lockfile: 964 resolved packages, of which 15 development-only and 229 op
 - xmlhttprequest-ssl: MIT License, Copyright (c) 2010 passive.ly LLC.
 - tosource: zlib-style license, Copyright (c) 2011 Marcello Bastea-Forte.
 - vaul-vue: MIT License, Copyright (c) 2025 unovue (text taken from the upstream repository; not shipped in the npm tarball).
+
+- Node.js runtime embedded in the desktop packages: MIT License, Copyright Node.js contributors, with the third-party licences of its bundled components listed in the `LICENSE` file of the official archive (kept in the package).
+- Docker base image (`gcr.io/distroless/nodejs24-debian13`): licences of the Debian packages it contains, in `/usr/share/doc/*/copyright` inside the image.
+- Official catalogs (`catalogs/`): PolyForm Noncommercial 1.0.0 for the original material, see `NOTICE.md` ("Content scope").
 
 The full text of each license is shipped in the corresponding package. Nothing here is legal advice.

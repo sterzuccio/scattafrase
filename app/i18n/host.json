@@ -321,5 +321,12 @@
   "turnUndo": ["Cambio turno","Turn change","Changement de tour","Cambio de turno","Zugwechsel"],
   "scoreUndo": ["Punteggio di {name}","Score for {name}","Score de {name}","Puntuación de {name}","Punktestand von {name}"],
   "cycleStarted": ["Giro {n} avviato.","Cycle {n} started.","Cycle {n} lancé.","Ciclo {n} iniciado.","Durchgang {n} gestartet."],
-  "none": ["nessuno","none","aucun","ninguno","keine"]
+  "none": ["nessuno","none","aucun","ninguno","keine"],
+  "noticeTitle": ["Novità dopo l'aggiornamento","What's new after the update","Nouveautés après la mise à jour","Novedades tras la actualización","Neu nach dem Update"],
+  "noticeCatalogs": ["Sono disponibili i cataloghi ufficiali di frasi: italiano, inglese, francese, spagnolo e tedesco.","The official phrase catalogs are available: Italian, English, French, Spanish and German.","Les catalogues officiels de phrases sont disponibles : italien, anglais, français, espagnol et allemand.","Están disponibles los catálogos oficiales de frases: italiano, inglés, francés, español y alemán.","Die offiziellen Satzkataloge sind verfügbar: Italienisch, Englisch, Französisch, Spanisch und Deutsch."],
+  "noticeKept": ["Le tue frasi, le modifiche, le esclusioni e lo storico delle partite sono stati conservati.","Your phrases, changes, exclusions and game history have been kept.","Vos phrases, modifications, exclusions et l’historique des parties ont été conservés.","Tus frases, cambios, exclusiones e historial de partidas se han conservado.","Deine Sätze, Änderungen, Ausschlüsse und der Spielverlauf sind erhalten geblieben."],
+  "noticeDisable": ["Per non usare un catalogo, disattivalo in Contenuti → Cataloghi.","To stop using a catalog, turn it off in Content → Catalogs.","Pour ne plus utiliser un catalogue, désactivez-le dans Contenu → Catalogues.","Para dejar de usar un catálogo, desactívalo en Contenido → Catálogos.","Um einen Katalog nicht zu nutzen, schalte ihn unter Inhalte → Kataloge aus."],
+  "noticeJunior": ["Junior e Famiglia si scelgono esplicitamente nella preparazione della partita e sono solo in italiano.","Junior and Family are chosen explicitly when setting up a game and are in Italian only.","Junior et Famille se choisissent explicitement lors de la préparation de la partie et sont uniquement en italien.","Junior y Familia se eligen expresamente al preparar la partida y solo están en italiano.","Junior und Familie wählst du ausdrücklich bei der Spielvorbereitung; sie gibt es nur auf Italienisch."],
+  "noticeOk": ["HO CAPITO","GOT IT","J’AI COMPRIS","ENTENDIDO","VERSTANDEN"],
+  "noticeClose": ["Chiudi l'avviso","Close the notice","Fermer l’avis","Cerrar el aviso","Hinweis schließen"]
 }

@@ -1,5 +1,6 @@
 import { normalizeSpecial } from '../game/languages.ts'
 import { z } from 'zod'
+import { OFFICIAL_CATALOG_IDS, PersonalClassificationSchema, type AgeBand, type Audience, type CatalogId, type OfficialCatalogId, type PersonalClassification, type PhraseOrigin } from './catalog.ts'
 import { BONUS_REGISTRY } from '../game/bonuses.ts'
 import { letterIndexes, normalizePhraseText, phraseFitsBoard } from '../game/phrase.ts'
 import { isCoreSegmentType, isMonetarySegmentType } from '../schemas/content.ts'
@@ -30,13 +31,23 @@ export const EDITOR_LIMITS = {
   wheelNameMax: 60,
   segmentsMax: 64,
   segmentValueMax: 1_000_000,
-  importPhrasesMax: 5_000,
-  importWheelsMax: 200
+  /** Default phrases per import; configurable up to `importPhrasesHardMax`. */
+  importPhrasesMax: 20_000,
+  importPhrasesHardMax: 50_000,
+  /** Hints per import: four per phrase at the configured maximum (80,000 by default). */
+  importHintsPerPhrase: 4,
+  importWheelsMax: 200,
+  /** Chunked import: one file up to 64 MiB, parts of at most 1 MiB. */
+  importFileBytesMax: 64 * 1024 * 1024,
+  importPartBytesMax: 1024 * 1024,
+  /** Minutes an import staging area is kept (incomplete or committed). */
+  importExpiryMinutes: 60
 } as const
 
-/** Version of the export bundle format. */
+/** Version of the export bundle format: v1, or v2 when personal records carry a classification. */
 export const CONTENT_BUNDLE_FORMAT = 'scattafrase-content'
 export const CONTENT_BUNDLE_VERSION = 1
+export const CONTENT_BUNDLE_VERSIONS = [1, 2] as const
 export const CONTENT_BUNDLE_FILE_NAME = 'scattafrase-content.json'
 
 export type FieldIssue = { path: string; message: string }
@@ -272,9 +283,63 @@ export type EditorPhrase = {
   notes: string | null
   /** Why the game does not use this record as it is (empty when it is playable or just disabled). */
   problems: string[]
+  /** 2.1. `official`: shipped record unchanged; `modified`: local customization of an official record; `personal`: user content. */
+  origin: PhraseOrigin
+  catalog: CatalogId
+  audience: Audience
+  ageBand: AgeBand | null
+  familyEligible: boolean
+  /** Explicit classification of a personal record; null for official records and legacy personal records (Classic). */
+  classification: PersonalClassification | null
+  /** The official catalog of the record is enabled (always true for personal content). */
+  catalogEnabled: boolean
+  /** The game can draw it now (enabled record, enabled catalog, no problem, not retired). */
+  playable: boolean
+  /** Customized official record whose shipped version changed since: "Aggiornamento ufficiale disponibile". */
+  updateAvailable: boolean
+  /** Local copy of an official id retired by an edition: never drawn; actions "keep as personal" or delete. */
+  retiredOfficial: boolean
+  /** An official id with a local record: "restore official" removes it. */
+  hasLocalCopy: boolean
 }
 
-export type EditorPhraseFile = { key: string; language: string; difficulty: string; revision: string; phrases: EditorPhrase[] }
+export type EditorPhraseFile = {
+  key: string
+  language: string
+  difficulty: string
+  /** Revision of the data file at this place (`EMPTY_LOCATION_REVISION` when only official records live here). Send it back unchanged. */
+  revision: string
+  phrases: EditorPhrase[]
+}
+
+/** Revision of a place that has official records but no data file yet. */
+export const EMPTY_LOCATION_REVISION = 'official'
+
+/** One official catalog in the editor (toggle and status). */
+export type EditorCatalogView = {
+  id: OfficialCatalogId
+  status: 'ok' | 'rejected' | 'missing'
+  enabled: boolean
+  phrases: number
+  hints: number
+  languages: string[]
+  difficulties: string[]
+  issue: string | null
+}
+
+/** An official record deleted in the editor (hidden, restorable). Never its solution text. */
+export type EditorHiddenOfficial = { id: string; catalog: OfficialCatalogId; language: string; difficulty: string }
+
+/** Server-side filter of the editor view (`POST content/query`); absent = all. */
+export const EditorQuerySchema = z.strictObject({
+  language: z.string().max(64).optional(),
+  catalog: z.enum([...OFFICIAL_CATALOG_IDS, 'personal']).optional(),
+  origin: z.enum(['official', 'modified', 'personal']).optional(),
+  audience: z.enum(['classic', 'junior', 'family']).optional()
+})
+export type EditorQuery = z.infer<typeof EditorQuerySchema>
+
+export { PersonalClassificationSchema }
 
 export type EditorSegment = { id: string; type: string; value: number | null }
 
@@ -293,21 +358,65 @@ export type EditorWheel = {
 export type ContentOriginView = 'data' | 'examples' | 'none'
 
 export type EditorContentView = {
+  /**
+   * Identity of this view for incremental updates: a mutation answers with the changes from the
+   * view the server last sent (`EditorViewDelta.base`), applied only to a copy of that version.
+   */
+  version: string
   /** Revision of the whole managed content (imports and restores). */
   revision: string
   phrases: {
-    /** Where the game reads phrases today. */
+    /** `data`: the data directory holds local records; `examples`: official catalogs only; `none`: nothing. */
     origin: ContentOriginView
-    /** The data directory is the editable source (examples already copied). */
+    /** Legacy flag (examples copied by 1.x/2.0 editors). Official records are never copied any more. */
     managed: boolean
+    /** Every record by place: official, customized, personal (filtered by `content/query`). */
     files: EditorPhraseFile[]
+    /** Official catalogs: status, counts and the local enable toggle. */
+    catalogs: EditorCatalogView[]
+    /** Official records deleted in the editor: restorable with `phrases/restore-official`. */
+    hidden: EditorHiddenOfficial[]
+    counts: { total: number; playable: number; official: number; modified: number; personal: number; classic: number; junior: number; family: number }
+    /** Import limits of this server (chunked import). */
+    importLimits: { phrases: number; hints: number; fileBytes: number; partBytes: number }
   }
   wheels: { origin: ContentOriginView; managed: boolean; items: EditorWheel[] }
   /** Unreadable or invalid files of the editable source (file label and reason; never their content). */
   issues: Array<{ file: string; message: string }>
 }
 
-export type EditorMutationResponse = { content: EditorContentView; id?: string; warnings?: string[] }
+/** One place of the editor view without its records (order, language, difficulty, revision). */
+export type EditorPlace = Omit<EditorPhraseFile, 'phrases'>
+
+/**
+ * Changes between two editor views. Small parts are sent whole (catalogs, counts, wheels,
+ * issues, places); records travel only when they change: removed ids, field patches grouped
+ * by identical change, and whole records inserted at their position (new, moved or reordered).
+ * Applied by `applyEditorDelta` to a copy of the `base` version only.
+ */
+export type EditorViewDelta = {
+  base: string
+  version: string
+  revision: string
+  phrases: Omit<EditorContentView['phrases'], 'files' | 'hidden'> & {
+    places: EditorPlace[]
+    removed: Array<{ key: string; ids: string[] }>
+    patches: Array<{ key: string; ids: string[]; set: Partial<Omit<EditorPhrase, 'id'>> }>
+    inserts: Array<{ key: string; index: number; phrase: EditorPhrase }>
+    /** Present only when the hidden official records changed. */
+    hidden?: EditorHiddenOfficial[]
+  }
+  wheels: EditorContentView['wheels']
+  issues: EditorContentView['issues']
+}
+
+/** Mutations answer with the changes only (never the whole view). */
+export type EditorMutationResponse = { delta: EditorViewDelta; id?: string; warnings?: string[] }
+
+/** `POST content/changes`: changes since the version the page holds. */
+export const EditorChangesSchema = z.strictObject({ since: z.string().min(1).max(128) })
+/** A delta when the server can compute it from `since`, else the whole view. */
+export type EditorChangesResponse = { delta: EditorViewDelta } | { content: EditorContentView }
 
 export type ImportStrategy = 'replace' | 'keep'
 
@@ -324,6 +433,108 @@ export type ImportPreview = {
 }
 
 export type ImportCommitResponse = EditorMutationResponse & { applied: { phrasesAdded: number; phrasesReplaced: number; phrasesKept: number; wheelsAdded: number; wheelsReplaced: number; wheelsKept: number } }
+
+// Chunked import: one user-selected file, sent in parts of at most 1 MiB.
+
+/** `keep`: records already present stay as they are; `replace`: imported versions win. Identical records are never rewritten. */
+export const ImportPolicySchema = z.enum(['keep', 'replace'])
+export type ImportPolicy = z.infer<typeof ImportPolicySchema>
+
+export const IMPORT_ID_PATTERN = /^[0-9a-f]{32}$/
+export const SHA256_PATTERN = /^[0-9a-f]{64}$/
+
+export const ImportStartSchema = z.strictObject({
+  /** Exact size and SHA-256 of the whole file. */
+  bytes: z.number().int().min(1).max(EDITOR_LIMITS.importFileBytesMax),
+  sha256: z.string().regex(SHA256_PATTERN),
+  /** Number of parts (each `importPartBytesMax` except the last). */
+  parts: z.number().int().min(1).max(Math.ceil(EDITOR_LIMITS.importFileBytesMax / EDITOR_LIMITS.importPartBytesMax)),
+  /** Phrase file imports only (a JSON array): target language and difficulty. */
+  language: z.string().max(64).optional(),
+  difficulty: z.string().max(64).optional(),
+  /** Cancels an unfinished import of another tab instead of answering IMPORT_BUSY. */
+  supersede: z.boolean().optional()
+})
+export type ImportStartInput = z.infer<typeof ImportStartSchema>
+
+export const ImportPartSchema = z.strictObject({
+  importId: z.string().regex(IMPORT_ID_PATTERN),
+  /** 0-based, in order; resending a received part with the same digest is accepted (retry). */
+  index: z.number().int().min(0).max(1_000),
+  sha256: z.string().regex(SHA256_PATTERN),
+  /** Base64 of the part bytes. */
+  data: z.string().max(Math.ceil((EDITOR_LIMITS.importPartBytesMax * 4) / 3) + 8)
+})
+export type ImportPartInput = z.infer<typeof ImportPartSchema>
+
+export type ImportCounts = { new: number; changed: number; unchanged: number }
+
+/** Global preview of a chunked import, computed on the whole file before any write. */
+export type ImportAnalysis = {
+  valid: boolean
+  kind: 'bundle' | 'phrase_file' | 'wheel_file' | null
+  /** Bundle version (1 or 2), null for single files. */
+  bundleVersion: number | null
+  errors: FieldIssue[]
+  warnings: FieldIssue[]
+  totals: { phrases: number; hints: number; wheels: number }
+  phrases: ImportCounts & {
+    /** Same solution text as another record of the same language (different id): imported anyway, reported. */
+    duplicates: number
+    /** Changed records that are local customizations or personal content: the policy decides. */
+    conflicts: number
+    /** Ids deleted in the editor: never brought back, skipped. */
+    retired: number
+    /** Ids an edition retired (e.g. V1-R2 English): imported as personal or retired-official records. */
+    retiredOfficial: number
+  }
+  wheels: ImportCounts
+  /** Per catalog and audience the records would join (official ids keep their catalog; other ids are personal). */
+  byCatalog: Array<{ catalog: CatalogId; audience: Audience; new: number; changed: number; unchanged: number }>
+  /**
+   * Personal records already present whose audience, age band or Family flag the file changes, per target
+   * audience. Applied only with the `replace` policy (`keep` never reclassifies an existing record).
+   */
+  reclassified: { total: number; byAudience: Array<{ audience: Audience; count: number }> }
+  /** Tags outside the official registry (allowed for personal content, reported). At most 50. */
+  unknownCategories: string[]
+  /** Content revision the preview was computed on (a later change makes the commit refuse with STALE_REVISION). */
+  revision: string
+}
+
+export type ImportState = 'receiving' | 'ready' | 'invalid' | 'committed' | 'failed'
+
+export type ImportApplied = {
+  phrasesAdded: number
+  phrasesReplaced: number
+  phrasesKept: number
+  phrasesUnchanged: number
+  phrasesSkippedRetired: number
+  classified: number
+  /** Existing personal records reclassified by the file (same count as the preview's `reclassified.total` with `replace`). */
+  reclassified: number
+  wheelsAdded: number
+  wheelsReplaced: number
+  wheelsKept: number
+}
+
+/** State of the (single) import of this server. */
+export type ImportSessionView = {
+  importId: string
+  state: ImportState
+  bytes: number
+  parts: number
+  /** Parts received so far (in order): resume from this index after an interruption. */
+  received: number
+  createdAt: string
+  expiresAt: string
+  analysis: ImportAnalysis | null
+  /** Set once committed: a second confirm returns the same result and never applies twice. */
+  result: { policy: ImportPolicy; applied: ImportApplied; backupId: string } | null
+}
+
+export type ImportStatusResponse = { import: ImportSessionView | null }
+export type ImportCommitResult = { import: ImportSessionView; revision: string }
 
 /** `valid: false`: damaged or unreadable backup, listed but never restored. */
 export type BackupSummary = { id: string; createdAt: string; reason: string; files: number; valid: boolean }
@@ -355,7 +566,12 @@ export const EDITOR_ERROR_CODES = [
   'IMPORT_INVALID',
   'IMPORT_UNSUPPORTED',
   'BACKUP_NOT_FOUND',
-  'BACKUP_INVALID'
+  'BACKUP_INVALID',
+  'IMPORT_BUSY',
+  'IMPORT_NOT_FOUND',
+  'IMPORT_PART_INVALID',
+  'IMPORT_NOT_READY',
+  'NOT_OFFICIAL'
 ] as const
 export type EditorErrorCode = (typeof EDITOR_ERROR_CODES)[number]
 
@@ -384,7 +600,12 @@ export const EDITOR_ERROR_MESSAGES: Record<EditorErrorCode, string> = {
   IMPORT_INVALID: 'Import rifiutato: nessuna modifica applicata.',
   IMPORT_UNSUPPORTED: 'Formato o versione del file non supportati.',
   BACKUP_NOT_FOUND: 'Backup non trovato: ricarica l’elenco.',
-  BACKUP_INVALID: 'Backup non valido o danneggiato: ripristino rifiutato.'
+  BACKUP_INVALID: 'Backup non valido o danneggiato: ripristino rifiutato.',
+  IMPORT_BUSY: 'È già in corso un altro import: completalo o annullalo.',
+  IMPORT_NOT_FOUND: 'Import non trovato o scaduto: ricomincia dal file.',
+  IMPORT_PART_INVALID: 'Parte del file non valida (ordine, dimensione o impronta): invia di nuovo la parte.',
+  IMPORT_NOT_READY: 'Il file non è ancora completo o non è valido: nessuna modifica applicata.',
+  NOT_OFFICIAL: 'Questa operazione vale solo per i contenuti ufficiali.'
 }
 
 export type EditorErrorBody = {

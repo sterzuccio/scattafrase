@@ -1,0 +1,20 @@
+# Aggiunta per un NAS con Docker/Container Manager e Compose (Synology, QNAP, altri), architettura ARM a 64 bit (aarch64).
+# Esempio di configurazione: NON provato su un NAS fisico (vedi docs/DOCKER.md, sezioni 10 e 11).
+#   docker compose -f docker/compose.yaml -f docker/compose.nas-arm64.yaml --env-file docker/.env up -d
+# Si usa con l'archivio scattafrase-<versione>-docker-arm64.tar.gz, caricato prima con `docker load`: nessun registro.
+# Come scegliere: `uname -m` sul NAS. x86_64 = amd64, aarch64 = arm64.
+# Il volume dati deve stare su un disco LOCALE del NAS (ext4, btrfs, xfs, zfs), mai su una condivisione di rete NFS/SMB montata.
+services:
+  scattafrase:
+    platform: linux/arm64
+    pull_policy: never # solo immagine caricata localmente
+    user: "1000:1000" # sostituire con uid:gid del proprietario della cartella dati (`id` sul NAS)
+    volumes:
+      # Cartella dedicata a ScattaFrase, creata prima e scrivibile da quell'uid; il percorso è solo un esempio.
+      # Questa riga sostituisce il volume con nome del file di base.
+      - /volume1/docker/scattafrase/data:/data
+    # Se l'interfaccia del NAS non supporta `read_only`, `cap_drop` o `init`, non toglierli in silenzio: annotare quale opzione manca.
+    mem_limit: 768m
+    memswap_limit: 768m
+    stop_grace_period: 30s
+    restart: unless-stopped

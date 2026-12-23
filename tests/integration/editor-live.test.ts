@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { BoardGameSnapshot, HostGameSnapshot } from '../../shared/game/contract'
@@ -101,7 +101,8 @@ describe('live application of edits', () => {
     await waitFor(() => hostGame(ctx.host.snapshots).round?.phraseId === created.id)
     // The owner removes the phrase by hand: the editor metadata never retired it.
     writeFileSync(join(ctx.dataDir, 'phrases', 'zz', 'live.json'), '[]\n')
-    expect(JSON.parse(readData(ctx.dataDir, '.editor/meta.json')).retired.phrases).toEqual([])
+    // creating a personal phrase no longer writes the metadata (nothing is copied, nothing retired).
+    expect(existsSync(join(ctx.dataDir, '.editor/meta.json'))).toBe(false)
     const next = await createPhrase(ctx.server, 'zz', 'live', phraseDraft({ text: 'Nuova' }))
     expect(next.id).toBe('zz-live-000002')
   })

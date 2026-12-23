@@ -6,6 +6,9 @@ name: Qualify release
 # scripts/release/qualify-pins.json; the checkout only provides the harness script.
 # Read-only: no release, tag, secret or environment is touched.
 #
+# This workflow qualifies the SOURCE package only (it needs Node.js and runs the install and start scripts). The
+# desktop packages and Docker archives, which bring their own runtime, are qualified by qualify-standalone.yml.
+#
 # Windows runs the cmd.exe and the PowerShell operator scripts as separate jobs. The harness
 # starts the real start script as a detached process with its output in a log file, because a
 # workflow step cannot keep a foreground server alive; on Windows the whole process tree is

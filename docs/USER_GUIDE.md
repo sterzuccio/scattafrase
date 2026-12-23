@@ -2,12 +2,32 @@
 
 **Italiano** · [English](en/USER_GUIDE.md) · [Français](fr/USER_GUIDE.md) · [Español](es/USER_GUIDE.md) · [Deutsch](de/USER_GUIDE.md)
 
-Questa guida descrive ScattaFrase 2.0.0-rc.2. È pensata per chi organizza una serata di gioco e per chi conduce, senza bisogno di conoscenze tecniche.
+Questa guida descrive ScattaFrase 2.3.0-rc.1. È pensata per chi organizza una serata di gioco e per chi conduce, senza bisogno di conoscenze tecniche.
 
 - Prima installazione del gioco sul computer o sul Raspberry Pi: [INSTALL.md](INSTALL.md).
 - Avvio automatico, backup, ripristino, aggiornamenti: [OPERATIONS.md](OPERATIONS.md).
 
 Nella guida `indirizzo-del-server` indica l'indirizzo che il gioco stampa all'avvio, per esempio `192.168.1.50:3000`. Pulsanti e titoli sono riportati in **grassetto** esattamente come compaiono sullo schermo; il grassetto serve anche a evidenziare i punti importanti.
+
+## Il modo più semplice per iniziare
+
+Scegli la riga che corrisponde al computer che farà da server. TV e telefoni non installano nulla: aprono una pagina nel browser, collegati alla stessa rete Wi‑Fi o cavo. I pacchetti per computer (macOS, Windows, Linux) e Docker sono sperimentali: quali scaricare e come aprirli è spiegato in [DOWNLOADS.md](DOWNLOADS.md).
+
+- **Mac con chip Apple**: apri il file `.dmg`, trascina ScattaFrase in Applicazioni e aprila. Se macOS dice che non può verificare lo sviluppatore, apri *Impostazioni di Sistema → Privacy e sicurezza* e premi **Apri comunque**. Consenti le connessioni in arrivo quando richiesto, altrimenti i telefoni non entrano.
+- **Windows a 64 bit**: estrai la cartella ZIP e apri `ScattaFrase.exe`. Se compare «PC protetto da Windows», premi *Ulteriori informazioni → Esegui comunque*. Nel messaggio del firewall consenti l'accesso alla rete privata.
+- **Linux a 64 bit**: estrai l'archivio e avvia `ScattaFrase` (oppure `ScattaFrase.desktop`). Si apre un pannello nel browser.
+- **NAS, mini PC o Raspberry Pi 4/5**: usa Docker (le istruzioni passo per passo accompagnano il pacchetto Docker).
+- **Pacchetto sorgente** (richiede Node.js 24): vedi [INSTALL.md](INSTALL.md).
+
+**La sequenza più semplice per provare su TV e telefoni**
+
+1. Collega computer, TV e telefoni alla stessa rete.
+2. Avvia ScattaFrase e premi **Nuova partita**: il presentatore si apre nel browser.
+3. Premi **Apri tabellone** e porta la finestra sulla TV (oppure apri l'indirizzo del Board dal browser della TV).
+4. Ogni giocatore inquadra il QR con il telefono e scrive il proprio nome.
+5. Scegli pubblico, lingua e modalità, poi premi **AVVIA PARTITA**.
+
+Chiudere il browser non ferma il gioco: per fermarlo usa **Esci da ScattaFrase** (o Ctrl+C nel terminale).
 
 ## Giocare senza presentatore
 
@@ -62,7 +82,7 @@ Servono inoltre:
 
 - una rete locale (Wi-Fi o cavo) a cui sono collegati tutti i dispositivi; alcune reti Wi-Fi "ospiti" isolano i dispositivi tra loro e impediscono il gioco;
 - almeno **un giocatore** per avviare la partita;
-- le **frasi** da indovinare: la versione 2.0.0-rc.2 propone 3.000 frasi italiane. Puoi aggiungere le tue dalla pagina **Contenuti** (a mano o importando un file, [sezione 20](#20-gestire-frasi-suggerimenti-e-ruote--contenuti)).
+- le **frasi** da indovinare: la versione 2.3.0-rc.1 include 7.300 frasi: 5.800 per il Classico in cinque lingue e 1.500 Junior italiane. Puoi aggiungere le tue dalla pagina **Contenuti** (a mano o importando un file, [sezione 20](#20-gestire-frasi-suggerimenti-e-ruote--contenuti)).
 
 ## 3. Avviare ScattaFrase
 
@@ -79,7 +99,7 @@ Sul server, dalla cartella del gioco:
 Il gioco stampa gli indirizzi da usare, per esempio:
 
 ```text
-ScattaFrase 2.0.0-rc.2
+ScattaFrase 2.3.0-rc.1
   Host (regia):      http://192.168.1.50:3000/host
   Board (schermo):   http://192.168.1.50:3000/board
   Join (giocatori):  http://192.168.1.50:3000/join
@@ -569,11 +589,11 @@ Essere Host non dà accesso all'editor: sono due cose separate.
 
 L'editor ha quattro schede: **Frasi**, **Ruote**, **Import/Export**, **Backup**.
 
-All'inizio l'editor mostra i contenuti di esempio inclusi nel gioco: la prima modifica li copia nella directory dati e da lì in poi si lavora sulla propria copia.
+All'inizio l'editor mostra i contenuti di esempio inclusi nel gioco: la prima modifica li copia nella directory dati e da lì in poi si lavora sulla propria copia. Nella versione di sviluppo 2.1 la copia non avviene più: le frasi ufficiali restano incluse nel gioco e la cartella dati conserva solo le tue modifiche e i tuoi contenuti (vedi «Pubblico, cataloghi e contenuti personali»).
 
 ### Frasi e suggerimenti
 
-Una nuova installazione include 1.050 frasi facili, 1.350 medie e 600 difficili. Per un archivio personale segui [la procedura di aggiornamento](OPERATIONS.md#catalogo-italiano-v4). Ricorda che in una partita ogni frase esce una sola volta e che una manche **A tempo** richiede almeno tante frasi nuove quante le **Frasi massime** impostate.
+Una nuova installazione include i cataloghi ufficiali: 3.000 frasi italiane (1.050 facili, 1.350 medie, 600 difficili), 1.000 inglesi, 600 spagnole, 600 francesi, 600 tedesche e 1.500 Junior. Per un archivio personale segui [la procedura di aggiornamento](OPERATIONS.md#catalogo-italiano-v4). Ricorda che in una partita ogni frase esce una sola volta e che una manche **A tempo** richiede almeno tante frasi nuove quante le **Frasi massime** impostate.
 
 - L'elenco **Frasi (N)** si filtra per **Lingua e difficoltà** e si cerca con **Cerca** (testo, tag o identificativo).
 - **Nuova frase** apre il modulo:
@@ -715,7 +735,7 @@ Comandi e procedure: [OPERATIONS.md](OPERATIONS.md#2-backup-completo-dei-dati) (
 
 ScattaFrase è pensato anche per un **Raspberry Pi 4 o Pi 5** con **Raspberry Pi OS a 64 bit** (arm64), collegato alla TV con un cavo HDMI: il Pi fa da server e, nel browser del suo desktop a schermo intero, mostra il Board. Host e giocatori usano i telefoni.
 
-- È una piattaforma supportata: la versione per Linux arm64 è stata provata in container. **Su un Raspberry Pi fisico la 2.0.0-rc.2 non è ancora stata provata.**
+- È una piattaforma supportata: la versione per Linux arm64 è stata provata in container. **Su un Raspberry Pi fisico la 2.3.0-rc.1 non è ancora stata provata.**
 - Non sono supportati Raspberry Pi OS a 32 bit, i Pi 3 e i modelli precedenti.
 - Installazione sul Pi: [INSTALL.md](INSTALL.md#7-raspberry-pi-pi-4-pi-5).
 - Avvio automatico del server all'accensione (systemd, facoltativo): [OPERATIONS.md](OPERATIONS.md#6-avvio-automatico-con-systemd-opzionale-linux-e-raspberry-pi-os). Il servizio avvia solo il server, non il browser.
@@ -763,7 +783,7 @@ ScattaFrase è pensato anche per un **Raspberry Pi 4 o Pi 5** con **Raspberry Pi
 Ogni dispositivo conserva la propria preferenza.
 
 1. Scegli **Lingua dell’interfaccia** sul dispositivo che stai usando. Sono disponibili italiano, inglese, francese, spagnolo e tedesco. La traduzione è parziale. Il browser ricorda la preferenza se il salvataggio locale è abilitato. Puoi cambiarla durante la partita senza cambiare la frase.
-2. Se manca una lingua di gioco, aggiungi o importa le frasi e i relativi suggerimenti in **Contenuti**. Per l'inglese puoi usare `en` e `easy`. Solo l'italiano è incluso negli esempi. Testi, categorie e suggerimenti restano come li hai scritti.
+2. Italiano, inglese, spagnolo, francese e tedesco sono già inclusi nei cataloghi ufficiali. Per altre lingue, o per le tue frasi, aggiungi o importa frasi e suggerimenti in **Contenuti**. Testi, categorie e suggerimenti restano come li hai scritti.
 3. In **Configura la partita** scegli una fonte in **Lingue delle frasi**. Scegli IT per giocare in italiano oppure EN per giocare in inglese. Per una partita mista seleziona IT, premi **Aggiungi lingua** e scegli inglese. La difficoltà può essere diversa per ogni lingua. Per cambiare il livello di una lingua aggiunta rimuovila e aggiungila di nuovo.
 4. Scegli **Tutte** o un tag scritto allo stesso modo in tutti i cataloghi selezionati. Se il filtro diventa incompatibile, scegline un altro prima di avviare. Controlla le frasi nuove per lingua e il totale. La configurazione vale anche senza presentatore.
 5. Il peso di una lingua dipende dalle frasi disponibili. Con 30 frasi italiane e 10 inglesi, la prima estrazione ha il 75% di probabilità di essere italiana e il 25% inglese. A ogni estrazione il gioco ricalcola le probabilità. Esaurito un catalogo si continua con gli altri. Le ripetizioni tra manche richiedono il tuo consenso. In **A tempo** considera il totale per il limite di frasi. La lingua può cambiare anche dopo un salto. Nella stessa corsa una frase non ritorna.
@@ -772,10 +792,48 @@ La lingua indicata accanto alla frase è comune a tutti. Prima di **AVVIA TEMPO*
 
 In spagnolo N e Ñ sono due tasti diversi. In tedesco trovi ẞ (ß) tra le consonanti. Y resta consonante. Le vocali di base sono A, E, I, O e U. Usa la freccia per passare alle vocali tedesche Ä, Ö e Ü o francesi Œ e Æ e tornare indietro. Ogni tasto speciale vale una lettera distinta. Acquistare A non scopre Ä. Nelle risposte scritte puoi omettere spazi, apostrofi, trattini e accenti ordinari. Scrivi invece le lettere speciali come appaiono sulla tastiera di gioco. Per esempio, in spagnolo “ano” e “año” sono distinti.
 
+## Pubblico, cataloghi e contenuti personali
+
+Prima della partita scegli il **pubblico**:
+
+- **Classico**: cataloghi ufficiali in italiano, inglese, spagnolo, francese e tedesco (5.800 soluzioni), disponibili offline dal primo avvio. Puoi scegliere una o più lingue, più categorie e più difficoltà per lingua.
+- **Junior**: 1.500 soluzioni italiane per bambini e ragazzi. Puoi scegliere la fascia: Piccoli (6–8 anni), Junior (9–11), Ragazzi (12–14) o Tutte. Le fasce sono indicative. Il gioco non chiede mai età, nomi o altri dati dei bambini.
+- **Famiglia**: le 1.301 schede Junior adatte a un gioco tra adulti e bambini, più i tuoi contenuti classificati esplicitamente come Famiglia. Il preset **Compleanno** prepara una serata pronta, che puoi modificare.
+- **Personalizzato**: solo i contenuti che hai creato o importato.
+
+Junior e Famiglia sono per ora solo in italiano, anche se l'interfaccia è in un'altra lingua. Vale anche per le tue frasi: nell'editor una frase in un'altra lingua non si può classificare Junior o Famiglia, e una frase Junior non può cambiare lingua finché resta Junior. Se una frase già salvata è classificata Junior ma non è in italiano, l'editor la segnala: resta conservata e si può usare in Personalizzato, ma non compare mai in Junior o Famiglia. Il gioco mostra quante frasi restano utilizzabili dopo ogni filtro. Se una durata **A tempo** (5, 10, 15 o 20 frasi) non è possibile, è disattivata con il motivo e qualche suggerimento: la configurazione non cambia mai da sola.
+
+Nell'editor ogni frase indica se è **ufficiale**, **modificata** o **personale**. Puoi modificare una frase ufficiale (la tua versione resta anche dopo gli aggiornamenti), ripristinare la versione ufficiale, nascondere una frase e mostrarla di nuovo, disattivare un intero catalogo e classificare i tuoi contenuti per pubblico. I contenuti personali non classificati restano nel Classico e non compaiono mai in Junior o Famiglia. Per importare scegli un solo file (fino a 20.000 soluzioni): il gioco mostra un'anteprima, crea un backup e applica tutto con una sola conferma, oppure non applica nulla.
+
+## Aggiornare da una versione precedente
+
+I dati (partite, frasi, modifiche, esclusioni, storico) stanno in una cartella separata dal gioco: sostituire il gioco non li tocca. Prima di aggiornare fai un backup (vedi sotto). Aprendo la nuova versione sugli stessi dati, anche se arrivano dalla 2.0.0-rc.2, il gioco crea da solo una copia di sicurezza, adatta i dati e conserva frasi, esclusioni, storico e personalizzazioni. Se l'adattamento non riesce, i dati restano com'erano. Una versione più vecchia non apre dati più nuovi: in quel caso il gioco si ferma con un messaggio e non modifica nulla.
+
+## Backup e ripristino per tutti
+
+- **App per Mac**: premi **Altro…** e poi **Crea una copia di sicurezza**; **Gestione dati…** mostra le copie. **Windows e Linux**: il pannello di controllo ha la sezione dei backup (crea, verifica, ripristina). **Docker e pacchetto sorgente**: comandi in [OPERATIONS.md](OPERATIONS.md#2-backup-completo-dei-dati).
+- Copia un backup **sempre insieme al suo file `.sha256`**, su una chiavetta o su un altro computer.
+- Si ripristina a gioco fermo. Il ripristino salva prima lo stato attuale in una copia di sicurezza.
+- L'editor **Contenuti** ha in più backup automatici di sole frasi e ruote (sezione 20).
+
+## Cosa è stato verificato e cosa no
+
+- **Provato in automatico**: i cataloghi ufficiali (5.800 soluzioni Classico e 1.500 Junior, 1.301 delle quali Famiglia) in tutte le sei modalità, nelle cinque lingue dello schermo; l'importazione tutto-o-niente; backup e ripristino; l'aggiornamento da dati della 2.0.0-rc.2.
+- **Provato in emulazione o in contenitore**: Windows (con Wine), Linux e Docker.
+- **Non ancora provato su dispositivi reali**: Windows e Linux su PC fisici, Docker su NAS e Raspberry Pi, l'app su altri Mac, VoiceOver e altri lettori di schermo, Safari su iPhone e iPad. Fino ad allora considera queste combinazioni sperimentali.
+- Le app non hanno firma a pagamento: il sistema operativo può chiedere un consenso al primo avvio (vedi sopra).
+
+## Se qualcosa non va con l'installazione
+
+- **I telefoni non entrano**: devono essere sulla stessa rete del computer (non dati mobili, non una rete ospiti che isola i dispositivi). Consenti la connessione in arrivo se il sistema lo chiede e spegni le VPN.
+- **Il QR mostra un indirizzo sbagliato**: scegli la rete giusta dal menu **Rete** dell'app o del pannello, poi riapri il tabellone.
+- **Il sistema blocca l'app** (macOS o Windows): è atteso perché non ha firma a pagamento; vedi sopra come autorizzarla.
+- **«Porta occupata»** o altri errori di avvio: [INSTALL.md](INSTALL.md#9-risoluzione-dei-problemi).
+
 ## Quanti giocatori?
 
 ScattaFrase non impone un numero massimo di giocatori. Sono stati provati da 2 a 32 giocatori sullo stesso computer (e una partita continua di 30 minuti con 16 giocatori, senza perdite né rallentamenti): il server regge senza difficoltà.
 
-Il limite pratico è il Tabellone: su una TV Full HD i nomi restano leggibili fino a **16 giocatori** (consigliati); da 17 a 20 i nomi vengono abbreviati e oltre 20 il Tabellone non è più leggibile (su schermi 4K si arriva a circa 20).
+Il limite pratico è il Tabellone: su una TV Full HD i nomi restano leggibili fino a **16 giocatori** (consigliati); da 17 a 20 le schede dei giocatori passano su tre file e la frase si rimpicciolisce, e oltre 20 il Tabellone non è più leggibile (su schermi 4K si arriva a circa 20).
 
 Per gli ingressi vale un limite per indirizzo di rete: 40 subito, poi 1 al secondo. Telefoni collegati allo stesso router, ripetitore o rete condivisa contano come un solo indirizzo, quindi un gruppo numeroso può dover attendere qualche secondo. Le prove sono state fatte sul computer stesso, non con telefoni reali su Wi-Fi: una rete debole o affollata può rallentare i telefoni anche se il server è libero.

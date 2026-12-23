@@ -96,8 +96,14 @@ describe('Host settings in the lobby', () => {
         { language: 'it', difficulty: 'facile', total: 2, unusedInGame: 2, tags: ['cinema', 'modi-di-dire'], countsByTag: { cinema: { total: 1, unusedInGame: 1 }, 'modi-di-dire': { total: 1, unusedInGame: 1 } } },
         { language: 'it', difficulty: 'media', total: 1, unusedInGame: 1, tags: ['proverbi'], countsByTag: { proverbi: { total: 1, unusedInGame: 1 } } }
       ],
+      audiences: expect.any(Object),
       wheels: [{ id: 'standard', name: 'Ruota standard', sectors: 8, bonusTypes: ['joker', 'free_vowel'], defaultActiveBonusTypes: ['joker', 'free_vowel'] }]
     })
+    // Per-audience summary: the legacy fixtures are all Classic; the other audiences are empty and unavailable.
+    expect(lobby.catalog.audiences.classic).toMatchObject({ available: true, total: 3, unusedInGame: 3, ageBands: [] })
+    expect(lobby.catalog.audiences.classic.languages).toEqual([{ language: 'it', total: 3, difficulties: [{ difficulty: 'facile', total: 2, unusedInGame: 2 }, { difficulty: 'media', total: 1, unusedInGame: 1 }] }])
+    for (const audience of ['junior', 'family'] as const) expect(lobby.catalog.audiences[audience]).toMatchObject({ available: false, total: 0 })
+    expect(lobby.catalog.audiences.custom).toMatchObject({ available: true, total: 3 })
     expect(lobby.undo).toEqual({ available: false, label: null })
     expect(JSON.stringify(ctx.board.snapshots)).not.toMatch(/catalog|vowelCost|Ritorno/i)
   })

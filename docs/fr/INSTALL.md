@@ -4,6 +4,8 @@
 
 [Présentation](README.md) · [Jouer](USER_GUIDE.md) · [Administration](OPERATIONS.md)
 
+> Vous préférez ne pas installer Node.js ? Les paquets pour ordinateur et les images Docker n’en ont pas besoin : voir [DOWNLOADS.md](DOWNLOADS.md).
+
 ## 1. Prérequis
 
 Utilisez un compte ordinaire. Prévoyez environ 600 Mo en plus des données. L’installation télécharge les dépendances sur Internet. Le réseau local suffit ensuite. Installez [Node.js](https://nodejs.org/en/download) 24 LTS 64 bits, à partir de 24.15 dans la série 24. npm 11 doit appliquer `strict-allow-scripts`. Node 24.21 et npm 11.19 ont été testés ensemble. Rouvrez le terminal.
@@ -13,15 +15,15 @@ node -v
 npm -v
 ```
 
-Sous PowerShell, utilisez `npm.cmd`. Les premiers essais couvraient Apple Silicon et des conteneurs Linux arm64 avec notamment une émulation x64. L’installation a été testée sur Linux x64 isolé. Les Mac Intel et les Pi physiques restent à tester. Les scripts Windows 10/11 ont été contrôlés uniquement par analyse statique.
+Sous PowerShell, utilisez `npm.cmd`. Les premiers essais couvraient Apple Silicon et des conteneurs Linux arm64 avec notamment une émulation x64. L’installation a été testée sur Linux x64 isolé. Les Mac Intel et les Pi physiques restent à tester. Les scripts Windows (cmd et PowerShell) ont été exécutés sur un runner Windows Server hébergé par GitHub ; ils n’ont pas été essayés sur un PC Windows 10/11 physique.
 
 ## 2. Vérifier le téléchargement
 
-Ouvrez le dossier contenant `scattafrase-2.0.0-rc.2.tar.gz` et `SHA256SUMS` de la même version. Lancez la commande de votre système. Sous Windows, comparez manuellement l’empreinte au fichier. **Arrêtez en cas d’écart.**
+Ouvrez le dossier contenant `scattafrase-2.3.0-rc.1.tar.gz` et `SHA256SUMS` de la même version. Lancez la commande de votre système. Sous Windows, comparez manuellement l’empreinte au fichier. **Arrêtez en cas d’écart.**
 
 - Linux / Raspberry Pi OS — `sha256sum -c SHA256SUMS`
 - macOS — `shasum -a 256 -c SHA256SUMS`
-- PowerShell — `Get-FileHash .\scattafrase-2.0.0-rc.2.tar.gz -Algorithm SHA256`
+- PowerShell — `Get-FileHash .\scattafrase-2.3.0-rc.1.tar.gz -Algorithm SHA256`
 
 ## 3. Extraire et installer
 
@@ -31,8 +33,8 @@ Utilisez un nouveau dossier d’installation. Arrêtez à la première erreur. P
 
 ```bash
 mkdir -p "$HOME/scattafrase"
-tar -xzf scattafrase-2.0.0-rc.2.tar.gz -C "$HOME/scattafrase"
-cd "$HOME/scattafrase/scattafrase-2.0.0-rc.2"
+tar -xzf scattafrase-2.3.0-rc.1.tar.gz -C "$HOME/scattafrase"
+cd "$HOME/scattafrase/scattafrase-2.3.0-rc.1"
 ./bootstrap/install.sh
 ```
 
@@ -40,8 +42,8 @@ cd "$HOME/scattafrase/scattafrase-2.0.0-rc.2"
 
 ```powershell
 New-Item -ItemType Directory -Force -Path "$HOME\scattafrase" | Out-Null
-tar.exe -xzf scattafrase-2.0.0-rc.2.tar.gz -C "$HOME\scattafrase"
-Set-Location -LiteralPath "$HOME\scattafrase\scattafrase-2.0.0-rc.2" -ErrorAction Stop
+tar.exe -xzf scattafrase-2.3.0-rc.1.tar.gz -C "$HOME\scattafrase"
+Set-Location -LiteralPath "$HOME\scattafrase\scattafrase-2.3.0-rc.1" -ErrorAction Stop
 .\bootstrap\install.cmd
 ```
 

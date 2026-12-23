@@ -398,6 +398,7 @@ const commands = {
     }
     const result = restoreDataBackup({ dataDir: resolved.dataDir, databasePath: databasePathOf(resolved), archivePath: archive, appVersion: version, migrations })
     if (result.preRestoreBackup) say(`Stato precedente salvato in: ${result.preRestoreBackup.archive}`)
+    if (result.keptCurrent?.length) say(`Il backup è di una versione precedente e non contiene ${result.keptCurrent.join(', ')}: sono stati mantenuti quelli attuali (cataloghi disattivati, pubblici personali, personalizzazioni).`)
     say('Ripristino completato. Avviare il server: se lo schema del backup è più vecchio, viene migrato con un nuovo backup automatico.')
   },
 

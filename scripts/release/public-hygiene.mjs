@@ -58,7 +58,8 @@ export function contentFindings(path, content) {
   const findings = []
   if (content.subarray(0, 16).toString('latin1') === 'SQLite format 3\0') findings.push({ path, reason: 'SQLite database (by content)' })
   if (BINARY_EXT.test(path) || FIXTURE_PATHS.some((rule) => rule.test(path))) return findings
-  const text = path.endsWith('.env.example') ? '' : content.toString('utf8')
+  // A publicKeyToken in a Windows assembly manifest is a public identifier (the token of a public key), not a secret.
+  const text = path.endsWith('.env.example') ? '' : content.toString('utf8').replace(/publicKeyToken="[0-9a-f]{16}"/gi, 'publicKeyToken=""')
   for (const rule of CONTENT_RULES) if (rule.pattern.test(text)) findings.push({ path, reason: rule.reason })
   return findings
 }

@@ -10,7 +10,7 @@ Ein Offline-Mehrspieler-Wortspiel für Fernseher, Computer und Smartphone, gespi
 
 [![Release](https://img.shields.io/github/v/release/sterzuccio/scattafrase?include_prereleases&sort=semver&label=release)](https://github.com/sterzuccio/scattafrase/releases) [![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Lizenz: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/lizenz-PolyForm%20Noncommercial%201.0.0-blue)](../../LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
 
-> **Release Candidate 2.0.0-rc.2** — [Vorabversion herunterladen](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2). Noch nicht die stabile Version.
+> **Vorabversion zum Testen.** Das heute veröffentlichte Release ist [2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2) (nur Quellpaket). Diese Version des Repositorys ist **2.3.0-rc.1**, in Vorbereitung: Sie ist nicht die stabile Version.
 
 ScattaFrase ist ein unabhängiges Projekt mit eigenem Design. Es gibt keine Verbindung zu Fernsehsendungen, Sendern oder Markeninhabern und keine Förderung oder Billigung durch diese. Der Name bleibt in allen Sprachen Italienisch.
 
@@ -25,6 +25,7 @@ ScattaFrase ist ein unabhängiges Projekt mit eigenem Design. Es gibt keine Verb
 - Sechs Spielmodi, Oberfläche in fünf Sprachen (Italienisch, Englisch, Französisch, Spanisch, Deutsch) und synthetisierte Soundeffekte, die offline funktionieren.
 - Der Spielzustand liegt beim Server: Rad, Buchstaben und Punkte hängen nicht von den Handys ab, und die Lösung erreicht Board und Spieler erst, wenn sie erraten wurde.
 - Dauerhafte Spiele und Sitzungen: Nach einem Neuladen der Seite oder einem Neustart des Servers kehrt derselbe Spieler zurück.
+- **Offline-Kataloge**: Klassik in fünf Sprachen, Junior und Familie auf Italienisch, Eigene für deine eigenen Rätsel (7.300 Rätsel und 29.200 Hinweise).
 - **Inhalte**-Editor für Rätsel, Hinweise und Räder mit Import, Export, Sicherung und Wiederherstellung.
 - Daten getrennt von der Anwendung, vollständige Sicherung, Update und Rollback; optionaler systemd-Dienst unter Linux.
 
@@ -60,16 +61,27 @@ Echte Screenshots mit Beispieldaten (italienische Oberfläche).
 
 ## Download
 
-**Der zweite öffentliche Release Candidate ist verfügbar: [ScattaFrase 2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2)** (Vorabversion, noch nicht die stabile Version).
+**Welchen Download wählen** (Version **2.3.0-rc.1**). Fernseher und Handys brauchen nur einen Browser: Die Wahl betrifft den Computer, der als Server dient.
 
-- Offizielles Paket: [`scattafrase-2.0.0-rc.2.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.2/scattafrase-2.0.0-rc.2.tar.gz) und [`SHA256SUMS`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.2/SHA256SUMS). Es ist ein Quellpaket, das mit den enthaltenen Skripten installiert wird, kein ausführbarer Installer.
-- Die automatischen »Source code«-Downloads von GitHub enthalten das ganze Repository und sind **nicht** das offizielle Paket.
+| Du hast… | Datei | Node.js nötig? |
+|---|---|---|
+| Einen Mac mit Apple-Chip (macOS 14 oder neuer) | `scattafrase-2.3.0-rc.1-macos-arm64.dmg` / `.zip` | Nein |
+| Einen 64-Bit-Windows-PC | `scattafrase-2.3.0-rc.1-windows-x64.zip` | Nein |
+| Einen 64-Bit-Linux-PC | `scattafrase-2.3.0-rc.1-linux-x64.tar.gz` | Nein |
+| Ein NAS, einen Mini-PC oder einen Computer mit Docker (Intel/AMD) | `scattafrase-2.3.0-rc.1-docker-amd64.tar.gz` | Nein (Docker nötig) |
+| Einen 64-Bit-Raspberry-Pi 4/5 oder ein ARM-NAS mit Docker | `scattafrase-2.3.0-rc.1-docker-arm64.tar.gz` | Nein (Docker nötig) |
+| Erfahrung mit dem Terminal | `scattafrase-2.3.0-rc.1.tar.gz` | Ja, Node.js 24 LTS |
+
+- **Was wirklich verfügbar ist.** Die Dateien von 2.3.0-rc.1 erscheinen auf der [Release-Seite](https://github.com/sterzuccio/scattafrase/releases) erst nach der Veröffentlichung, und nur die, die die Qualifizierung bestanden haben: Maßgeblich ist die dem Release angehängte Liste. Bis dahin ist [2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2) das verfügbare Release; es enthält nur das Quellpaket.
+- Die portablen Pakete und die Docker-Images sind **experimentell**; die Pakete für macOS und Windows sind **weder signiert noch notarisiert**, das System zeigt beim ersten Start eine Warnung. Anleitung, Prüfsummenprüfung und Hinweise: [Download-Anleitung](DOWNLOADS.md).
+- Die automatischen „Source code“-Downloads von GitHub enthalten das ganze Repository und sind **nicht** das offizielle Paket.
 - Prüfen: `sha256sum --check --ignore-missing SHA256SUMS` (macOS: `shasum -a 256 --check --ignore-missing SHA256SUMS`).
-- Installation: Archiv entpacken, dann `./bootstrap/install.sh` und `./bootstrap/start.sh` (siehe [Installation](#installation)).
 
-Dies ist ein Release Candidate: Probleme und Vorschläge bitte über die [Formulare](https://github.com/sterzuccio/scattafrase/issues/new/choose) melden.
+Die Anleitung für das Quellpaket steht im nächsten Abschnitt. Dies ist eine Vorabversion zum Testen: Melde Probleme und Vorschläge über die [Formulare](https://github.com/sterzuccio/scattafrase/issues/new/choose).
 
 ## Installation
+
+Dieser Abschnitt betrifft das **Quellpaket** (Node.js nötig). Für die macOS-App, die Windows- und Linux-Pakete und Docker, die kein Node.js brauchen, siehe die [Download-Anleitung](DOWNLOADS.md).
 
 Installiere das Spiel **nur auf dem Computer, der als Server dient**: Fernseher und Handys brauchen nur einen Browser.
 
@@ -119,7 +131,14 @@ Auf dem Servercomputer funktioniert `localhost`; andere Geräte brauchen die bei
 
 ## Verfügbarer Katalog
 
-Der mitgelieferte Katalog ist **nur Italienisch**: 3.000 Sätze mit je vier Hinweisen in 30 Kategorien und drei Schwierigkeitsstufen. Auf der Seite **Inhalte** lassen sich eigene Sätze und Räder ergänzen, auch in anderen Sprachen; der italienische Katalog ist der einzige, der verteilt wird. Informationen und Umfang der Rechte: [Katalog](https://github.com/sterzuccio/scattafrase/blob/main/docs/content/README.md).
+7.300 Rätsel und 29.200 Hinweise (vier pro Rätsel), alle enthalten und offline verfügbar:
+
+- **Klassik**: 5.800 Rätsel in fünf Sprachen (Italienisch 3.000, Englisch 1.000, Spanisch, Französisch und Deutsch je 600).
+- **Junior**: 1.500 Rätsel, **nur Italienisch**, in drei Altersstufen.
+- **Familie**: 1.301 geeignete italienische Rätsel (aus Junior ausgewählt), mit der Vorlage Geburtstag.
+- **Eigene**: nur Inhalte, die du selbst erstellst oder importierst.
+
+Die **Sprache der Oberfläche** (fünf Sprachen) ist unabhängig von der **Sprache der Rätsel**; Junior und Familie gibt es vorerst nur auf Italienisch. Informationen und Rechteumfang: [Katalog](https://github.com/sterzuccio/scattafrase/blob/main/docs/content/README.md).
 
 ## Dokumentation
 
@@ -133,20 +152,21 @@ Die Dokumentation gibt es in fünf Sprachen.
 | Español | [README](../es/README.md) | [INSTALL](../es/INSTALL.md) | [OPERATIONS](../es/OPERATIONS.md) | [USER_GUIDE](../es/USER_GUIDE.md) |
 | Deutsch | diese Datei | [INSTALL](INSTALL.md) | [OPERATIONS](OPERATIONS.md) | [USER_GUIDE](USER_GUIDE.md) |
 
-Weitere Dokumente: [Abhängigkeiten](../DEPENDENCIES.md) · [Drittanbieter-Lizenzen](../THIRD_PARTY_LICENSES.md) · [Changelog](../../CHANGELOG.md).
+Weitere Dokumente: [Welchen Download wählen](DOWNLOADS.md) · [Abhängigkeiten](../DEPENDENCIES.md) · [Drittanbieter-Lizenzen](../THIRD_PARTY_LICENSES.md) · [Changelog](../../CHANGELOG.md).
 
 ## Plattformen und bekannte Grenzen
 
-| Plattform | Stand |
-|---|---|
-| macOS auf Apple Silicon (arm64) | im Betrieb geprüft |
-| Linux x64 (Container) | im Betrieb geprüft |
-| Raspberry Pi 4 und 5 mit 64-Bit-Raspberry-Pi-OS | auf dem Papier unterstützt, auf echter Hardware **noch nicht validiert** |
-| Natives Windows 10/11 | `.cmd`- und PowerShell-Skripte auf einem gehosteten Windows-Server-Runner ausgeführt, **nicht auf einem Windows-10/11-Desktop oder in einem physischen Netzwerk**; `--no-check` ist ab 2.0.0-rc.2 nicht mehr nötig (2.0.0-rc.1 verlangte es) |
-| macOS auf Intel | **noch nicht validiert** |
-| 32-Bit-Raspberry-Pi-OS, armv7, Pi 3 oder älter | nicht unterstützt |
+| Plattform | Wie | Teststand |
+|---|---|---|
+| macOS Apple Silicon | App (DMG oder ZIP) | automatische Tests; nicht signiert oder notarisiert; nicht auf anderen physischen Macs ausprobiert |
+| Windows 10/11 x64 | portables ZIP oder Quellpaket | nativer Test auf einem gehosteten Windows-Server-Runner; nicht signiert; **nicht auf einem physischen Windows-10/11-PC** |
+| Linux x64 | portables tar.gz oder Quellpaket | auf einem gehosteten Ubuntu-Runner getestet; nicht auf einem physischen Linux-PC |
+| Docker amd64 und arm64 | lokal geladenes Archiv, ohne Registry | in einem Container geladen und getestet; nicht auf echten NAS |
+| Raspberry Pi 4 und 5 (64 Bit) | Docker arm64 oder Quellpaket | **nicht auf physischer Hardware getestet** |
+| macOS auf Intel | Quellpaket | **noch nicht validiert** auf einem physischen Mac |
+| 32-Bit-Raspberry-Pi-OS, armv7, Pi 3 oder älter | — | nicht unterstützt |
 
-Ein vollständiger Abend mit echtem Fernseher und echten Handys wurde noch nicht validiert. Meldungen von Menschen, die diese Konfigurationen ausprobieren, sind willkommen. Es gibt keine Installer und keine Docker-Images.
+Eine Datei ist nur verfügbar, wenn sie in der dem Release angehängten Liste steht. Ein ganzer Abend mit echtem Fernseher und echten Handys wurde noch nicht validiert: Rückmeldungen von allen, die diese Konfigurationen testen, sind willkommen. Große Importe: bis zu 20.000 Lösungen mit 768 MiB Speicher für den Server; mit weniger als etwa 700 MiB sind sehr große Dateien nicht garantiert (das Spiel lehnt sie ab, bevor es beginnt).
 
 ## Meldungen und Vorschläge
 

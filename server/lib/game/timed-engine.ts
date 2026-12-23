@@ -1,6 +1,7 @@
 import type { Clock } from '../../../shared/clock.ts'
 import { authorizePlayerAction, type PlayerAction, type PlayerActionPayload } from '../../../shared/game/player.ts'
 import { categoryLabel } from '../../../shared/game/rules.ts'
+import { categoryTagOf, poolFilterOf } from '../../../shared/game/pool.ts'
 import {
   canAutoReveal,
   clockRemainingMs,
@@ -107,12 +108,12 @@ export function createTimedEngine(options: { db: SqliteDatabase; clock: Clock; r
   const drawNext = (state: GameStateRecord, round: ActiveTimed['round']) => {
     const config: TimedStoredConfig = round.timed.config
     const played = new Set([...round.timed.history.map((entry) => entry.phraseId), round.phraseId].filter((id): id is string => id !== null))
-    return phrases.drawExcluding(state.game.id, { additionalSources: config.additionalSources, language: config.language, difficulty: config.difficulty, tag: config.tag, allowRepeat: config.allowRepeat }, played)
+    return phrases.drawExcluding(state.game.id, { ...poolFilterOf(config), allowRepeat: config.allowRepeat }, played)
   }
 
   const showPhrase = (state: GameStateRecord, round: ActiveTimed['round'], phrase: NonNullable<ReturnType<typeof drawNext>>, remainingMs: number): void => {
     const config: TimedStoredConfig = round.timed.config
-    const category = categoryLabel(config.tag ?? phrase.tags[0] ?? '')
+    const category = categoryLabel(categoryTagOf(config, phrase.tags))
     sql.phrase.run(phrase.id, phrase.language, phrase.text, category || null, JSON.stringify(phrase.hints), round.timed.phraseIndex + 1, round.id)
     runClock(round, remainingMs, canAutoReveal(phrase.text, []) ? config.revealSeconds * 1000 : null)
   }

@@ -1,4 +1,5 @@
 import { extraSources } from './languages.ts'
+import { poolFieldsShape } from './pool.ts'
 import { z } from 'zod'
 import { randomInt, type RandomSource } from '../random.ts'
 import { hiddenLetterIndexes } from './phrase.ts'
@@ -69,7 +70,7 @@ export type TimedRules = {
 }
 
 /** Phrase filter of the run (every phrase is drawn with the same filter and anti-repetition). */
-export type TimedPhraseFilter = { additionalSources?: z.infer<typeof extraSources>; language: string; difficulty: string; tag: string | null; allowRepeat: boolean }
+export type TimedPhraseFilter = { additionalSources?: z.infer<typeof extraSources>; language: string; difficulty: string; tag: string | null; allowRepeat: boolean } & { [K in keyof typeof poolFieldsShape]?: z.infer<(typeof poolFieldsShape)[K]> }
 
 /** Persisted per manche (`rounds.timed_config_json`): rules + phrase filter. */
 export const TimedStoredConfigSchema = z.strictObject({
@@ -85,6 +86,8 @@ export const TimedStoredConfigSchema = z.strictObject({
   language: z.string().min(1),
   difficulty: z.string().min(1),
   tag: z.string().min(1).nullable(),
+  // Pool of the run; absent in runs stored before audiences: Classic.
+  ...poolFieldsShape,
   allowRepeat: z.boolean()
 })
 export type TimedStoredConfig = z.infer<typeof TimedStoredConfigSchema>

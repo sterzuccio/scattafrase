@@ -5,7 +5,7 @@ const characters = computed(() => props.code.split(''))
 </script>
 
 <template>
-  <p class="flex justify-center gap-[0.35em]" :class="size === 'xl' ? 'sf-code-xl' : 'text-3xl'" :aria-label="$t('boardView.code') + ' ' + code.split('').join(' ')" data-testid="lobby-code">
+  <p role="img" class="flex justify-center gap-[0.35em]" :class="size === 'xl' ? 'sf-code-xl' : 'text-3xl'" :aria-label="$t('boardView.code') + ' ' + code.split('').join(' ')" data-testid="lobby-code">
     <span
       v-for="(character, index) in characters"
       :key="index"

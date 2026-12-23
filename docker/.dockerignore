@@ -1,0 +1,6 @@
+# Contesto di build di docker/build-images.mjs: solo il pacchetto sorgente ufficiale e i due script di supporto.
+# (build-images.mjs copia questo file nella radice del contesto come .dockerignore.)
+*
+!scattafrase-*.tar.gz
+!assemble.mjs
+!healthcheck.mjs

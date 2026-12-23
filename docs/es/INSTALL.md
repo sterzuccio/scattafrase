@@ -4,6 +4,8 @@
 
 [Resumen](README.md) · [Jugar](USER_GUIDE.md) · [Administración](OPERATIONS.md)
 
+> ¿Prefieres no instalar Node.js? Los paquetes para ordenador y las imágenes Docker no lo necesitan: consulta [DOWNLOADS.md](DOWNLOADS.md).
+
 ## 1. Requisitos
 
 Usa una cuenta sin privilegios. Reserva unos 600 MB más el espacio para datos. La instalación descarga dependencias de Internet. Para jugar basta la red local. Instala [Node.js](https://nodejs.org/en/download) 24 LTS de 64 bits, desde 24.15 dentro de la serie 24. npm 11 debe aplicar `strict-allow-scripts`. Se probaron juntos Node 24.21 y npm 11.19. Abre otra terminal.
@@ -13,15 +15,15 @@ node -v
 npm -v
 ```
 
-En PowerShell usa `npm.cmd`. Las pruebas anteriores cubrieron Apple Silicon y contenedores Linux arm64, incluida la emulación x64. La instalación se probó en Linux x64 aislado. Falta probar Mac Intel y Pi físicas. Los scripts de Windows 10/11 solo se revisaron de forma estática.
+En PowerShell usa `npm.cmd`. Las pruebas anteriores cubrieron Apple Silicon y contenedores Linux arm64, incluida la emulación x64. La instalación se probó en Linux x64 aislado. Falta probar Mac Intel y Pi físicas. Los scripts de Windows (cmd y PowerShell) se ejecutaron en un runner de Windows Server alojado por GitHub; no se han probado en un PC físico con Windows 10/11.
 
 ## 2. Comprobar la descarga
 
-Abre la carpeta con `scattafrase-2.0.0-rc.2.tar.gz` y `SHA256SUMS` de la misma versión. Ejecuta el comando de tu sistema. En Windows compara a mano la huella con el archivo. **Detente si no coincide.**
+Abre la carpeta con `scattafrase-2.3.0-rc.1.tar.gz` y `SHA256SUMS` de la misma versión. Ejecuta el comando de tu sistema. En Windows compara a mano la huella con el archivo. **Detente si no coincide.**
 
 - Linux / Raspberry Pi OS — `sha256sum -c SHA256SUMS`
 - macOS — `shasum -a 256 -c SHA256SUMS`
-- PowerShell — `Get-FileHash .\scattafrase-2.0.0-rc.2.tar.gz -Algorithm SHA256`
+- PowerShell — `Get-FileHash .\scattafrase-2.3.0-rc.1.tar.gz -Algorithm SHA256`
 
 ## 3. Extraer e instalar
 
@@ -31,8 +33,8 @@ Usa una carpeta de instalación nueva. Detente ante el primer error. Si quieres 
 
 ```bash
 mkdir -p "$HOME/scattafrase"
-tar -xzf scattafrase-2.0.0-rc.2.tar.gz -C "$HOME/scattafrase"
-cd "$HOME/scattafrase/scattafrase-2.0.0-rc.2"
+tar -xzf scattafrase-2.3.0-rc.1.tar.gz -C "$HOME/scattafrase"
+cd "$HOME/scattafrase/scattafrase-2.3.0-rc.1"
 ./bootstrap/install.sh
 ```
 
@@ -40,8 +42,8 @@ cd "$HOME/scattafrase/scattafrase-2.0.0-rc.2"
 
 ```powershell
 New-Item -ItemType Directory -Force -Path "$HOME\scattafrase" | Out-Null
-tar.exe -xzf scattafrase-2.0.0-rc.2.tar.gz -C "$HOME\scattafrase"
-Set-Location -LiteralPath "$HOME\scattafrase\scattafrase-2.0.0-rc.2" -ErrorAction Stop
+tar.exe -xzf scattafrase-2.3.0-rc.1.tar.gz -C "$HOME\scattafrase"
+Set-Location -LiteralPath "$HOME\scattafrase\scattafrase-2.3.0-rc.1" -ErrorAction Stop
 .\bootstrap\install.cmd
 ```
 

@@ -1,9 +1,15 @@
+import { promisify } from 'node:util'
+import { gzip } from 'node:zlib'
 import { appendResponseHeader, defineEventHandler, getCookie, getRequestHeader, getRequestIP, getRequestProtocol, getRouterParam, setResponseHeader, setResponseStatus } from 'h3'
 import { EDITOR_ERROR_MESSAGES } from '../../../shared/content/editor.ts'
 import { getServerRuntime } from '../../lib/context.ts'
 import { EDITOR_SESSION_COOKIE } from '../../lib/editor/auth.ts'
-import { editorBodyLimit, editorCookieHeader, editorPrecheck, editorTooLarge, runEditorRoute, type EditorRequest, type EditorResponse } from '../../lib/editor/http.ts'
+import { acceptsGzip, editorBodyLimit, editorCookieHeader, editorPrecheck, editorTooLarge, runEditorRoute, type EditorRequest, type EditorResponse } from '../../lib/editor/http.ts'
 import { readCappedJsonResult } from '../../lib/lobby/h3.ts'
+
+const gzipAsync = promisify(gzip)
+/** JSON answers from this size on are sent compressed when the browser accepts gzip (the whole view on first load). */
+const COMPRESS_MIN_BYTES = 32 * 1024
 
 /**
  * Content editor API: `/api/editor/<operation>`. Checks that need
@@ -45,5 +51,12 @@ export default defineEventHandler(async (event) => {
     for (const [name, value] of Object.entries(response.raw.headers)) setResponseHeader(event, name, value)
     return response.raw.text
   }
-  return response.body
+  // Large JSON (the whole editor view) is compressed off the event loop; editor answers hold no secret.
+  const text = JSON.stringify(response.body)
+  if (Buffer.byteLength(text) < COMPRESS_MIN_BYTES) return response.body
+  setResponseHeader(event, 'vary', 'accept-encoding')
+  setResponseHeader(event, 'content-type', 'application/json; charset=utf-8')
+  if (!acceptsGzip(getRequestHeader(event, 'accept-encoding'))) return text
+  setResponseHeader(event, 'content-encoding', 'gzip')
+  return await gzipAsync(text, { level: 6 })
 })

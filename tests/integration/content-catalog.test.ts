@@ -33,7 +33,7 @@ describe('reloadable catalogs', () => {
     expect(live.wheels.origin).toBe('examples')
   })
 
-  it('reloads in place: the same objects show the new content', () => {
+  it('reloads in place: the same objects show the new content (official layer + local layer)', () => {
     const { data, list } = roots()
     const live = createLiveCatalogs(list)
     const phrases = live.phrases
@@ -41,17 +41,18 @@ describe('reloadable catalogs', () => {
     expect(phrases.origin).toBe('examples')
     live.reload()
     expect(phrases.origin).toBe('data')
-    expect(phrases.phrases.map((item) => item.id)).toEqual(['d-1'])
-    expect(phrases.byId('d-1')?.language).toBe('en')
-    expect(phrases.byId('ex-1')).toBeUndefined()
+    // the official records stay; local records are added on top.
+    expect(phrases.phrases.map((item) => item.id)).toEqual(['ex-1', 'ex-2', 'd-1'])
+    expect(phrases.byId('d-1')).toMatchObject({ language: 'en', origin: 'personal', catalog: 'personal', audience: 'classic' })
+    expect(phrases.byId('ex-1')).toMatchObject({ origin: 'official', catalog: 'classic-it' })
   })
 
-  it('keeps the data directory as the source once the editor manages it, even when empty', () => {
+  it('a legacy "managed" flag no longer hides the official phrases; only retired ids do', () => {
     const { data, list } = roots()
-    writeJson(data, EDITOR_META_FILE, JSON.parse(serializeEditorMeta({ ...emptyEditorMeta(), managed: { phrases: true, wheels: false } })))
+    writeJson(data, EDITOR_META_FILE, JSON.parse(serializeEditorMeta({ ...emptyEditorMeta(), managed: { phrases: true, wheels: false }, retired: { phrases: ['ex-2'], hints: [], wheels: [] } })))
     const live = createLiveCatalogs(list)
-    expect(live.phrases.origin).toBe('data')
-    expect(live.phrases.phrases).toEqual([])
+    expect(live.phrases.origin).toBe('examples')
+    expect(live.phrases.phrases.map((item) => item.id)).toEqual(['ex-1'])
     // Wheels are not managed yet: still the examples.
     expect(live.wheels.origin).toBe('examples')
   })

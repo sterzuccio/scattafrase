@@ -42,12 +42,23 @@ The `changes` job classifies the changed paths (`scripts/release/ci-changes.mjs`
 1. In the repository, open Actions, choose **Release** and **Run workflow** on `main`.
 2. Enter `version` (`X.Y.Z` or `X.Y.Z-rc.N`), `sha` (the approved commit) and `prerelease` (true for `-rc.N`, false for `X.Y.Z`). The `sha` is only a confirmation: the run always builds the commit it was started on (`github.sha`, the tip of `main` at dispatch time) and a first job without any checkout fails the run if the typed value is different. To release an earlier approved commit, `main` must still point at it.
 3. The `build` job fails closed if any of these is wrong: invalid version, mismatched prerelease flag, a commit that is not on `main` or differs from the checked-out one, a dirty tree, an existing tag, a version mismatch, a failing gate, a failing dataset, SBOM or package check, or a finding in the package scan.
-4. When `build` succeeds, the `release` job waits for approval of the `release` environment. Review the build log, then approve.
-5. The `release` job re-verifies checksums, attests the assets where the repository supports it, creates the annotated tag on the exact commit and creates a **draft** release with three assets:
-   - `scattafrase-<version>.tar.gz`: the official package;
-   - `SHA256SUMS`: checksums of the package and the SBOM;
-   - `scattafrase-<version>.cdx.json`: the CycloneDX SBOM.
-6. Read the draft, then publish it by hand. Tick **Set as the latest release** only for a stable version. Leave it unticked for release candidates.
+4. `build` produces and checks the source package, the SBOM and their digests (the checksum file is made at the end by the `release` job).
+5. In parallel with `build`, one job per optional asset group builds its files on a GitHub-hosted standard runner from the same commit and tests them natively. The groups and their inputs (all default to true; set one to false to leave it out):
+
+   | Input | Group | Files | Built and tested on |
+   | --- | --- | --- | --- |
+   | `include-macos` | `macos` | `scattafrase-<version>-macos-arm64.dmg` and `.zip` | macos-14 (build and test) |
+   | `include-windows` | `windows` | `scattafrase-<version>-windows-x64.zip` | build on ubuntu-latest, native test on windows-latest |
+   | `include-linux` | `linux` | `scattafrase-<version>-linux-x64.tar.gz` | ubuntu-latest |
+   | `include-docker-arm64` | `docker-arm64` | `scattafrase-<version>-docker-arm64.tar.gz` | ubuntu-24.04-arm |
+   | `include-docker-amd64` | `docker-amd64` | `scattafrase-<version>-docker-amd64.tar.gz` | ubuntu-latest |
+
+   Docker archives are `docker save | gzip` of a local image: nothing is pushed to or pulled from any registry. Each job records the SHA-256 of what it produced.
+6. When everything has finished, the `release` job waits for approval of the `release` environment. Review the build logs and the result of every group, then approve.
+7. The `release` job keeps only the groups that were requested **and** whose jobs all succeeded (a group that failed is left out and the notes say so; the source package is never affected), cross-checks every file against the digest recorded by its own job, builds `SHA256SUMS` over all the files, refuses any file that is not on the explicit list for the version and the groups (`scripts/release/lib.mjs`), attests the files that this very run built, creates the annotated tag on the exact commit and a **draft** release. The attached files are: `scattafrase-<version>.tar.gz` (official source package), the released groups' files, `SHA256SUMS` and `scattafrase-<version>.cdx.json` (CycloneDX SBOM). The notes come from `scripts/release/notes/<version>.md` when it exists (otherwise `scripts/release/notes-template.md`) and list only the files that are really attached; its first heading is the release title.
+8. Read the draft, then publish it by hand. Tick **Set as the latest release** only for a stable version. Leave it unticked for release candidates.
+
+Releases 2.0.0-rc.1 and 2.0.0-rc.2 have no groups: their three files and their pinned digests (`scripts/release/qualify-pins.json`) are unchanged and remain verifiable.
 
 The official package is the attached `.tar.gz`. GitHub's automatic "Source code" archives are not official packages and are not covered by the checksums.
 
@@ -86,6 +97,12 @@ On macOS use `shasum -a 256 --check --ignore-missing SHA256SUMS`.
 The "failed gate" and "no owner approval" rejections exercise the drill's own local logic only. The real enforcement is in `release.yml`: the `release` job `needs` the `build` job (which runs the gate), it uses the protected `release` environment (owner approval), and a `guard` job fails the run unless it was started from `refs/heads/main`. `TAG_LOOKUP=gh` (the exact-ref API lookup, where only 404 means "absent") and the tag creation through the API are validated only in the first hosted run (the F3 dry run), never by the drill.
 
 The workflow keeps the same separation: build (read-only) → verify → owner approval (protected environment) → annotated tag → draft release → manual publication. The drill records the SHA-256 of the compressed archive and of the decompressed tar. The gzip header carries an operating-system byte that Node.js sets from the host (3 on Linux, 19 on macOS); the packer now fixes it to 3, so the same commit produces the same `.tar.gz` bytes on every system (versions up to 2.0.0-rc.1 were packed without this normalisation and differ from a Linux build only in that one byte; the decompressed tar is identical). The official archive is still built by the release workflow, and users verify what they download with `SHA256SUMS`.
+
+## Qualifying a published release
+
+- `qualify-release.yml` qualifies the **source package** on seven environments (Windows CMD, PowerShell and pwsh, Linux x64 and arm64, macOS Intel and Apple Silicon): `source = candidate` packs the current commit, `source = release` downloads the published package and checks it against the pinned digests.
+- `qualify-standalone.yml` qualifies the **standalone assets** of a published release (macOS app, Windows and Linux portable packages, Docker archives): it downloads each file from the release page, checks it against `SHA256SUMS` (and against `pins[version].assets` in `qualify-pins.json` when present) and runs the native test of the repository. The two workflows are separate on purpose.
+- After publishing, add the digests of the published files to `scripts/release/qualify-pins.json` (`archive` and `sbom`, and optionally `assets` with one digest per file) and point the README links to the real files.
 
 ## Local checks
 

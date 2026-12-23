@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ScattaFrase</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/panel.css">
+<script src="/panel.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <img src="/icon.svg" alt="" width="40" height="40">
+  <h1>ScattaFrase</h1>
+  <p id="status" class="pill" role="status" aria-live="polite"></p>
+  <label class="lang"><span data-t="language"></span>
+    <select id="lang"><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option></select>
+  </label>
+</header>
+<main id="main">
+  <section id="locked" class="card" hidden><h2 data-t="lockedTitle"></h2><p data-t="lockedText"></p></section>
+  <section id="closed" class="card" hidden><h2 data-t="closedTitle"></h2><p data-t="closedText"></p></section>
+  <section id="import" class="card" hidden>
+    <h2 data-t="importTitle"></h2>
+    <p data-t="importText"></p>
+    <p class="mono" id="importPath"></p>
+    <p id="importBusy" class="warn" data-t="importLocked" hidden></p>
+    <div class="row"><button id="importYes" class="primary" data-t="importYes"></button><button id="importNo" data-t="importNo"></button></div>
+  </section>
+  <section id="error" class="card error" hidden>
+    <h2 data-t="errorTitle"></h2>
+    <p id="errorText"></p>
+    <div class="row"><button id="retry" class="primary" data-t="retry"></button><button id="showDiag" data-t="diagnostics"></button></div>
+  </section>
+  <section id="play" class="card" hidden>
+    <h2 data-t="playTitle"></h2>
+    <p id="adopted" class="note" data-t="adopted" hidden></p>
+    <div class="row big">
+      <a id="playLink" class="button primary" target="_blank" rel="noopener noreferrer"></a>
+      <a id="boardLink" class="button" target="_blank" rel="noopener noreferrer" data-t="board"></a>
+      <a id="editorLink" class="button" target="_blank" rel="noopener noreferrer" data-t="editor"></a>
+    </div>
+  </section>
+  <section id="qr" class="card" hidden>
+    <h2 data-t="qrTitle"></h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabJoin" aria-selected="true" aria-controls="qrPanel" data-t="tabPlayers"></button>
+      <button role="tab" id="tabHost" aria-selected="false" aria-controls="qrPanel" data-t="tabHost"></button>
+    </div>
+    <div id="qrPanel" role="tabpanel">
+      <img id="qrImage" alt="" width="264" height="264">
+      <p class="mono" id="qrText"></p>
+      <p id="qrHelp" class="note"></p>
+    </div>
+    <p id="noLan" class="warn" data-t="noLan" hidden></p>
+    <label class="field"><span data-t="network"></span><select id="network"></select></label>
+    <p id="netMissing" class="warn" data-t="netMissing" hidden></p>
+    <button id="netRefresh" data-t="refresh"></button>
+  </section>
+  <section id="data" class="card" hidden>
+    <h2 data-t="dataTitle"></h2>
+    <p class="note" data-t="dataText"></p>
+    <div class="row">
+      <button id="backupCreate" class="primary" data-t="backupCreate"></button>
+      <button id="uploadButton" data-t="restoreFile"></button><input type="file" id="upload" accept=".gz,.sha256" multiple hidden>
+      <button id="openData" data-t="openData"></button>
+      <button id="openBackups" data-t="openBackups"></button>
+    </div>
+    <p id="dataMsg" role="status" aria-live="polite"></p>
+    <table id="backups"><caption class="sr" data-t="backupsCaption"></caption>
+      <thead><tr><th scope="col" data-t="colDate"></th><th scope="col" data-t="colReason"></th><th scope="col" data-t="colVersion"></th><th scope="col" data-t="colState"></th><th scope="col"><span class="sr" data-t="colActions"></span></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="mono note" id="dataDir"></p>
+  </section>
+  <section id="more" class="card" hidden>
+    <h2 data-t="moreTitle"></h2>
+    <div class="row"><button id="diag" data-t="diagnostics"></button><button id="entry" hidden></button></div>
+    <pre id="diagText" hidden tabindex="0"></pre>
+    <button id="copyDiag" hidden data-t="copy"></button>
+  </section>
+  <footer class="row end"><span id="version" class="note"></span><button id="quit" class="danger" data-t="quit"></button></footer>
+</main>
+</body>
+</html>

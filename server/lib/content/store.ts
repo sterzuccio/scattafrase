@@ -110,9 +110,9 @@ function firstIssue(issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; me
 }
 
 /** Reads every phrase and wheel file of a content root, in a stable order. */
-export function readRootContent(root: string): RootContent {
+export function readRootContent(root: string, options: { wheels?: boolean; phrases?: boolean } = {}): RootContent {
   const phraseFiles: PhraseFile[] = []
-  const languages = listDir(join(root, 'phrases'))
+  const languages = options.phrases === false ? [] : listDir(join(root, 'phrases'))
     .filter((entry) => entry.isDirectory && CONTENT_SEGMENT_PATTERN.test(entry.name))
     .map((entry) => entry.name)
     .sort()
@@ -160,6 +160,7 @@ export function readRootContent(root: string): RootContent {
   }
 
   const wheelFiles: WheelFile[] = []
+  if (options.wheels === false) return { phraseFiles, wheelFiles }
   const names = listDir(join(root, 'wheels'))
     .filter((entry) => entry.isFile && entry.name.endsWith('.json') && CONTENT_SEGMENT_PATTERN.test(entry.name.slice(0, -5)))
     .map((entry) => entry.name)

@@ -15,7 +15,21 @@ Führe die Befehle im Installationsordner aus. Nutze in PowerShell `npm.cmd`. F�
 
 Die Prüfung ermittelt Version, Schema und Datenbankzustand. Bei gestopptem Server startet sie vorübergehend einen Server auf `127.0.0.1`, prüft und beendet ihn. **Dabei kann die Datenbank migriert werden.** Prüfe beim Versionsrückwechsel aus dem alten Ordner. Reguläres Beenden übernimmt das SQLite-WAL und gibt die Sperre frei. `SCATTAFRASE_LOG_LEVEL` bestimmt die Protokollstufe im Terminal und in systemd.
 
-Pro Datenordner ist ein Server erlaubt. Nach einem Absturz übernimmt der nächste Start normalerweise `.server.lock`. Entferne eine verbleibende Sperre nur, wenn weder Server noch Installation, Migration oder Wiederherstellung laufen. Wurde die Übernahme unterbrochen, prüfe dieselben Punkte und führe im Datenordner `rmdir .server.lock.reclaim` aus. Ist der Unterordner nicht leer, halte an und prüfe den Inhalt.
+Pro Datenordner ist ein Server erlaubt. Ein laufender Server hält zusätzlich `.server.sock` offen, das das Betriebssystem erst beim Prozessende schließt: Ein langsamer, angehaltener oder beschäftigter Server wird nie ersetzt, nach einem Absturz übernimmt der nächste Start die Sperre sofort. Datenordner auf Netzwerkdateisystemen (NFS, SMB) werden nicht unterstützt; eine Sperre eines anderen Rechners oder eines älteren Formats wartet auf eine manuelle Prüfung. Nach einem Absturz übernimmt der nächste Start normalerweise `.server.lock`. Entferne eine verbleibende Sperre nur, wenn weder Server noch Installation, Migration oder Wiederherstellung laufen. Wurde die Übernahme unterbrochen, prüfe dieselben Punkte und führe im Datenordner `rmdir .server.lock.reclaim` aus. Ist der Unterordner nicht leer, halte an und prüfe den Inhalt.
+
+**Wenn die Sperre aktiv bleibt und von Hand entfernt werden muss.** ScattaFrase ersetzt eine Sperre nur, wenn es beweisen kann, dass der vorherige Server beendet ist; im Zweifel verweigert es den Start. Verstrichene Zeit, die in der Sperre eingetragene Uhrzeit oder ein nicht überprüfbarer Neustart reichen nie aus. Die Ablehnung kann daher bestehen bleiben, obwohl kein Server läuft, insbesondere:
+
+- nach einem Absturz einer Version 2.0.x, wenn die neue Version ohne Neustart des Computers gestartet wird;
+- nach einem Neustart, wenn der Datenordner in einem Ordner liegt, der von einem anderen Rechner oder einer virtuellen Maschine freigegeben oder eingebunden ist (zum Beispiel ein Mac-Ordner, der in Docker Desktop eingebunden ist);
+- wenn die in der Sperre eingetragene Prozessnummer inzwischen einem anderen laufenden Node.js-Programm gehört.
+
+Bevor `.server.lock` von Hand entfernt wird:
+
+1. Prüfen, dass kein ScattaFrase-Server den Ordner nutzt, **auf jedem Computer, Container oder jeder virtuellen Maschine, die ihn sieht**: `node bootstrap/scripts/desktop-cli.mjs status --data-dir <Ordner>`, `systemctl status scattafrase`, `docker ps`, Desktop-App geschlossen. Unter Linux und macOS darf `lsof <Ordner>/.server.sock` bei gestopptem Server keinen Prozess zeigen.
+2. Prüfen, dass keine Installation, Aktualisierung, Migration oder Wiederherstellung läuft.
+3. Erst dann `.server.lock` (und `.server.sock`, falls vorhanden) aus dem Datenordner entfernen und neu starten.
+
+Datenordner auf Netzwerkdateisystemen (NFS, SMB, AFP) werden nicht unterstützt: Unter Linux wird die Sperre dort nie automatisch zurückgewonnen; unter macOS und Windows schützt die Sperre nur vor Starts auf demselben Computer, daher denselben Netzwerkordner nie von zwei Computern aus verwenden.
 
 ## 2. Vollsicherung
 
@@ -50,6 +64,12 @@ Die Wiederherstellung verschiebt Dateien schrittweise. Behebe bei `annullato (ro
 ## 4. Aktualisieren
 
 Erstelle eine Sicherung und kopiere Archiv und Prüfsumme auf einen externen Speicher. Stoppe den Server. Entpacke die neue Version neben der alten. Folge der [Installation](INSTALL.md) mit **demselben Datenordner**. Sichere auch `pre-migration` extern. Starte die neue Version, führe `npm run check` aus und erzeuge gegebenenfalls die Dienstdatei neu.
+
+### Von 2.0.0-rc.2 auf 2.3.0-rc.1
+
+Erstelle zuerst eine vollständige Sicherung und kopiere sie samt `.sha256`-Datei vom Computer weg. Das Datenbankschema bleibt bei 12: Das Update wendet keine Migration an und erstellt daher keine `pre-migration`-Sicherung. Die offiziellen Kataloge, Klassik (5.800 Rätsel), Junior (1.500 italienische Rätsel) und Familie (1.301 geeignete italienische Rätsel), erscheinen beim ersten Start, ohne deine Rätsel, Änderungen, Ausschlüsse, den Verlauf oder die Einstellungen zu ändern; wenn du sie nicht willst, schalte sie unter Inhalte → Kataloge ab. Zum Zurückgehen startest du den Ordner der Vorgängerversion auf denselben Daten (das Schema ist gleich) oder stellst die vor dem Update erstellte Sicherung wieder her. Bei den Desktop-Paketen und bei Docker bedeutet Aktualisieren, das Paket oder das Image zu ersetzen: siehe [DOWNLOADS.md](DOWNLOADS.md).
+
+**Große Importe und Speicher.** Ein Import von bis zu 20.000 Lösungen ist mit 768 MiB für den Server verfügbarem Speicher qualifiziert. Mit weniger als etwa 700 MiB ist der Import sehr großer Dateien nicht garantiert: Das Spiel lehnt ihn ab, bevor es Arbeit beginnt, und ändert keine Daten.
 
 ### Von 2.0.0-rc.1 auf 2.0.0-rc.2
 
@@ -96,3 +116,7 @@ Stoppe den Server und verschiebe den gesamten Ordner einschließlich `config.env
 ## Aktualisieren mit eigenem Katalog
 
 Sichere und exportiere deinen eigenen Katalog vor dem Update. Importiere die Dateien aus `examples/phrases/it` einzeln nach Schwierigkeitsgrad. Prüfe Konflikte und behalte vorhandene Einträge, damit deine Änderungen erhalten bleiben. Eine Importdatei darf höchstens 4 MB groß sein (der vollständige Katalog mit etwa 2,6 MB passt); größere Dateien werden mit HTTP 413 `IMPORT_TOO_LARGE` abgelehnt. Nach fünf falschen Passwörtern erlaubt der Editor alle 30 Sekunden einen Versuch pro Adresse und nennt die echte Wartezeit (`Retry-After`).
+
+### Wechsel auf 2.1: offizielle Kataloge
+
+Beim ersten Start der 2.1 sind die fünf offiziellen Klassik-Kataloge (Italienisch, Englisch, Spanisch, Französisch, Deutsch) aktiv, auch wenn der Datenordner bereits eigene Sätze enthält, von Hand oder mit dem Editor geschrieben. Das Update ändert und löscht nichts: eigene Sätze, Anpassungen, deaktivierte oder gelöschte Sätze, IDs, Spielverlauf und Einstellungen bleiben erhalten, und ein zweiter Start ergibt dasselbe Ergebnis. Nicht eingeordnete eigene Sätze bleiben im Publikum Klassik. Junior und Familie werden nur verwendet, wenn du sie in der Spielvorbereitung ausdrücklich wählst. Wenn du einen offiziellen Katalog nicht möchtest, schalte ihn unter Inhalte → Kataloge aus: Er bleibt auch bei späteren Updates aus.

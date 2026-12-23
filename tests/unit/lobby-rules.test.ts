@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { emptyAudienceSummaries } from '../../shared/game/pool'
 import { LobbyError } from '../../server/lib/lobby/errors'
 import { assertExpectedRevision, assertHostActionAllowed, isParticipant, playerStatusOf } from '../../server/lib/lobby/rules'
 import type { LobbyState } from '../../server/lib/lobby/service'
@@ -83,7 +84,7 @@ describe('snapshot projection per role', () => {
       joinUrlSource: 'lan',
       boardUrl: 'b',
       settings: { vowelCost: 500, showHints: false },
-      catalog: { origin: 'none', sources: [], wheels: [] },
+      catalog: { origin: 'none', sources: [], audiences: emptyAudienceSummaries(), wheels: [] },
       undo: { available: false, label: null }
     })
     expect(snapshot.players.map((player) => [player.id, player.status, player.connected])).toEqual([

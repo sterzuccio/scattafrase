@@ -17,7 +17,7 @@ import { join, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { gunzipSync } from 'node:zlib'
 import { parseArgs } from 'node:util'
-import { assetNames, isPrerelease, tagName, validateVersion } from './lib.mjs'
+import { assetNames, groupAssetNames, isPrerelease, tagName, validateVersion } from './lib.mjs'
 
 const sha256 = (data) => createHash('sha256').update(data).digest('hex')
 const here = resolve(import.meta.dirname, '..', '..')
@@ -264,6 +264,49 @@ export function runDrill({ source = here, version: versionOverride, keep = false
     const userCheck = node(ctx.work, ['packaging/release.mjs', 'verify', join(download, names.archive)])
     const sumsOk = readFileSync(join(download, names.sums), 'utf8').includes(`${sha256(readFileSync(join(download, names.archive)))}  ${names.archive}`)
     record('downloaded assets verify (names, SHA256SUMS, release:verify)', downloaded.ok && userCheck.ok && sumsOk)
+
+    // optional asset groups (desktop and Docker downloads): the real files are built by their own jobs, so the drill
+    // uses synthetic files with the exact names to rehearse the list, the checksums, the pruning and the refusals
+    {
+      const table = groupAssetNames(version)
+      const groupDir = (name, groups) => {
+        const dir = scratch(name)
+        for (const group of groups) for (const file of table[group]) writeFileSync(join(dir, file), `synthetic ${file}`)
+        return dir
+      }
+      const requested = 'macos,windows,linux,docker-arm64,docker-amd64'
+      const full = groupDir('groups-full', Object.keys(table))
+      const assembled = check(ctx, 'assemble', { DIST_DIR: full, ASSET_GROUPS: requested })
+      const verified = check(ctx, 'verify-assets', { DIST_DIR: full, ASSET_GROUPS: requested })
+      record('asset groups: SHA256SUMS covers the source package, the SBOM and every desktop and Docker file', assembled.ok && verified.ok, `${Object.values(table).flat().length} extra files`)
+      expectReject('asset groups: group files without that group requested', /exactly/, () => check(ctx, 'verify-assets', { DIST_DIR: full, ASSET_GROUPS: 'macos' }))
+      expectReject('asset groups: requested group with a missing file', /Missing asset|exactly/, () => {
+        const dir = groupDir('groups-missing', ['linux'])
+        return check(ctx, 'assemble', { DIST_DIR: dir, ASSET_GROUPS: 'linux,macos' })
+      })
+      expectReject('asset groups: unexpected extra file', /exactly/, () => {
+        const dir = groupDir('groups-extra', ['linux'])
+        check(ctx, 'assemble', { DIST_DIR: dir, ASSET_GROUPS: 'linux' })
+        writeFileSync(join(dir, `scattafrase-${version}-setup.exe`), 'x')
+        return check(ctx, 'verify-assets', { DIST_DIR: dir, ASSET_GROUPS: 'linux' })
+      })
+      expectReject('asset groups: desktop file tampered after SHA256SUMS', /Checksum mismatch/, () => {
+        const dir = groupDir('groups-tamper', ['windows'])
+        check(ctx, 'assemble', { DIST_DIR: dir, ASSET_GROUPS: 'windows' })
+        writeFileSync(join(dir, table.windows[0]), 'tampered')
+        return check(ctx, 'verify-assets', { DIST_DIR: dir, ASSET_GROUPS: 'windows' })
+      })
+      expectReject('asset groups: unknown group name', /Unknown asset group/, () => check(ctx, 'verify-assets', { DIST_DIR: full, ASSET_GROUPS: 'android' }))
+      const pruneDir = groupDir('groups-prune', Object.keys(table))
+      const pruned = check(ctx, 'prune', { DIST_DIR: pruneDir, ASSET_GROUPS: 'macos,linux' })
+      const rebuilt = check(ctx, 'assemble', { DIST_DIR: pruneDir, ASSET_GROUPS: 'macos,linux' })
+      const left = check(ctx, 'verify-assets', { DIST_DIR: pruneDir, ASSET_GROUPS: 'macos,linux' })
+      record('asset groups: a group that failed its test is removed and the release is rebuilt without it', pruned.ok && rebuilt.ok && left.ok && !readdirSync(pruneDir).some((file) => file.includes('windows') || file.includes('docker')))
+      const groupNotes = join(tmp, 'artifacts', 'groups-notes.md')
+      const noted = check(ctx, 'notes', { OUT: groupNotes, ASSET_GROUPS: 'macos,linux' })
+      const text = noted.ok ? readFileSync(groupNotes, 'utf8') : ''
+      record('asset groups: the notes list only the files that are released and say what is missing', noted.ok && text.includes(table.macos[0]) && !text.includes(table.windows[0]) && !text.includes(table['docker-amd64'][0]) && /Not attached/.test(text))
+    }
 
     // duplicate tag: remote only, then local too
     gitIn(ctx.work, 'tag', '-d', tag)

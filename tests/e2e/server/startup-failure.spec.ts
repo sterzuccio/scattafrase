@@ -11,6 +11,8 @@ import { test, expect } from '@playwright/test'
 // through the product's own start path (`scattafrase.mjs start --data-dir`), which prints the
 // release-layout messages (the secret lives in config.env, a bad data directory is refused by the CLI).
 const packaged = process.env.E2E_TARGET === 'package'
+// The desktop application has its own supervisor (tests/unit/desktop-supervisor and the desktop QA script cover its refusals); the operator CLI needs npm.
+test.skip(process.env.E2E_TARGET === 'desktop', 'covered by the desktop supervisor tests')
 const appDir = packaged ? resolve(process.env.E2E_PACKAGE_DIR ?? '') : process.cwd()
 const entry = resolve(appDir, '.output/server/index.mjs')
 const cli = resolve(appDir, 'bootstrap/scripts/scattafrase.mjs')

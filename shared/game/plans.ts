@@ -1,4 +1,5 @@
 import { extraSources } from './languages.ts'
+import { hasDuplicateSource, poolFieldsShape } from './pool.ts'
 import { z } from 'zod'
 import { GAME_MODES } from '../schemas/content.ts'
 import { DUPLICATE_RULES } from './classic.ts'
@@ -7,6 +8,7 @@ import { MAX_PLANNED_ROUNDS, MAX_VOWEL_COST } from './rules.ts'
 const field = z.string().max(100)
 const row = z.strictObject({
   mode: z.enum(GAME_MODES), additionalSources: extraSources, sourceKey: z.string().max(129), tag: field, planned: field,
+  ...poolFieldsShape,
   wheelId: field, activeBonuses: z.array(field).max(32).nullable(),
   duplicateRule: z.enum(DUPLICATE_RULES), revealPrize: field,
   timeModes: z.strictObject({
@@ -16,7 +18,10 @@ const row = z.strictObject({
     timedPoints: field, timedBonus: field, timedWrongPenalty: field,
     timedSkipAllowed: z.boolean(), timedSkipPenalty: field
   })
-})
+}).refine(r => {
+  const [language = '', difficulty = ''] = r.sourceKey.split('/')
+  return !hasDuplicateSource([{ language, difficulty }, ...r.additionalSources ?? []])
+}, 'Duplicate source')
 export const EveningPlanSchema = z.strictObject({
   name: z.string().trim().min(1).max(60),
   rows: z.array(row).min(1).max(MAX_PLANNED_ROUNDS),

@@ -4,16 +4,18 @@ This is a {{kind}}. It is a draft until the maintainer publishes it.
 
 ## Official package
 
-The official download is the source package attached to this release:
+The official download is the source package attached to this release. `{{archive}}` is the package to install from: follow `docs/INSTALL.md` inside it. `{{sums}}` lists the SHA-256 checksums of every file; `{{sbom}}` is the CycloneDX software bill of materials.
 
-- `{{archive}}` is the package to install from. Follow `docs/INSTALL.md` inside it.
-- `SHA256SUMS` lists the SHA-256 checksums of the package and the SBOM.
-- `{{sbom}}` is the CycloneDX software bill of materials.
+Files attached to this release:
+
+{{assets}}
+
+{{excluded}}
 
 Verify the download before using it:
 
 ```sh
-sha256sum --check --ignore-missing SHA256SUMS
+sha256sum --check --ignore-missing {{sums}}
 ```
 
 On macOS use `shasum -a 256 --check --ignore-missing SHA256SUMS`. On Windows PowerShell compare `Get-FileHash` with the matching line.

@@ -1,0 +1,324 @@
+{
+  "product": "ScattaFrase",
+  "edition": "V1-R3",
+  "status": "integrated",
+  "description": "Official read-only catalogs shipped with the application. Loaded at startup as the official layer, never copied into the data directory, never modified: changes belong to a new editorial edition.",
+  "provenance": {
+    "delivery": "V1-R3 editorial delivery (23 December 2026)",
+    "manifest": {
+      "name": "SCATTAFRASE_V1-R3_SHA256SUMS.txt",
+      "sha256": "a971c89fd4a40e0169902def6efa025b87ef968d8a58076a30a8c34c921c6ee1"
+    },
+    "archives": {
+      "SCATTAFRASE_INTERNATIONAL_V1-R3.zip": "0e8eb84b8f25aadd5c7f9d8db3ee4600283ae0948e4f52657bfc1aa1179a31c6",
+      "SCATTAFRASE_JUNIOR_IT_V1-R3.zip": "08a055462ce696ef1b69d6a544212618fcfd646145dabfe3d8d4b80fb54446b8"
+    },
+    "copy": "byte for byte from the verified archives; no reformatting, reordering or identifier change"
+  },
+  "classic": {
+    "en": {
+      "file": "classic/scattafrase-content.en.json",
+      "format": "scattafrase-content",
+      "formatVersion": 1,
+      "language": "en",
+      "audience": "classic",
+      "bytes": 391102,
+      "sha256": "5e86d1ca9f4bb67ba3b2dd6da2f3b0f7aa7b14034f8162f44adbb75baf5f31be",
+      "solutions": 1000,
+      "hints": 4000,
+      "difficulties": {
+        "easy": 350,
+        "medium": 450,
+        "hard": 200
+      },
+      "categories": [
+        "a-scuola",
+        "cinema",
+        "cucina",
+        "giochi-e-passatempi",
+        "in-viaggio",
+        "modi-di-dire",
+        "oggetti",
+        "sport",
+        "vita-quotidiana"
+      ],
+      "combinations": 27,
+      "minimumPerCombination": 20,
+      "idPrefix": "sf-en-",
+      "ids": 1000,
+      "wheels": 0,
+      "catalog": "classic-en"
+    },
+    "es": {
+      "file": "classic/scattafrase-content.es.json",
+      "format": "scattafrase-content",
+      "formatVersion": 1,
+      "language": "es",
+      "audience": "classic",
+      "bytes": 248147,
+      "sha256": "ae07b6652a2ed54fece18f33fb02879939c019b940d8ef69903d5fa5254478ac",
+      "solutions": 600,
+      "hints": 2400,
+      "difficulties": {
+        "easy": 210,
+        "medium": 270,
+        "hard": 120
+      },
+      "categories": [
+        "animali",
+        "cucina",
+        "in-viaggio",
+        "modi-di-dire",
+        "oggetti",
+        "vita-quotidiana"
+      ],
+      "combinations": 18,
+      "minimumPerCombination": 20,
+      "idPrefix": "sf-es-",
+      "ids": 600,
+      "wheels": 0,
+      "catalog": "classic-es"
+    },
+    "fr": {
+      "file": "classic/scattafrase-content.fr.json",
+      "format": "scattafrase-content",
+      "formatVersion": 1,
+      "language": "fr",
+      "audience": "classic",
+      "bytes": 255188,
+      "sha256": "6c316fe2280f0844922487401e0cd5f0b0a9273e100bfa5ac183b115a86ed2ee",
+      "solutions": 600,
+      "hints": 2400,
+      "difficulties": {
+        "easy": 210,
+        "medium": 270,
+        "hard": 120
+      },
+      "categories": [
+        "animali",
+        "cucina",
+        "in-viaggio",
+        "modi-di-dire",
+        "oggetti",
+        "vita-quotidiana"
+      ],
+      "combinations": 18,
+      "minimumPerCombination": 20,
+      "idPrefix": "sf-fr-",
+      "ids": 600,
+      "wheels": 0,
+      "catalog": "classic-fr"
+    },
+    "de": {
+      "file": "classic/scattafrase-content.de.json",
+      "format": "scattafrase-content",
+      "formatVersion": 1,
+      "language": "de",
+      "audience": "classic",
+      "bytes": 247636,
+      "sha256": "8173b5c8d9dbf31a9aebd96bd28c1971181f69924631ff9c844a0747fe4c93ee",
+      "solutions": 600,
+      "hints": 2400,
+      "difficulties": {
+        "easy": 210,
+        "medium": 270,
+        "hard": 120
+      },
+      "categories": [
+        "cinema",
+        "cucina",
+        "in-viaggio",
+        "modi-di-dire",
+        "oggetti",
+        "vita-quotidiana"
+      ],
+      "combinations": 18,
+      "minimumPerCombination": 20,
+      "idPrefix": "sf-de-",
+      "ids": 600,
+      "wheels": 0,
+      "catalog": "classic-de"
+    }
+  },
+  "junior": {
+    "language": "it",
+    "audience": "junior",
+    "status": "integrated",
+    "solutions": 1500,
+    "hints": 6000,
+    "difficulties": {
+      "facile": 493,
+      "media": 605,
+      "difficile": 402
+    },
+    "ageBands": {
+      "6-8": 493,
+      "9-11": 652,
+      "12-14": 355
+    },
+    "categories": [
+      "animali",
+      "avventure",
+      "canzoni",
+      "cartoni",
+      "cibo",
+      "fiabe",
+      "film-animati",
+      "giochi",
+      "magia",
+      "personaggi",
+      "preistoria",
+      "scuola",
+      "spazio",
+      "sport",
+      "videogiochi"
+    ],
+    "combinations": 45,
+    "minimumPerCombination": 24,
+    "idPrefix": "sf-jr-",
+    "files": {
+      "facile": {
+        "file": "junior/it/facile.json",
+        "bytes": 305425,
+        "sha256": "52ad3430063733a383330c68ec061d7761cae0823118f063f5de511483c7e615"
+      },
+      "media": {
+        "file": "junior/it/media.json",
+        "bytes": 385132,
+        "sha256": "557fbde903f7988a8f046b74d2a6f7514c064aab25b9c59146e5325f38ae3fbf"
+      },
+      "difficile": {
+        "file": "junior/it/difficile.json",
+        "bytes": 260704,
+        "sha256": "a2640a5968343223d481d21f0d284b782dcf86d4fe02128105d767be5f20202a"
+      },
+      "METADATA": {
+        "file": "junior/it/METADATA.json",
+        "bytes": 357648,
+        "sha256": "5637c4d22d8505f3d3637f771798ffac0b754b39c1b688f1c4c634cd695c111e"
+      },
+      "FAMILY": {
+        "file": "junior/it/FAMILY.json",
+        "bytes": 33829,
+        "sha256": "f3a02694c3d3171573c33f6fafb8c39427584f2611db51d121991aa2602597ce"
+      }
+    },
+    "metadata": "METADATA.json: one record per identifier (audience, language, ageBand, category, categoryLabel, difficulty, familyEligible)",
+    "catalog": "junior-it"
+  },
+  "family": {
+    "definition": "selection of Junior identifiers (FAMILY.json), never a separate copy of the phrases",
+    "solutions": 1301,
+    "difficulties": {
+      "facile": 474,
+      "media": 523,
+      "difficile": 304
+    },
+    "combinations": 45,
+    "minimumPerCombinationBeforeHistory": 20
+  },
+  "totals": {
+    "newSolutions": 4300,
+    "newHints": 17200,
+    "withItalianClassic": {
+      "solutions": 7300,
+      "hints": 29200
+    }
+  },
+  "identifiers": {
+    "unique": true,
+    "collisionsWithItalianClassic": 0,
+    "retiredSinceR2": [
+      {
+        "language": "en",
+        "retired": "sf-en-135da8287797a4",
+        "replacement": "sf-en-2d2a6364b62c3a"
+      },
+      {
+        "language": "en",
+        "retired": "sf-en-50d0f8a388e0ad",
+        "replacement": "sf-en-f93a9952833c25"
+      },
+      {
+        "language": "en",
+        "retired": "sf-en-ec598cd8f2e7cd",
+        "replacement": "sf-en-944e94a554afec"
+      }
+    ],
+    "legacyAlerts": [
+      {
+        "audience": "junior",
+        "id": "sf-jr-883e7d1201c2a1"
+      },
+      {
+        "audience": "junior",
+        "id": "sf-jr-ac7d64edc7bce1"
+      },
+      {
+        "audience": "junior",
+        "id": "sf-jr-0a605d63cbd96b"
+      }
+    ],
+    "note": "Retired identifiers are listed in LINEAGE.json (retired): a local copy equal to a shipped version is shown as retired-official and never drawn; nothing is deleted automatically. The three Junior legacy alerts are R2 additions kept in R3 with unchanged text and hints; Junior was never shipped, so no migration is needed."
+  },
+  "italianClassic": {
+    "revision": "V4-r3",
+    "unchanged": true,
+    "bundleSha256": "0400e83a6e2125e8560211f61ce19a6552ff27804dad0c89d177bf49da95af17",
+    "path": "examples/phrases/it"
+  },
+  "compatibility": {
+    "loader": "server/lib/content/official.ts",
+    "overlay": "server/lib/content/overlay.ts",
+    "categories": "CATEGORIES.json",
+    "lineage": "LINEAGE.json (scripts/content/catalogs.mjs lineage)",
+    "verify": "node scripts/content/catalogs.mjs verify"
+  },
+  "license": "PolyForm Noncommercial 1.0.0 (see LICENSE)",
+  "files": {
+    "CATEGORIES.json": {
+      "bytes": 6382,
+      "sha256": "a3bccc90715c2b15e337a6dca476a4af5f862272ea9e25c61c860301cf098fce"
+    },
+    "LINEAGE.json": {
+      "bytes": 26970,
+      "sha256": "59d8f6ec65a0b08543c913a3712f1bbb741076ab3458143fd6a1fd819cf72060"
+    },
+    "classic/scattafrase-content.de.json": {
+      "bytes": 247636,
+      "sha256": "8173b5c8d9dbf31a9aebd96bd28c1971181f69924631ff9c844a0747fe4c93ee"
+    },
+    "classic/scattafrase-content.en.json": {
+      "bytes": 391102,
+      "sha256": "5e86d1ca9f4bb67ba3b2dd6da2f3b0f7aa7b14034f8162f44adbb75baf5f31be"
+    },
+    "classic/scattafrase-content.es.json": {
+      "bytes": 248147,
+      "sha256": "ae07b6652a2ed54fece18f33fb02879939c019b940d8ef69903d5fa5254478ac"
+    },
+    "classic/scattafrase-content.fr.json": {
+      "bytes": 255188,
+      "sha256": "6c316fe2280f0844922487401e0cd5f0b0a9273e100bfa5ac183b115a86ed2ee"
+    },
+    "junior/it/FAMILY.json": {
+      "bytes": 33829,
+      "sha256": "f3a02694c3d3171573c33f6fafb8c39427584f2611db51d121991aa2602597ce"
+    },
+    "junior/it/METADATA.json": {
+      "bytes": 357648,
+      "sha256": "5637c4d22d8505f3d3637f771798ffac0b754b39c1b688f1c4c634cd695c111e"
+    },
+    "junior/it/difficile.json": {
+      "bytes": 260704,
+      "sha256": "a2640a5968343223d481d21f0d284b782dcf86d4fe02128105d767be5f20202a"
+    },
+    "junior/it/facile.json": {
+      "bytes": 305425,
+      "sha256": "52ad3430063733a383330c68ec061d7761cae0823118f063f5de511483c7e615"
+    },
+    "junior/it/media.json": {
+      "bytes": 385132,
+      "sha256": "557fbde903f7988a8f046b74d2a6f7514c064aab25b9c59146e5325f38ae3fbf"
+    }
+  }
+}

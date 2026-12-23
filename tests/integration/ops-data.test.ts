@@ -209,6 +209,37 @@ describe('full data backup and offline restore', () => {
     expect(loadContentBackup(dataDir, contentBackupId).files.length).toBeGreaterThan(0)
   })
 
+  it('round-trips the content classification (disabled catalogs, personal audiences) and the official customizations', () => {
+    const dataDir = temp.create()
+    mkdirSync(join(dataDir, '.editor'), { recursive: true })
+    const classification = `${JSON.stringify({ format: 'scattafrase-classification', version: 1, phrases: { 'my-1': { audience: 'junior', ageBand: '6-8', familyEligible: true } }, disabledCatalogs: ['classic-fr'] }, null, 2)}\n`
+    const overrides = `${JSON.stringify({ format: 'scattafrase-overrides', version: 1, base: { 'it-facile-000001': '0'.repeat(32) } }, null, 2)}\n`
+    writeFileSync(join(dataDir, '.editor', 'classification.json'), classification)
+    writeFileSync(join(dataDir, '.editor', 'overrides.json'), overrides)
+    const backup = createDataBackup({ dataDir, databasePath: dbPath(dataDir), reason: 'manual', appVersion: 't' })
+    expect(backup.manifest.files.map((file) => file.path)).toEqual(expect.arrayContaining(['content/.editor/classification.json', 'content/.editor/overrides.json']))
+    rmSync(join(dataDir, '.editor'), { recursive: true })
+    restoreDataBackup({ dataDir, databasePath: dbPath(dataDir), archivePath: backup.archive, appVersion: 't', migrations })
+    expect(readFileSync(join(dataDir, '.editor', 'classification.json'), 'utf8')).toBe(classification)
+    expect(readFileSync(join(dataDir, '.editor', 'overrides.json'), 'utf8')).toBe(overrides)
+  })
+
+  it('a backup without the classification (earlier versions) keeps the current classification and customizations', () => {
+    const dataDir = temp.create()
+    mkdirSync(join(dataDir, 'phrases', 'it'), { recursive: true })
+    writeFileSync(join(dataDir, 'phrases', 'it', 'facile.json'), '[]')
+    const old = createDataBackup({ dataDir, databasePath: dbPath(dataDir), reason: 'manual', appVersion: 't' })
+    expect(old.manifest.files.map((file) => file.path)).not.toContain('content/.editor/classification.json')
+    mkdirSync(join(dataDir, '.editor'), { recursive: true })
+    const classification = `${JSON.stringify({ format: 'scattafrase-classification', version: 1, phrases: {}, disabledCatalogs: ['classic-de'] }, null, 2)}\n`
+    writeFileSync(join(dataDir, '.editor', 'classification.json'), classification)
+    writeFileSync(join(dataDir, '.editor', 'overrides.json'), '{"format":"scattafrase-overrides","version":1,"base":{}}\n')
+    const result = restoreDataBackup({ dataDir, databasePath: dbPath(dataDir), archivePath: old.archive, appVersion: 't', migrations })
+    expect(result.keptCurrent).toEqual(['.editor/classification.json', '.editor/overrides.json'])
+    expect(readFileSync(join(dataDir, '.editor', 'classification.json'), 'utf8')).toBe(classification)
+    expect(existsSync(join(dataDir, '.editor', 'overrides.json'))).toBe(true)
+  })
+
   it('refuses damaged, altered, unsafe and newer-schema backups without changing anything', () => {
     const dataDir = temp.create()
     stop(start(dataDir))

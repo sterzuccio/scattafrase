@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ScattaFrase
+Comment=Gioco di parole per la famiglia (rete locale)
+Exec=sh -c 'exec "$(dirname "$1")/ScattaFrase"' sh %k
+Icon=applications-games
+Terminal=false
+Categories=Game;
+StartupNotify=true

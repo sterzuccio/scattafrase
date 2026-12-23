@@ -15,7 +15,21 @@ Run commands in the installed application folder. Use `npm.cmd` in PowerShell. F
 
 The check verifies the application version, schema and database. If stopped, it starts a temporary server on `127.0.0.1`, tests it and shuts it down. **This may migrate the database.** During rollback use the old folder for this check. Normal shutdown checkpoints the SQLite WAL and releases the lock. Terminal and systemd logs follow `SCATTAFRASE_LOG_LEVEL`.
 
-One server per data directory. After a crash, startup normally reclaims `.server.lock`. Only remove a persistent lock after confirming that no server, installer, migration or restore is running. If recovery itself was interrupted, apply the same checks and run `rmdir .server.lock.reclaim` in the data directory. Stop and investigate if it is not empty.
+One server per data directory. A running server also keeps `.server.sock` open, and the operating system closes it only when the process ends: a slow, suspended or busy server is never replaced, while after a crash the next start reclaims the lock immediately. Data directories on network file systems (NFS, SMB) are not supported; a lock from another computer or an older format waits for a manual check. After a crash, startup normally reclaims `.server.lock`. Only remove a persistent lock after confirming that no server, installer, migration or restore is running. If recovery itself was interrupted, apply the same checks and run `rmdir .server.lock.reclaim` in the data directory. Stop and investigate if it is not empty.
+
+**When the lock stays active and must be removed by hand.** ScattaFrase replaces a lock only when it can prove that the previous server has ended; when in doubt it refuses to start. Elapsed time, the time recorded in the lock or an unverifiable restart are never enough. The refusal can therefore persist even when no server is running, in particular:
+
+- after a crash of a 2.0.x version, when the new version is started without restarting the computer;
+- after a restart, when the data directory is on a folder shared or mounted from another machine or a virtual machine (for example a Mac folder mounted into Docker Desktop);
+- when the process number recorded in the lock was given to another running Node.js program.
+
+Before removing `.server.lock` by hand:
+
+1. Check that no ScattaFrase server uses the folder, **on every computer, container or virtual machine that can see it**: `node bootstrap/scripts/desktop-cli.mjs status --data-dir <folder>`, `systemctl status scattafrase`, `docker ps`, the desktop app closed. On Linux and macOS, with the server stopped, `lsof <folder>/.server.sock` must show no process.
+2. Check that no installation, update, migration or restore is running.
+3. Only then remove `.server.lock` (and `.server.sock`, if present) from the data directory and start again.
+
+Data directories on network file systems (NFS, SMB, AFP) are not supported: on Linux the lock is never reclaimed automatically; on macOS and Windows the lock only protects against starts on the same computer, so never use the same network folder from two computers.
 
 ## 2. Full backup
 
@@ -50,6 +64,12 @@ The restore moves files in stages. If you see `annullato (rolled back): i dati s
 ## 4. Upgrade
 
 Back up first and copy the archive and hash off the machine. Stop the server. Extract the new version alongside the old one. Follow [Installation](INSTALL.md) with **the same data directory**. Save the automatic `pre-migration` backup externally. Start the new version, run `npm run check` and regenerate any service unit.
+
+### From 2.0.0-rc.2 to 2.3.0-rc.1
+
+First make a full backup and copy it, with its `.sha256` file, off the computer. The database schema stays at 12: the upgrade applies no migration and therefore creates no `pre-migration` backup. The official catalogs, Classic (5,800 phrases), Junior (1,500 Italian phrases) and Family (1,301 suitable Italian phrases), appear at the first start without changing your phrases, edits, exclusions, history or preferences; if you do not want them, switch them off in Content → Catalogs. To go back, start the folder of the previous version on the same data (the schema is the same) or restore the backup made before the upgrade. With the desktop packages and with Docker, upgrading means replacing the package or the image: see [DOWNLOADS.md](DOWNLOADS.md).
+
+**Large imports and memory.** An import of up to 20,000 solutions is qualified with 768 MiB of memory available to the server. With less than about 700 MiB, importing very large files is not guaranteed: the game refuses it before starting any work and changes no data.
 
 ### From 2.0.0-rc.1 to 2.0.0-rc.2
 
@@ -96,3 +116,7 @@ Stop the server and move the entire folder including `config.env` and `backups/`
 ## Updating with a personal catalogue
 
 Back up and export before updating a personal catalog. Import the level files from `examples/phrases/it` separately. Preview conflicts and keep existing records to preserve local edits. An import file may be at most 4 MB (the full catalogue, about 2.6 MB, fits); larger files are refused with HTTP 413 `IMPORT_TOO_LARGE`, other editor requests are limited to 64 KB. After five wrong passwords the editor allows one attempt every 30 seconds per address and reports the real wait (`Retry-After`).
+
+### Moving to 2.1: official catalogues
+
+On the first 2.1 start the five official Classic catalogues (Italian, English, Spanish, French, German) are switched on even when the data directory already holds your own phrases, written by hand or with the editor. The update changes or deletes nothing: personal phrases, customizations, disabled or deleted phrases, ids, game history and preferences stay as they are, and a second start gives the same result. Your unclassified phrases stay in the Classic audience. Junior and Family are used only when you choose them explicitly in the game setup. If you do not want an official catalogue, switch it off under Content → Catalogs: it stays off in later updates too.

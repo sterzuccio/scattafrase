@@ -1,3 +1,4 @@
+import type { AgeBand, PlayAudience } from '../content/catalog.ts'
 import type { GameMode } from '../schemas/content.ts'
 import type { BonusIcon, BonusTone } from './bonuses.ts'
 import type { DuplicateRule, SpinOutcome, TurnPhase } from './classic.ts'
@@ -232,11 +233,34 @@ export type HostWheelOption = {
   defaultActiveBonusTypes: string[]
 }
 
+/**
+ * Controls summary of one play audience: what the Host can pick, with
+ * counts only (never a solution). `unusedInGame` counts distinct solutions
+ * (same language and canonical answer = one) not yet played in this game.
+ */
+export type HostAudienceSummary = {
+  /** Enabled records exist for this audience: otherwise the UI hides or disables it. */
+  available: boolean
+  total: number
+  unusedInGame: number
+  languages: Array<{
+    language: string
+    total: number
+    difficulties: Array<{ difficulty: string; total: number; unusedInGame: number }>
+  }>
+  /** Junior and Family only; empty for Classic and Custom. */
+  ageBands: Array<{ ageBand: AgeBand; total: number; unusedInGame: number }>
+  tags: Array<{ tag: string; total: number; unusedInGame: number }>
+}
+
 /** Runtime phrase catalog summary for the Host (never sent to Board/Player). */
 export type HostCatalog = {
   /** Where phrases were loaded from: the data directory, the bundled examples, or nothing. */
   origin: 'data' | 'examples' | 'none'
+  /** Classic audience only (the pre-audience shape): Junior, Family and Custom are in `audiences`. */
   sources: Array<{ language: string; difficulty: string; total: number; unusedInGame: number; tags: string[]; countsByTag: Record<string, { total: number; unusedInGame: number }> }>
+  /** Per play audience: the data the Host controls are built from. */
+  audiences: Record<PlayAudience, HostAudienceSummary>
   /** Runtime wheel catalog: first entry is the default wheel. */
   wheels: HostWheelOption[]
 }

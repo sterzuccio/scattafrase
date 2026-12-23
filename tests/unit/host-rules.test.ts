@@ -158,7 +158,23 @@ describe('runtime phrase catalog', () => {
     })
     const catalog = loadPhraseCatalog([{ origin: 'data', dir: data }])
     expect(catalog.origin).toBe('data')
-    expect(catalog.phrases).toEqual([{ id: 'p1', language: 'it', difficulty: 'facile', text: 'RITORNO AL FUTURO', tags: ['cinema'], hints: [{ id: 'h1', text: 'Tempo', enabled: true }] }])
+    expect(catalog.phrases).toEqual([
+      {
+        id: 'p1',
+        language: 'it',
+        difficulty: 'facile',
+        text: 'RITORNO AL FUTURO',
+        tags: ['cinema'],
+        hints: [{ id: 'h1', text: 'Tempo', enabled: true }],
+        // Personal content without a classification is Classic.
+        audience: 'classic',
+        ageBand: null,
+        familyEligible: false,
+        catalog: 'personal',
+        origin: 'personal',
+        textKey: 'it:RITORNOALFUTURO'
+      }
+    ])
     expect(catalog.byId('p1')?.text).toBe('RITORNO AL FUTURO')
     expect(catalog.issues.map((issue) => `${issue.file}:${issue.path}`)).toEqual([
       'data/phrases/en/hard.json:',

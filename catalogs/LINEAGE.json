@@ -1,0 +1,1056 @@
+{
+  "format": "scattafrase-lineage",
+  "version": 1,
+  "algorithm": "sha256(JSON.stringify([cleanText(text), hints.map(cleanText), tags.map(cleanText).sort()])).hex[0:32]",
+  "fingerprints": {
+    "it-easy-000001": [
+      "d6aec9b8b831f61bff580d93c5be4a57"
+    ],
+    "it-easy-000002": [
+      "887ef2f8e2edd5453f1f5806dc2b550f"
+    ],
+    "it-easy-000056": [
+      "6ef6b198123ade1711d34468a0030c2a"
+    ],
+    "it-easy-000059": [
+      "5ffc0f5db09c46e766c692b35c53d7de"
+    ],
+    "it-easy-000060": [
+      "27b5fb0d548fb36c167cb30c114efe0b"
+    ],
+    "it-easy-000061": [
+      "0a61eb760f316950b78e3b8a1abefc02"
+    ],
+    "it-easy-000062": [
+      "80ef0f272d882abdc3359fe465be421a"
+    ],
+    "it-easy-000259": [
+      "845a0284c84040feb848b82ecaf3de10"
+    ],
+    "it-easy-000261": [
+      "0850e079a6411b8509e72513fbb7562d"
+    ],
+    "it-hard-000031": [
+      "c1e267cdf0b35448a42be81b44a94757"
+    ],
+    "it-hard-000035": [
+      "7fe479889804cdc6f7bff73cb7fc9261"
+    ],
+    "it-hard-000142": [
+      "1566a57821defc62cd36b64df609c973"
+    ],
+    "it-medium-000068": [
+      "e8dd9a481f426d5fa43cb5d5b3dc6dfa"
+    ],
+    "it-medium-000073": [
+      "0559b15e34490e9c1834460f3283e75a"
+    ],
+    "it-medium-000077": [
+      "ea04e54fa907012ffc7b5edb2d31ba51"
+    ],
+    "it-medium-000305": [
+      "3eec5ef36b9a19e2355a99380972fac8"
+    ],
+    "it-medium-000307": [
+      "ab2332e2cdf04d51a68cbf10c4dc840b"
+    ],
+    "it-medium-000308": [
+      "daa6eff4d1d58ceb35a1c65974781876"
+    ],
+    "it-v4-34674c8ae82fab72": [
+      "6d1196f01f55b576579d858a03290268"
+    ],
+    "it-v4-67ac57d32e2b3edd": [
+      "5f914ee1eb03616b53c7b00ff871ba7c"
+    ],
+    "sf-de-00b12380629be6": [
+      "51e2e547ef9b7608e3e959ccb1a3ad59"
+    ],
+    "sf-de-03da97c3e8f097": [
+      "1e3afe1fb6b2e49860d0afa8b2e4cb01"
+    ],
+    "sf-de-082dd9d92d0ac1": [
+      "afa6b0a7780afea772af6e9fc2e7924d"
+    ],
+    "sf-de-0b2233ab08e966": [
+      "9d81117ea96c3c3c05df19a4f6113390"
+    ],
+    "sf-de-14446413e9225c": [
+      "1d0337fbb4f7ebad48c5d0f89efa8ef9"
+    ],
+    "sf-de-14da20c514f5eb": [
+      "e63bfca58024d83d36250b6f2666e213"
+    ],
+    "sf-de-152f87b122cf8b": [
+      "98abe42bf48073f09edbd65dec057f84"
+    ],
+    "sf-de-1823816e1a9978": [
+      "a9b8aceb47792cf1aeab5efcf0836a05"
+    ],
+    "sf-de-2512a9e450ced7": [
+      "b58e6050cadec24d71e375d1aff07bf0"
+    ],
+    "sf-de-274730cc3d2dd5": [
+      "953bb50cb8d355ea9d41e0f85c51bd00"
+    ],
+    "sf-de-29aed07a5ff6d3": [
+      "ce9308cdc4c85df8bb32ded544fe5bdd"
+    ],
+    "sf-de-2bcf9d66ef41a4": [
+      "6dde52412ef1b9cc95715ae446bce532"
+    ],
+    "sf-de-2fdd486ef33ba5": [
+      "9f632d7489f7ff187c3a998249bebe0f"
+    ],
+    "sf-de-3021d3725a11a1": [
+      "6b0d70c415d140b9de7a6761561aded1"
+    ],
+    "sf-de-3454dbdab11f3e": [
+      "6671be64b64395e8eaa8cd4454da69ce"
+    ],
+    "sf-de-34ad75b90d56b9": [
+      "bdd58f7a9f30443d2af6670e2538247f"
+    ],
+    "sf-de-3748e3dabf7c62": [
+      "50fb58dcad9fe0d647f37918ce7db29c"
+    ],
+    "sf-de-3a8dd96ae0d14f": [
+      "b85014ca1eff7926622bf8e305bb86fa"
+    ],
+    "sf-de-3d80f4b7f047bc": [
+      "adf0d56733e3a18423a5e4bbc4a3f174"
+    ],
+    "sf-de-3f5ac562092da2": [
+      "ff90a4373df71d1e335e6f5c5cb18917"
+    ],
+    "sf-de-43a596216852ea": [
+      "4aea6563855b8cdc5ed8aecc9b035295"
+    ],
+    "sf-de-4b18d29e700923": [
+      "4183c086b4206b369fa282c6798eca45"
+    ],
+    "sf-de-5294f1129b7c8f": [
+      "401bda2ae5e38e6ed0586492ace641c3"
+    ],
+    "sf-de-5663c702468221": [
+      "b0f4b9b67d394147999b2b6cf494ca23"
+    ],
+    "sf-de-5794ec756c16b3": [
+      "98caaef1b774ca5eff643f1994f17d4b"
+    ],
+    "sf-de-5df7b7d89e4c59": [
+      "ef7a446816a9c5d785a1d26b63b00b52"
+    ],
+    "sf-de-603be65c1a8548": [
+      "9a15fb5165963c09e5f3c5ebed5a4492"
+    ],
+    "sf-de-62f2ed4f1c1865": [
+      "754ded1fb4fd88a1ddbab44fc9d62422"
+    ],
+    "sf-de-685d4c287ad47c": [
+      "69071c2229ff91cc7bca608d3c69368d"
+    ],
+    "sf-de-68ce3a21444668": [
+      "f1c6c11767315127bed0f254a8323c9a"
+    ],
+    "sf-de-6a17d284818269": [
+      "554987ad6ecd609d8eb007a43cf46c84"
+    ],
+    "sf-de-6c02996ad909e2": [
+      "fb1fb1f129c03807d879d8c600f71e8c"
+    ],
+    "sf-de-703c9c8c0a1a92": [
+      "9682c3c23454b8d9389c4f31dc31075d"
+    ],
+    "sf-de-7271ceb7d3815a": [
+      "298680efd161565aca32a0a2b445bf81"
+    ],
+    "sf-de-74b6d4debc6e92": [
+      "79c8093fc0030f37c277ed3c985d0a1b"
+    ],
+    "sf-de-74efeb725270c6": [
+      "314a605af2021893f579f66d9adafc1f"
+    ],
+    "sf-de-75e6e42c258d37": [
+      "e3c7a5ac6ec5b240402c2703b08efe52"
+    ],
+    "sf-de-76afc0272accfe": [
+      "843844fdcb32460b9934067638583322"
+    ],
+    "sf-de-77f56f85d6aa6a": [
+      "b0a5414bacb82bb3eedac763f3af33aa"
+    ],
+    "sf-de-77ffeb9c9a69d4": [
+      "43eb6ff93bb55c3cc03a5ad7225e3cf5"
+    ],
+    "sf-de-7a0a10a332ce43": [
+      "019c0aeaef608294a6aced21b7c3d38a"
+    ],
+    "sf-de-7b4f77ff239d8d": [
+      "0ff0071540dd461f3a6ca0a0e330851b"
+    ],
+    "sf-de-7b73afaecf43d9": [
+      "731a583e1cb069d30d41b4175ed012b0"
+    ],
+    "sf-de-7b9b77047392e8": [
+      "6f4ef1cf0d334699446a80a8044f7a91"
+    ],
+    "sf-de-82c268d2914720": [
+      "eba2542cbd533028c85588204205f5de"
+    ],
+    "sf-de-82ecb1e6488a6d": [
+      "b386c7eca76cdaacc65c41a2a804b46b"
+    ],
+    "sf-de-835515b28c1f20": [
+      "c7c9b325ec61f54b1f10c0efdce962bb"
+    ],
+    "sf-de-86e239687ddd5f": [
+      "3ee86ff7b4e993335b8a4617d277e3a5"
+    ],
+    "sf-de-9d4498149543c1": [
+      "e58a1d101b0bf50494ce9bf0ad37a555"
+    ],
+    "sf-de-9db6737a31d840": [
+      "a1438459604795336db0d3f489b1f7d6"
+    ],
+    "sf-de-9f6ce96096494d": [
+      "dba24ef2edd1fa6751f2ef4784a07390"
+    ],
+    "sf-de-a0918135fd734c": [
+      "bb08878f7b875bec25ff4051b0516513"
+    ],
+    "sf-de-a2519ac38292af": [
+      "386f17a1ba304c585730804a6a8b3754"
+    ],
+    "sf-de-a53280632bdac0": [
+      "cd7a1113a35183e454679dd58ced0315"
+    ],
+    "sf-de-a6a60702a0cc1f": [
+      "b91d16b918cabfe960f01800b33f36f1"
+    ],
+    "sf-de-a6cc861116337e": [
+      "6f85fd0912b4a9d4a911cbeee2c0bf5d"
+    ],
+    "sf-de-a917ca21784121": [
+      "19e6b53537e25cd9a236905b4d44789f"
+    ],
+    "sf-de-a925b7eb467368": [
+      "a42cf4350c23d8f4aff72498bbb173b9"
+    ],
+    "sf-de-aa5faf92d73391": [
+      "5c6e9c3f49c7185f160d0f031d51ac7f"
+    ],
+    "sf-de-b446a6ff5ebed8": [
+      "1e2837c558d4130ddc001de684e28b39"
+    ],
+    "sf-de-b4c2f8d683ae69": [
+      "389411425df6b109f007eb696774fa12"
+    ],
+    "sf-de-b5120ed658139b": [
+      "5f69165b2219f324676c1a2c9eb3ebd8"
+    ],
+    "sf-de-bf7781e54ec764": [
+      "6cacb987e6e34347823394d55aacf270"
+    ],
+    "sf-de-c11313dd44bb9d": [
+      "41a1415cfcd607fb1c921c9027027de5"
+    ],
+    "sf-de-cc757d357234c7": [
+      "f1b91756b66bf5ea0eb77fd01f457af5"
+    ],
+    "sf-de-ce4ada48b5d6a7": [
+      "bbbc9df60911544d46bcff3fcdee1cad"
+    ],
+    "sf-de-d076fbb51a95ed": [
+      "68e9075ff4351e002b86bf15b68cf13b"
+    ],
+    "sf-de-d2a97c94780d0a": [
+      "1eca37fffd3059293f3468deb2fc46a2"
+    ],
+    "sf-de-d311508edbb7fd": [
+      "0361dbfccc857cb83a72307a21a0bbb0"
+    ],
+    "sf-de-d417f834017868": [
+      "fde552a932cd9166cd148d8ff72dd69c"
+    ],
+    "sf-de-dc469de374d67b": [
+      "4249bb6c2bddf58a83e15781bab4bc94"
+    ],
+    "sf-de-e1e2df3a4996bc": [
+      "3a297f2d157e49bfbb812e74ffbda85c"
+    ],
+    "sf-de-e4dd9d2c806566": [
+      "767b48b10d96e66b478e9ce92d335df9"
+    ],
+    "sf-de-ed7a1ddf573ae9": [
+      "245b17e3f08314ae0f671b35192b0482"
+    ],
+    "sf-de-efa653a77d5ad8": [
+      "ceae77a31972b641348330a6bcae668f"
+    ],
+    "sf-de-f30f64f572dc94": [
+      "45b460e57ed0288f629d6abf6d50df4e"
+    ],
+    "sf-de-f737f0957805ab": [
+      "e73bbf7bb61040b0a4d7fa53ded58b66"
+    ],
+    "sf-de-fc6d41078fc995": [
+      "3b8dc5cf250e7d9a86df1aad0e05ef0b"
+    ],
+    "sf-en-3dcbabc32222d3": [
+      "b494db4cc87e445d03a24163c960ca76"
+    ],
+    "sf-en-4ee8d16a291b8f": [
+      "bbfffc5a88339d0c1edd44db73a8389b"
+    ],
+    "sf-en-5e2decd69b20ab": [
+      "64786520146d7c6fb8c6de42d54fc220"
+    ],
+    "sf-en-6c299da2a0b1af": [
+      "19efca4a74fd45e4ecd3bfd58accc560"
+    ],
+    "sf-en-cf5936a34d51bf": [
+      "d266d0808c1a99f63ca49d5527d8b222"
+    ],
+    "sf-es-00746d50d240ec": [
+      "2ed014c5eecf74f3f18acdc33da81dbf"
+    ],
+    "sf-es-01890f262c56c6": [
+      "16a7975cfbec1cd4dc465f888ecb156d"
+    ],
+    "sf-es-050d4c02e685a3": [
+      "7616f77ff7503658eeda9cf81c24aa69"
+    ],
+    "sf-es-078140f6fd9246": [
+      "289a56ad9a81a83154fdc49cb3b48bd1"
+    ],
+    "sf-es-0b01495a876245": [
+      "40b46f6b97f2393689a7c1172c2abdfa"
+    ],
+    "sf-es-0e5d10254fd43c": [
+      "6ecf06025035130900df00404dd0e928"
+    ],
+    "sf-es-0f61d2521d32e9": [
+      "897ebb1a5a2085f43b495a5904f90521"
+    ],
+    "sf-es-0fd3dbaa0aa751": [
+      "f8ed38a6d66da629c75a976811f0af8b"
+    ],
+    "sf-es-11ff84698c62d0": [
+      "9ce913a9e3180b16893a52b9e972225f"
+    ],
+    "sf-es-122abef9da3b23": [
+      "58a1b5eff807b1ca2165147ce6eed89f"
+    ],
+    "sf-es-163d52b76d9923": [
+      "0c3d41113fd946610c8a1409d14b8dcc"
+    ],
+    "sf-es-18bff1060695f2": [
+      "df91b734e024bc8685f4ff516a4b2b1f"
+    ],
+    "sf-es-19fdea1a811c9a": [
+      "55d2543da29800be6f15bd47cd438246"
+    ],
+    "sf-es-1d6cc87308ee3c": [
+      "7b2a30c75bce5ef89c3260770b239b02"
+    ],
+    "sf-es-1e0a85b19b116e": [
+      "589cafc6d3ab834f836993db1e1aeed6"
+    ],
+    "sf-es-209087023b5c8c": [
+      "1a66a817f48b3ea112245c2b00d79cdf"
+    ],
+    "sf-es-26c1ecf70afd24": [
+      "78e7a07694a61f0754d7898cae155f0e"
+    ],
+    "sf-es-29f01cdd7db652": [
+      "2229f7405e48143152b55989674a0ff3"
+    ],
+    "sf-es-2f778026720fea": [
+      "2e3da1f579b28cf66a40596740740e6d"
+    ],
+    "sf-es-3049d5c49e5a51": [
+      "765d6857089b1552aca13f3dcf531566"
+    ],
+    "sf-es-330a75c349242b": [
+      "87b9cb87ad800665466d665738879a29"
+    ],
+    "sf-es-38337d80b720bd": [
+      "63dfdf632f5456b19f5e70e421c36e68"
+    ],
+    "sf-es-3c622b24969f0c": [
+      "a8b63d3fee11b04a61cab9db3c64cdf2"
+    ],
+    "sf-es-463ddab201a626": [
+      "38020501ececfb61d44e60123731b60d"
+    ],
+    "sf-es-47611ee2c883e9": [
+      "5e41caad030fe29a5f04faef3fa4b335"
+    ],
+    "sf-es-48c63e2e29c8b0": [
+      "1f6377e640960da7eea64cf4f8dfc49a"
+    ],
+    "sf-es-4a8568b2eb661c": [
+      "7ae0d221cdec6c6645123ad61af408c6"
+    ],
+    "sf-es-52430b613667bf": [
+      "9564b5d67091356db02dbd7530e3dc5a"
+    ],
+    "sf-es-52c77c2b44a128": [
+      "0155ebc22f80f463ae917d1a25de86f1"
+    ],
+    "sf-es-67897076e20b7f": [
+      "95fbb9c55fe34f1c7fd5c43a38608c97"
+    ],
+    "sf-es-6c48c7084682c7": [
+      "1a20aee544e4704256ca00e2e87be0f1"
+    ],
+    "sf-es-6d2b343df72917": [
+      "d29f289245fbde45f68cf54d49cb71f4"
+    ],
+    "sf-es-6f47b33d27163f": [
+      "4c4bc75189dc0ede6fd74192540d7632"
+    ],
+    "sf-es-7193e2b20287ef": [
+      "5ed161357dc425d80bbc7e5c17294fb7"
+    ],
+    "sf-es-7fbc30c4fcd973": [
+      "5f65eb2b39b0c85e226f8eb305ac4115"
+    ],
+    "sf-es-819a261bc649a5": [
+      "8dd1c4075b784a4cf2eeee0b8313acdd"
+    ],
+    "sf-es-85ab3bcac6857a": [
+      "ebb1399b9624eaf0ad86f284c19e92eb"
+    ],
+    "sf-es-964d12fc93916e": [
+      "e060afba32e8a866e8765ebd01394464"
+    ],
+    "sf-es-9815830c47def1": [
+      "9f6e3ac6699f977a953664b2fdf82274"
+    ],
+    "sf-es-982bcc6acd6341": [
+      "08377d78dc7725ee1542cce02ad66881"
+    ],
+    "sf-es-9b6c504467c0ed": [
+      "17d87e4e91d145ec6ee44df87b89a991"
+    ],
+    "sf-es-a31556ea798cde": [
+      "14560feeac526679c531ee9433162ae1"
+    ],
+    "sf-es-a34aeb61c23e37": [
+      "3c1078ff8afcffd7eb6ef7bbbdcabff4"
+    ],
+    "sf-es-a724ff71d00ede": [
+      "2218fd2fbcb19231c4c9275846d950c2"
+    ],
+    "sf-es-ae7650c96f3f1c": [
+      "d6b1516d424b8b5d96dca5c361065a87"
+    ],
+    "sf-es-b0a89f72b7a30b": [
+      "b42074f5b2a7d799e6a872bffc9338d8"
+    ],
+    "sf-es-b6e7dce0288114": [
+      "b625fcb938fa164bfb42f070f6beb20a"
+    ],
+    "sf-es-b709b07f0bc906": [
+      "ade896cb9afb5999ea94c4c04a42c32e"
+    ],
+    "sf-es-b79767cd519e7c": [
+      "2f055f2d690c4d993ba43b9176bcad3d"
+    ],
+    "sf-es-b9f0207aedfcb2": [
+      "09028d14ad9cf043961438374e788696"
+    ],
+    "sf-es-c265902bdc313a": [
+      "150eee8c6d6c6251f33f3cf6ea7d0b02"
+    ],
+    "sf-es-cee2aaacf75f32": [
+      "56e0fe8c402a6bae4f0aec426e645d4a"
+    ],
+    "sf-es-d58b125b672704": [
+      "a83ffbbc040e59af4c66b13b81ca7833"
+    ],
+    "sf-es-e01b2b5355fe60": [
+      "f69f65e8b6b43b4efa4dc4055f47b299"
+    ],
+    "sf-es-e4dd7369b7db2e": [
+      "bddc0418d7dc8c863325dfb352842a85"
+    ],
+    "sf-es-e8fe4ed9b2b7a6": [
+      "b011744a36004ee1d47cc7c67602898b"
+    ],
+    "sf-es-f42d624fa5f5a5": [
+      "7a2ee96cdbf68b75cb0426d1ae631369"
+    ],
+    "sf-es-fa6e6a699aef7a": [
+      "e2aa7c15cb6917ba446b493bfdfc39cb"
+    ],
+    "sf-es-fee947ee48c3e3": [
+      "51e553a3363a93e258fb7139ef9605b7"
+    ],
+    "sf-fr-021763eeeecbe7": [
+      "d20d43a9808d0b8cbf6c7351d101f852"
+    ],
+    "sf-fr-03a16642ebcaee": [
+      "124f3f1f487c6eef405209fcb0dacad5"
+    ],
+    "sf-fr-04a7cb09836955": [
+      "f9923695a4225f4011fda2060e8240ff"
+    ],
+    "sf-fr-089840b16bf7a6": [
+      "0cf3ac74816e599445ca03077a31cacb"
+    ],
+    "sf-fr-136eef2125f249": [
+      "9722bb5ebd990987adf71827074fced1"
+    ],
+    "sf-fr-1b4dfc5810e0b9": [
+      "4e9e5acb303c389aff1368c66148931c"
+    ],
+    "sf-fr-1c538a3ef4a39f": [
+      "790877ba9935f8d88bac8ec977ce544d"
+    ],
+    "sf-fr-23465911d1cc72": [
+      "267ad38fd1c702cc4204d9f7bbed6b88"
+    ],
+    "sf-fr-24cd6ac75e7fa0": [
+      "be2efca3014ce12124cc94262e53dc89"
+    ],
+    "sf-fr-258f1cbd173dcc": [
+      "40660fb1723e098621bffb85a5e32c89"
+    ],
+    "sf-fr-271b63eb34e931": [
+      "16110dce15019decf30e7335e10118c0"
+    ],
+    "sf-fr-2bfc157275ba29": [
+      "0444c3db22e95186f51222abe27c0be3"
+    ],
+    "sf-fr-34ad75a93a46f0": [
+      "132c8a200b0894aa08e7b2869c55663d"
+    ],
+    "sf-fr-3b811a2ef2b723": [
+      "b4f8a8f57c29b736e1b939fa4862922d"
+    ],
+    "sf-fr-3bd04e9ebf35a7": [
+      "14c278ba7e0f3e59dbe457881584c378"
+    ],
+    "sf-fr-3c5f5010d17b9b": [
+      "b12765532ee82383137e0ed7bf8fcf55"
+    ],
+    "sf-fr-3f2ac9d66c7f93": [
+      "2e47b28ce9f05e93b17686ef98c7948e"
+    ],
+    "sf-fr-40cc43b0bcb210": [
+      "bf88e43d5ec6982462533df58e949b5f"
+    ],
+    "sf-fr-41893dc4f9f109": [
+      "632db274e348315d11ce02a40e723fd0"
+    ],
+    "sf-fr-48410ecb84d6ac": [
+      "7d59012a51377378714b55ecd86b3327"
+    ],
+    "sf-fr-4c770677fc95c9": [
+      "34a2f971853a5d4f1d6b3883b09b897c"
+    ],
+    "sf-fr-4e6f2a85bc27d1": [
+      "57188550949ca23f37d5e0579c46a472"
+    ],
+    "sf-fr-5050411bd1e796": [
+      "60642da4d132caac7e94ece8023a034e"
+    ],
+    "sf-fr-50eb0453582012": [
+      "b9e79f5a60523c76c70927fb5f23926e"
+    ],
+    "sf-fr-5186eaa1d84918": [
+      "f3c047794e7a4e4d0eb20f35716aa0fb"
+    ],
+    "sf-fr-53b7b878edf78b": [
+      "e4722ac7e97884ac0e5070afb4c880e2"
+    ],
+    "sf-fr-559c0499408560": [
+      "842e610a6c48b986876d2c11dd38ecbc"
+    ],
+    "sf-fr-582fcaa5b6ff3d": [
+      "c9c63629613a433211b98ec60749766d"
+    ],
+    "sf-fr-59fd1cdb45f61d": [
+      "f87933b88e3b094a6229289e61ab7eaf"
+    ],
+    "sf-fr-60693528a493d6": [
+      "db972bd9e41321b152d97b6c2c6163aa"
+    ],
+    "sf-fr-63498e7a7faf14": [
+      "e9f9bd88595867f8e8c388f9b6fe2ec0"
+    ],
+    "sf-fr-699529a99d0b48": [
+      "2e3156b2a3724b81006b9ccefbc7e8cb"
+    ],
+    "sf-fr-71233a0cd34134": [
+      "06d119db5b4cf69474ff66cafcbe0106"
+    ],
+    "sf-fr-712f1554f7599c": [
+      "0a0395f80b8706f199683dc74ca14701"
+    ],
+    "sf-fr-7447f83bf13ebe": [
+      "8c2faee3e8a8708aae21b6d4022657b0"
+    ],
+    "sf-fr-74cc1f3082b9a3": [
+      "295f55e9b0ce9c61d7e2fd29c121c922"
+    ],
+    "sf-fr-75420b7b5caa58": [
+      "2296a44cd2b9375033ae0842703e5e9b"
+    ],
+    "sf-fr-77c32957550b55": [
+      "5e53d3987b36c9e15f17d0c80ce5b99f"
+    ],
+    "sf-fr-7876ce1f6b4412": [
+      "b0717b8dc5f2e3f2aaa7053bb9300e29"
+    ],
+    "sf-fr-82b1b1923b82a0": [
+      "3d9871896ab8dedba91aecd6322a8549"
+    ],
+    "sf-fr-884257ca1c01b8": [
+      "6e468933e6123dc2a089d07db2b84527"
+    ],
+    "sf-fr-8d097c1c01b932": [
+      "feef4027e5eb68dea2e1ef107ae29ab5"
+    ],
+    "sf-fr-8fd9c1a950eb0a": [
+      "cb08a45400d66ba91be8c8cd212c3216"
+    ],
+    "sf-fr-9088fdc56908ee": [
+      "1b3cee0f790fb9c64ff7292f31b791a1"
+    ],
+    "sf-fr-974bf159b89cf5": [
+      "5dddc4097b3cfcf6e9b8ad613ada6496"
+    ],
+    "sf-fr-9a968f49c7f42e": [
+      "bb9ada3d0eca19399fdaa00647e60617"
+    ],
+    "sf-fr-a3c2ffc1ddfd2a": [
+      "af850308e549b19bfa507fc6845247f8"
+    ],
+    "sf-fr-af142cb962a6dd": [
+      "956175061810405bf0abcd183a38015b"
+    ],
+    "sf-fr-b0df12be1905fc": [
+      "627f5294d813c53e1390be51318180a1"
+    ],
+    "sf-fr-b348a89ab469af": [
+      "b297857b119ff0c8a0783b85616c9b67"
+    ],
+    "sf-fr-b587b2734f8073": [
+      "da32aa0294cddef5ec5f27f3ffcd7b2c"
+    ],
+    "sf-fr-b6a5d1472a6d60": [
+      "6f36d20d532b6cc90e45300dcab6bd78"
+    ],
+    "sf-fr-b98e7045766089": [
+      "08c578be9e64ddefe9e0ba0ee857aca7"
+    ],
+    "sf-fr-c056bc897be7ad": [
+      "ce62ef6c3062629f5e0d458a36f205a7"
+    ],
+    "sf-fr-c30d6d973034db": [
+      "174b89bc8617f8405fa6d7c864963b20"
+    ],
+    "sf-fr-c327cbbfc77236": [
+      "bbdaaa70c7a7a2f8876c125f5f5a550f"
+    ],
+    "sf-fr-c3e233b12d864a": [
+      "2249fc3c6e07fec35d194be35cd3c386"
+    ],
+    "sf-fr-c4fce106d2ada0": [
+      "b72eab13a717f1e512bdd071aa4a26ce"
+    ],
+    "sf-fr-caad62aa5b8de4": [
+      "73d607df6369d2944c270109aea1fd25"
+    ],
+    "sf-fr-d2fcd8bd93247e": [
+      "fe261d591bffee61a01c8ca0c7bad7f6"
+    ],
+    "sf-fr-d72d9674bf8dcf": [
+      "8352d99171f2c8eb6aa69ed7b9f44578"
+    ],
+    "sf-fr-d9078a81c9c5b2": [
+      "0cb2ab2127375b2220ee70e4297fa87b"
+    ],
+    "sf-fr-db07dd8d061704": [
+      "135b2a22db6d742e788aabc68254bd6f"
+    ],
+    "sf-fr-dc509618c0bb64": [
+      "2d708cfd7236f2ec98669b54b9e90af9"
+    ],
+    "sf-fr-dd170ce6131c0c": [
+      "558497b43e5a2b8b2e66f09a88048fe7"
+    ],
+    "sf-fr-def0e25bc5877e": [
+      "aa900c1ce0a174103194af7c130c2363"
+    ],
+    "sf-fr-dfa65fcf3c935a": [
+      "de2a8b99d7dc49b912d457b03c565826"
+    ],
+    "sf-fr-dfed48623e549c": [
+      "746cfb5ae7e8465e4fdb20c1cfd309f8"
+    ],
+    "sf-fr-e399df10381a9e": [
+      "4179f140a2e141f10a6f5087affa48cc"
+    ],
+    "sf-fr-e65ed1c80ed7de": [
+      "dc2e9e9bfe9bc0d08c587ca12e929399"
+    ],
+    "sf-fr-e79528b2d316c9": [
+      "43712f3877b876d2c5b19c0191f9a762"
+    ],
+    "sf-fr-e83a492584f33e": [
+      "4f54a03d7cf555cf3c7486cd48dbd774"
+    ],
+    "sf-fr-f11718538d2e6a": [
+      "05c1833144d1c554c02b58b18adcef8a"
+    ],
+    "sf-fr-f1721b185fb511": [
+      "fcb9be297b7951b9343fda10eb17fd74"
+    ],
+    "sf-fr-f3fe8b9cf68b4d": [
+      "81f5f0013bc7f96fe069f9d50cb1f60c"
+    ],
+    "sf-fr-f40b875f4cbb16": [
+      "899ff622a4ad45de76815b3d65099bb4"
+    ],
+    "sf-fr-f4d79bfd6da284": [
+      "874a2cdc873b39cae24dce50821f457d"
+    ],
+    "sf-fr-f5902b6f9feba6": [
+      "f867a83699fded85fa4084e6d38d940a"
+    ],
+    "sf-fr-f7bb10b8a1f587": [
+      "f2378aa08747616641c013f5af906ee8"
+    ],
+    "sf-fr-f7f500a404031b": [
+      "624ee97bf810aff171b04e4a5ba3765a"
+    ],
+    "sf-fr-fa079578410f45": [
+      "20a5b9fe8d5bbd7f7e722542f2546690"
+    ]
+  },
+  "retired": {
+    "it-easy-000045": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "005feee3f33c1320719b0a260bde2293"
+      ]
+    },
+    "it-easy-000046": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "a8da105f40918d16909d8d5b7cff890d"
+      ]
+    },
+    "it-easy-000047": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "189358e55c5bad5cdd764732cca1f9d2"
+      ]
+    },
+    "it-easy-000048": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "40ec00ec33724822c5110edec43813a0"
+      ]
+    },
+    "it-easy-000049": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "b7a445921e01033b79c25eb1311941c1"
+      ]
+    },
+    "it-easy-000052": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "4b4d5bfa745cafc76b61e882dd3828d7"
+      ]
+    },
+    "it-easy-000053": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "b60030cd7f9532c9d4f4d09dd53acce3"
+      ]
+    },
+    "it-easy-000054": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "71e42aa409eed27eb7a08479f87cc50e"
+      ]
+    },
+    "it-easy-000055": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "5da5a03ae7fa2a03b97e34e90bdb86b8"
+      ]
+    },
+    "it-easy-000252": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "ab174f1c30fe85832f58b57a254df39e"
+      ]
+    },
+    "it-easy-000253": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "2f80c5d222871a2663ab1afa4cc6ef2e"
+      ]
+    },
+    "it-easy-000254": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "2fa28bd5a3b34ec9fc543983a57623fe"
+      ]
+    },
+    "it-easy-000255": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "b26b97ad125013dc3efc678354bede6b"
+      ]
+    },
+    "it-hard-000025": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "e11d83cb169544f5bb1f9053ad40a816"
+      ]
+    },
+    "it-hard-000027": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "30a9610cb8dd169f9d09dfe0b34daa51"
+      ]
+    },
+    "it-hard-000028": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "855ff2d94f587edb255abe25c066f93e"
+      ]
+    },
+    "it-hard-000029": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "6ed6d9884fd52a54187779c83659dae2"
+      ]
+    },
+    "it-hard-000141": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "924a0a6b54c7f40451cb2b8cc3310127"
+      ]
+    },
+    "it-medium-000028": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "52e212471e2017bb80edfa9aec4d68b9"
+      ]
+    },
+    "it-medium-000053": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "03e0ce5edebaa18c4f038f1afe70855d"
+      ]
+    },
+    "it-medium-000055": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "f8bc03406c3a6905b15a30029798b48e"
+      ]
+    },
+    "it-medium-000057": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "ea9814c959c6f820cf8c4898d999c2e9"
+      ]
+    },
+    "it-medium-000059": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "9296b0e162acc22c0d85f328af3de2d5"
+      ]
+    },
+    "it-medium-000060": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "f24deb3f6e68ba37385f8eb34206c77b"
+      ]
+    },
+    "it-medium-000061": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "b559f60391e790e91405ed3c0ca3a84b"
+      ]
+    },
+    "it-medium-000064": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "55dc7b04b96a13f9fb97a21c7ea7fbea"
+      ]
+    },
+    "it-medium-000065": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "6d1c31ce89b5ac6945acee05a2058c32"
+      ]
+    },
+    "it-medium-000299": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "fcf114e56083623eaa3d98374853f964"
+      ]
+    },
+    "it-medium-000301": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "985479a6e9b4e1a8f476690ea2159532"
+      ]
+    },
+    "it-medium-000302": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "85693c8e92c5948d5a8aabc43d76f7eb"
+      ]
+    },
+    "it-v3-5dff5b2ccba5ac": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "b89a36b1e67bc255e83957a72ee7429d"
+      ]
+    },
+    "it-v3-6762204b6367d2": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "a3b651ed8b40119cd6c7cf2c67400202"
+      ]
+    },
+    "it-v4-1e723b730590fa96": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "14049d348031481fa13d2c7885e08e11"
+      ]
+    },
+    "it-v4-1f5defbc286db5c2": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "0c7686b1ab86a95862343cfeb17c469f"
+      ]
+    },
+    "it-v4-35c22bd5b098bd5c": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "5e9b2d341281de6eaf3ac1f88a745b17"
+      ]
+    },
+    "it-v4-3a6e1da5c64f56c3": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "4272755bc74ba1a75303c29979d506b6"
+      ]
+    },
+    "it-v4-3c9411e9b2f74bd6": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "b42b9e7552d796054631140ff0a1b721"
+      ]
+    },
+    "it-v4-40c89dd047e07fdf": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "9c29105c364978d76be58ab557aab67f"
+      ]
+    },
+    "it-v4-7d3756bdb5816ec8": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "fd145274276f4c5c7edcaf254e193f01"
+      ]
+    },
+    "it-v4-e3f0c086ecdb1672": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "6beee2819c2924266eea28ce78bedaba"
+      ]
+    },
+    "it-v4-f3b34c6e06a8d236": {
+      "catalog": "classic-it",
+      "replacement": null,
+      "fingerprints": [
+        "1f76a670ed16f65398c3d02aa6b12bdb"
+      ]
+    },
+    "sf-en-135da8287797a4": {
+      "catalog": "classic-en",
+      "replacement": "sf-en-2d2a6364b62c3a",
+      "fingerprints": [
+        "7fbeff3040039b6fe5703302f7184e80"
+      ]
+    },
+    "sf-en-50d0f8a388e0ad": {
+      "catalog": "classic-en",
+      "replacement": "sf-en-f93a9952833c25",
+      "fingerprints": [
+        "1669f1cb6a21ef6fe28df0146ce1e2ba"
+      ]
+    },
+    "sf-en-ec598cd8f2e7cd": {
+      "catalog": "classic-en",
+      "replacement": "sf-en-944e94a554afec",
+      "fingerprints": [
+        "9789f19c64b2a942b1f2a7a3fd03b1ee"
+      ]
+    }
+  },
+  "sources": [
+    "git:0e31a5b56222:examples/phrases/it (3000 records)",
+    "git:110dd3551b5c:examples/phrases/it (2 records)",
+    "git:3dec6e9d4546:examples/phrases/it (3000 records)",
+    "git:60c6d4e68ca3:examples/phrases/it (3000 records)",
+    "git:79bd9e9d1dec:examples/phrases/it (3000 records)",
+    "git:940a659c3c02:examples/phrases/it (2 records)",
+    "git:f0298e746a6c:examples/phrases/it (2 records)",
+    "edition:V1-R2 international (2800 rows, sha256 75984a1f13153ae4)"
+  ]
+}

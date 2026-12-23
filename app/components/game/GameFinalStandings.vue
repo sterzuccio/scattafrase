@@ -6,9 +6,9 @@ defineProps<{ result: FinalResult }>()
 </script>
 
 <template>
-  <section class="finale" :class="{ tv: result.view === 'board' }" data-testid="final-result" aria-labelledby="final-title">
+  <section class="finale" :class="{ tv: result.view === 'board', crowded: result.standings.length > 9 }" data-testid="final-result" aria-labelledby="final-title">
     <h2 id="final-title" class="sf-display text-center">{{ $t('player.final') }}</h2>
-    <ol v-if="result.standings.length" :class="{ podium: result.standings[2]?.rank === 3 && result.standings[1]?.rank === 2 && result.standings[3]?.rank !== 3 }">
+    <ol v-if="result.standings.length" :class="{ many: result.standings.length > 9, podium: result.standings[2]?.rank === 3 && result.standings[1]?.rank === 2 && result.standings[3]?.rank !== 3 }">
       <li v-for="row in result.standings" :key="row.username" :data-rank="row.rank">
         <strong>{{ $t('player.rank', { rank: row.rank }) }}</strong>
         <span>{{ row.username }}{{ result.myName === row.username ? ' ' + $t('player.you') : '' }}</span>
@@ -52,6 +52,16 @@ strong { color: var(--medal, inherit); }
   .podium li:nth-child(-n+3) { gap: .28em; }
   .podium li:nth-child(n+4) { padding-block: .25em; }
   .podium strong { font-size: 1.4em; }
+}
+/* Board with many players: ranks 4+ in two columns, so the whole ranking fits the screen. */
+@media (min-width: 900px) {
+  .tv.crowded { font-size: clamp(16px, 2.35vh, 50px); }
+  .tv .many:not(.podium) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .6em; }
+  .tv .many.podium { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tv .many.podium li:nth-child(1) { grid-column: 3 / span 2; }
+  .tv .many.podium li:nth-child(2) { grid-column: 1 / span 2; }
+  .tv .many.podium li:nth-child(3) { grid-column: 5 / span 2; }
+  .tv .many.podium li:nth-child(n+4) { grid-column: span 3; }
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-rank="1"], [data-rank="2"], [data-rank="3"] { animation: podium .5s ease-out; }

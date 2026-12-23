@@ -1,0 +1,37 @@
+#!/bin/sh
+# ScattaFrase for Linux x64 (pre-release). Double-click this file, or "ScattaFrase.desktop" next to
+# it, or the menu entry the control panel can add. Starts the embedded Node.js runtime with the app host, which opens
+# the control panel in the default browser. No root, no installation, no network access needed.
+set -u
+
+say() {
+  # A message the user can see even without a terminal (desktop dialog tools, when present).
+  if [ -x /usr/bin/zenity ]; then /usr/bin/zenity --error --no-wrap --title=ScattaFrase --text="$1" 2>/dev/null && return
+  elif [ -x /usr/bin/kdialog ]; then /usr/bin/kdialog --title ScattaFrase --error "$1" 2>/dev/null && return
+  elif [ -x /usr/bin/notify-send ]; then /usr/bin/notify-send ScattaFrase "$1" 2>/dev/null
+  elif [ -x /usr/bin/xmessage ]; then /usr/bin/xmessage "$1" 2>/dev/null
+  fi
+  printf 'ScattaFrase: %s\n' "$1" >&2
+}
+
+here=$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd -P) || { say "Cartella del programma non leggibile."; exit 1; }
+node="$here/runtime/bin/node"
+entry="$here/app/bootstrap/scripts/desktop-app.mjs"
+
+case "$(uname -m)" in
+  x86_64|amd64) ;;
+  *) say "Questo pacchetto è per Linux x64 (Intel/AMD a 64 bit). Su questo computer ($(uname -m)) usa la versione Docker."; exit 1 ;;
+esac
+if [ ! -f "$node" ] || [ ! -f "$entry" ]; then
+  say "Il pacchetto è incompleto: estrai di nuovo tutto l'archivio ScattaFrase in una cartella e riprova."
+  exit 1
+fi
+if [ ! -x "$node" ]; then
+  say "Il runtime non è eseguibile: estrai l'archivio con un programma che conserva i permessi (tar), oppure la cartella è su un disco montato con noexec."
+  exit 1
+fi
+if ! "$node" -e 0 >/dev/null 2>&1; then
+  say "Il runtime incorporato non parte su questo sistema (serve Linux x64 con glibc 2.28 o successiva: Ubuntu 20.04+, Debian 10+, Fedora 29+)."
+  exit 1
+fi
+exec "$node" "$entry" --launcher linux "$@"

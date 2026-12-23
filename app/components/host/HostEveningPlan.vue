@@ -5,7 +5,8 @@ import example from '../../../examples/presets/serata_classica.json'
 import { type HostCatalog, type HostSettings } from '#shared/game/contract'
 import { MAX_PLANNED_ROUNDS } from '#shared/game/rules'
 import { modeHasWheel } from '#shared/game/player'
-import { EveningPlanSchema, readPreset, readPlanFile, readyPlans, withPlanSources, planAvailability, planProblem, type EveningPlan } from '../../composables/eveningPlan'
+import { audienceSources } from '../../composables/audienceSetup'
+import { EveningPlanSchema, birthdayPlan, readPreset, readPlanFile, readyPlans, withPlanSources, planAvailability, planProblem, type EveningPlan } from '../../composables/eveningPlan'
 import type { SetupConfig, HostSend } from '../../composables/hostActions'
 
 const props = defineProps<{ catalog: HostCatalog; ordinal: number; config: SetupConfig; settings: HostSettings; send: HostSend }>()
@@ -30,6 +31,14 @@ const sources = computed(() => [props.config.sourceKey, ...(props.config.additio
 function applySources() {
   draft.value.rows = withPlanSources({ ...draft.value, name: name.value || 'draft' }, props.config).rows
   change()
+}
+const hasFamily = computed(() => audienceSources(props.catalog, 'family').length > 0)
+function loadBirthday() {
+  try {
+    load(birthdayPlan(t('setup.birthdayName'), props.catalog))
+    dirty.value = true
+    message.value = t('setup.birthdayLoaded')
+  } catch { message.value = t('setup.failed') }
 }
 const legacy = ref<EveningPlan[]>([])
 const revision = ref(0)
@@ -144,6 +153,10 @@ async function fromFile(event: Event) {
         <UButton variant="outline" :disabled="dirty" @click="load(readPreset(example))">{{ $t('setup.classic') }}</UButton>
         <UButton v-for="plan of saved" :key="plan.name" :disabled="dirty" class="max-w-full break-all" variant="outline" @click="load(plan)">{{ plan.name }}</UButton>
       </div>
+      <div v-if="hasFamily" class="grid gap-1 rounded-lg border border-sf-border p-2" data-testid="birthday-preset">
+        <p class="text-xs text-sf-text-secondary">{{ $t('setup.birthdayDesc') }} {{ $t('setup.birthdayNoData') }}</p>
+        <UButton class="sf-touch-target justify-center" variant="outline" :disabled="dirty" data-testid="birthday-apply" @click="loadBirthday">{{ $t('setup.birthdayApply') }}</UButton>
+      </div>
       <label class="min-w-0">{{ $t('setup.open') }}
         <input type="file" data-testid="plan-import" accept=".json" class="block w-full" :disabled="dirty" @change="fromFile" />
       </label>
@@ -156,7 +169,7 @@ async function fromFile(event: Event) {
       </div>
       <ol class="grid gap-2">
         <li v-for="(row,i) in draft.rows" :key="i" class="grid gap-2 rounded-lg border p-2" :class="i+1 === ordinal ? 'border-sf-gold' : 'border-sf-border'" data-testid="plan-row">
-          <strong>{{ i + 1 }} · {{ t('modes.' + row.mode) }} {{ i+1 === ordinal ? t('setup.scheduled') : '' }}</strong>
+          <strong>{{ i + 1 }} · {{ t('modes.' + row.mode) }} {{ i+1 === ordinal ? t('setup.scheduled') : '' }}<template v-if="(row as SetupConfig).audience"> · {{ t('setup.aud_' + (row as SetupConfig).audience) }}</template></strong>
           <p class="break-all">{{ [row.sourceKey, ...(row.additionalSources ?? []).map(s => s.language + '/' + s.difficulty)].join(' + ') }} · {{ row.tag || t('setup.any') }}<template v-if="modeHasWheel(row.mode)"> · {{ row.wheelId }}</template>
             <template v-if="row.mode === 'timed'"> · {{ row.timeModes.timedPhraseLimit }} {{ $t('setup.phrases') }} {{ row.timeModes.timedDuration }} {{ $t('setup.second') }}</template>
             <template v-if="row.mode === 'reveal_rounds'"> · {{ row.revealPrize }} €</template>

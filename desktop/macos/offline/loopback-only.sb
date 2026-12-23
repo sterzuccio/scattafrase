@@ -1,0 +1,8 @@
+;; macOS sandbox profile for the offline proof: everything is allowed except outbound network connections,
+;; which may only go to this machine (loopback) or to local unix sockets (system services such as name lookup).
+;; Used with: sandbox-exec -f loopback-only.sb <command>
+(version 1)
+(allow default)
+(deny network-outbound)
+(allow network-outbound (remote ip "localhost:*"))
+(allow network-outbound (remote unix-socket))

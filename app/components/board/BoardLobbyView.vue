@@ -28,7 +28,7 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
           <span>{{ $t('boardView.players') }}</span>
           <span class="text-sf-cyan" data-testid="board-player-count">{{ lobby.players.length }}</span>
         </h2>
-        <ul class="board-player-list" aria-live="polite">
+        <ul class="board-player-list" :class="{ dense: lobby.players.length > 7 }" :style="lobby.players.length > 7 ? { '--rows': Math.ceil(lobby.players.length / 2) } : undefined" aria-live="polite">
           <li
             v-for="(player, index) in lobby.players"
             :key="player.username"
@@ -163,6 +163,30 @@ const joinUrlText = computed(() => (props.lobby ? props.lobby.joinUrl.replace(/^
   flex-direction: column;
   gap: 0.6cqw;
   overflow: hidden;
+}
+.board-player-list.dense {
+  /* From 8 players: two columns that share the panel height, so every name stays on the TV (no scrolling on a TV). */
+  display: grid;
+  flex: 1 1 0;
+  min-height: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+}
+.board-player-list.dense .board-player {
+  min-height: 0;
+  gap: 0.6cqw;
+  padding: 0.3cqw 0.6cqw;
+}
+.board-player-list.dense .board-player-name {
+  font-size: 1.5cqw;
+}
+.board-player-list.dense .board-player-status {
+  display: none;
+}
+.board-player-list.dense :deep(.rounded-full) {
+  width: 2.6cqw;
+  height: 2.6cqw;
+  font-size: 1.4cqw;
 }
 .board-player {
   display: flex;

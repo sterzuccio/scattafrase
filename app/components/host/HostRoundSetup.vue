@@ -12,6 +12,11 @@ import { MAX_REVEAL_PRIZE, REVEAL_PRIZE_STEP } from '#shared/game/reveal'
 import { parseAmount } from '../../composables/hostActions'
 import { GAME_MODES } from '#shared/schemas/content'
 import type { HostSend, SetupConfig } from '../../composables/hostActions'
+import type { PoolFilter } from '#shared/content/catalog'
+import { TIMED_PHRASE_OPTIONS } from '#shared/content/catalog'
+import { audiencePayload, audienceSources, pairKey, selectedPairs, suggestionsFor, timedOptions } from '../../composables/audienceSetup'
+import { useHostAvailability } from '../../composables/hostAvailability'
+import { availabilityFetcher } from '../../composables/catalogAvailability'
 
 /**
  * Round configuration (control plane): mode, phrase source
@@ -75,23 +80,43 @@ const plannedError = ref('')
 const widenHint = ref('')
 const sourceSelect = ref<HTMLSelectElement | null>(null)
 
-const source = computed(() => props.catalog.sources.find((item) => `${item.language}/${item.difficulty}` === config.value.sourceKey) ?? null)
+const audience = computed(() => config.value.audience ?? 'classic')
+const allSources = computed(() => audienceSources(props.catalog, audience.value))
+const source = computed(() => allSources.value.find((item) => pairKey(item) === config.value.sourceKey) ?? null)
 const { languageName } = useGameLocale()
 const extras = computed(() => config.value.additionalSources ?? [])
+// The same language may appear with several difficulties: uniqueness is on the (language, difficulty) pair.
 const choices = computed(() => props.catalog.sources.filter(s =>
-  s.language !== source.value?.language && !extras.value.some(item => item.language === s.language)))
-const selected = computed(() => props.catalog.sources.filter(s => s === source.value ||
-  extras.value.some(item => item.language === s.language && item.difficulty === s.difficulty)))
-const tags = computed(() => source.value?.tags.filter(tag => selected.value.every(s => s.tags.includes(tag))) ?? [])
+  pairKey(s) !== config.value.sourceKey && !extras.value.some(item => pairKey(item) === pairKey(s))))
+const selected = computed(() => props.catalog.sources.filter(s => pairKey(s) === config.value.sourceKey ||
+  extras.value.some(item => pairKey(item) === pairKey(s))))
+const tags = computed(() => {
+  const first = props.catalog.sources.find(s => pairKey(s) === config.value.sourceKey)
+  return first?.tags.filter(tag => selected.value.every(s => s.tags.includes(tag))) ?? []
+})
 function counts(item: HostCatalog['sources'][number]) {
   return config.value.tag ? item.countsByTag[config.value.tag] : item
 }
-const available = computed(() => source.value && selected.value.reduce((acc, s) => {
+const legacyAvailable = computed(() => audience.value !== 'classic' || !source.value ? null : selected.value.reduce((acc, s) => {
   const count = counts(s)
   acc.total += count?.total ?? 0
   acc.unusedInGame += count?.unusedInGame ?? 0
   return acc
 }, { total: 0, unusedInGame: 0 }))
+// Server-computed availability of the whole selection (audience, bands, categories, pairs).
+const filter = computed<PoolFilter | null>(() => {
+  const pairs = selectedPairs(config.value)
+  if (!pairs.length || !allSources.value.length) return null
+  return {
+    audience: audience.value, sources: pairs,
+    tags: config.value.tags?.length ? config.value.tags : config.value.tag ? [config.value.tag] : [],
+    ageBand: config.value.ageBand ?? null
+  }
+})
+const { availability: serverAvailability, state: availabilityState } = useHostAvailability(() => filter.value, availabilityFetcher)
+const available = computed(() => serverAvailability.value
+  ? { total: serverAvailability.value.eligible, unusedInGame: serverAvailability.value.unusedInGame }
+  : legacyAvailable.value)
 function addLanguage(event: Event) {
   const field = event.target as HTMLSelectElement
   const choice = choices.value.find(s => s.language + '/' + s.difficulty === field.value)
@@ -103,8 +128,9 @@ function removeLanguage(index: number) {
 }
 const referenceError = computed(() => {
   if (config.value.sourceKey && !source.value) return t('setup.lost')
-  if (selected.value.length !== extras.value.length + 1 || extras.value.some(s => s.language === source.value?.language)) return t('setup.msgExtra')
-  if (config.value.tag && !tags.value.includes(config.value.tag)) return t('setup.commonTag')
+  const pairs = selectedPairs(config.value)
+  if (!pairs.length || new Set(pairs.map(pairKey)).size !== pairs.length || pairs.some(p => !allSources.value.some(s => pairKey(s) === pairKey(p)))) return t('setup.msgExtra')
+  if (audience.value === 'classic' && config.value.tag && !tags.value.includes(config.value.tag)) return t('setup.commonTag')
   if (wheelMode.value && !wheel.value) return t('setup.pickWheel')
   if (wheelMode.value && activeBonuses.value.some(b => !wheel.value?.bonusTypes.includes(b))) return t('setup.wheelChanged')
   return ''
@@ -135,9 +161,26 @@ function toggleBonus(type: string, active: boolean): void {
 }
 // Default to the first phrase source once the catalog is known.
 watchEffect(() => {
-  const first = props.catalog.sources.find(s => s.language === 'it' && s.difficulty === 'facile') ?? props.catalog.sources[0]
+  const first = allSources.value.find(s => s.language === 'it' && s.difficulty === 'facile') ?? allSources.value[0]
   if (!config.value.sourceKey && first) config.value.sourceKey = `${first.language}/${first.difficulty}`
 })
+
+// Timed: server-computed 5/10/15/20 options and the explicit (never automatic) suggestions.
+const timedChoices = computed(() => timedOptions(serverAvailability.value))
+const limitNumber = computed(() => Number(config.value.timeModes.timedPhraseLimit))
+const suggestions = computed(() => config.value.mode !== 'timed' ? [] : suggestionsFor(serverAvailability.value, {
+  audience: audience.value,
+  tagsSelected: config.value.tags?.length ?? (config.value.tag ? 1 : 0),
+  difficultiesSelected: new Set(selectedPairs(config.value).map(p => p.difficulty)).size,
+  difficultiesAvailable: new Set(allSources.value.map(s => s.difficulty)).size,
+  languagesSelected: new Set(selectedPairs(config.value).map(p => p.language)).size,
+  languagesAvailable: new Set(allSources.value.map(s => s.language)).size,
+  required: Number.isFinite(limitNumber.value) && limitNumber.value > 0 ? limitNumber.value : 1
+}))
+const SUGGESTION_KEY = { 'reduce-duration': 'sugReduce', 'add-categories': 'sugCategories', 'widen-difficulties': 'sugDifficulties', 'add-languages': 'sugLanguages', 'review-history': 'sugHistory' } as const
+function pickTimed(phrases: number): void { config.value.timeModes.timedPhraseLimit = String(phrases) }
+// A single legacy category and the multi-category selection are alternatives.
+watch(() => config.value.tag, tag => { if (tag) config.value.tags = undefined })
 watch(
   () => [config.value.sourceKey, extras.value],
   () => {
@@ -145,7 +188,7 @@ watch(
   }
 )
 watch(
-  () => [config.value.tag, config.value.mode, required.value],
+  () => [config.value.tag, config.value.tags, config.value.audience, config.value.ageBand, config.value.mode, required.value],
   () => (exhausted.value = false)
 )
 
@@ -187,7 +230,8 @@ async function start(allowRepeat: boolean): Promise<void> {
       language: current.language,
       additionalSources: config.value.additionalSources,
       difficulty: current.difficulty,
-      tag: config.value.tag === '' ? null : config.value.tag,
+      tag: config.value.tag === '' || config.value.tags?.length ? null : config.value.tag,
+      ...audiencePayload({ audience: audience.value, ageBand: config.value.ageBand ?? null, tags: config.value.tags ?? [] }),
       allowRepeat,
       plannedRounds,
       ...(wheelMode.value && wheel.value
@@ -205,8 +249,9 @@ async function start(allowRepeat: boolean): Promise<void> {
 /** "Allarga filtri": drop the category; without one, the Host picks another language or difficulty. */
 function widen(): void {
   exhausted.value = false
-  if (config.value.tag !== '') {
+  if (config.value.tag !== '' || config.value.tags?.length) {
     config.value.tag = ''
+    config.value.tags = undefined
     widenHint.value = t('setup.allAgain')
   } else {
     widenHint.value = t('setup.changeSource')
@@ -235,45 +280,47 @@ function widen(): void {
     <template v-else>
       <p v-if="catalog.origin === 'examples'" class="text-sm text-sf-text-secondary">{{ $t('setup.sample') }}</p>
 
-      <div class="flex flex-col gap-1">
-        <label for="setup-mode" class="text-sm font-medium">{{ $t('setup.mode') }}</label>
-        <select id="setup-mode" v-model="config.mode" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="setup-mode">
-          <option v-for="item in GAME_MODES" :key="item" :value="item">{{ t('modes.' + item) }}</option>
-        </select>
-      </div>
+      <HostAudienceSetup v-model:config="config" :catalog="catalog" :availability="serverAvailability" :availability-state="availabilityState" />
 
-      <div class="flex flex-col gap-1">
+      <div v-if="audience === 'classic'" class="flex flex-col gap-1">
         <label for="setup-source" class="text-sm font-medium">{{ $t('pool') }} {{ $t('setup.level') }}</label>
         <select id="setup-source" ref="sourceSelect" v-model="config.sourceKey" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="setup-source">
-          <option v-for="item in catalog.sources" :disabled="extras.some(s => s.language === item.language)" :key="`${item.language}/${item.difficulty}`" :value="`${item.language}/${item.difficulty}`">
+          <option v-for="item in catalog.sources" :disabled="extras.some(s => pairKey(s) === pairKey(item))" :key="`${item.language}/${item.difficulty}`" :value="`${item.language}/${item.difficulty}`">
             {{ item.language.toUpperCase() }} · {{ item.difficulty }} ({{ item.unusedInGame }} {{ $t('setup.newOf') }} {{ item.total }})
           </option>
         </select>
-        <div v-for="(row, index) in extras" :key="row.language" class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sf-surface-2 px-3">
+        <div v-for="(row, index) in extras" :key="pairKey(row)" class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sf-surface-2 px-3">
           <span>{{ languageName(row.language) }} · {{ row.difficulty }}</span>
           <UButton variant="ghost" :aria-label="t('setup.remove') + ' ' + languageName(row.language)" @click="removeLanguage(index)">{{ $t('setup.remove') }}</UButton>
         </div>
         <p v-if="!choices.length && !extras.length" class="text-sm">{{ $t('setup.moreHelp') }}</p>
         <select v-if="choices.length && extras.length < 15" data-testid="add-language" :aria-label="$t('more')" class="sf-touch-target rounded-lg border border-sf-border bg-sf-surface-2 px-3" @change="addLanguage">
           <option value="">+ {{ $t('more') }}</option>
-          <option v-for="item in choices" :key="item.language + '/' + item.difficulty" :value="item.language + '/' + item.difficulty">
+          <option v-for="item in choices" :key="pairKey(item)" :value="item.language + '/' + item.difficulty">
             {{ languageName(item.language) }} · {{ item.difficulty }} ({{ item.unusedInGame }}/{{ item.total }})
           </option>
         </select>
         <div v-if="extras.length" class="grid gap-1 text-sm" data-testid="mixed-counts">
-          <p v-for="s of selected" :key="s.language">{{ languageName(s.language) }} · {{ $t('count', counts(s)?.unusedInGame ?? 0) }} / {{ counts(s)?.total ?? 0 }}</p>
+          <p v-for="s of selected" :key="pairKey(s)">{{ languageName(s.language) }} · {{ $t('count', counts(s)?.unusedInGame ?? 0) }} / {{ counts(s)?.total ?? 0 }}</p>
           <p>{{ $t('setup.weights') }}</p>
           <p v-if="selected.filter(s => counts(s)?.unusedInGame).length === 1" role="status">{{ $t('setup.oneLeft') }}</p>
           <p v-if="!tags.length">{{ $t('setup.noTags') }}</p>
         </div>
       </div>
 
-      <div class="flex flex-col gap-1">
+      <div v-if="audience === 'classic'" class="flex flex-col gap-1">
         <label for="setup-tag" class="text-sm font-medium">{{ $t('setup.category') }}</label>
         <select id="setup-tag" v-model="config.tag" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="setup-tag">
           <option value="">{{ $t('setup.all') }}</option>
           <option v-if="config.tag && !tags.includes(config.tag)" :value="config.tag" disabled>{{ config.tag }} {{ $t('setup.incompatible') }}</option>
           <option v-for="item in tags" :key="item" :value="item">{{ item }}</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="setup-mode" class="text-sm font-medium">{{ $t('setup.mode') }}</label>
+        <select id="setup-mode" v-model="config.mode" class="sf-touch-target rounded-[var(--sf-radius-sm)] border border-sf-border bg-sf-surface-2 px-3" data-testid="setup-mode">
+          <option v-for="item in GAME_MODES" :key="item" :value="item">{{ t('modes.' + item) }}</option>
         </select>
       </div>
 
@@ -291,12 +338,41 @@ function widen(): void {
             class="sf-touch-target mt-2"
             variant="outline"
             data-testid="fit-timed-limit"
+            :disabled="availabilityState === 'loading'"
             @click="config.timeModes.timedPhraseLimit = String(available.unusedInGame)"
           >
             {{ $t('setup.limit') }} {{ available.unusedInGame }}
           </UButton>
         </p>
       </div>
+
+      <fieldset v-if="config.mode === 'timed' && serverAvailability" class="flex flex-col gap-2" data-testid="timed-options">
+        <legend class="text-sm font-medium">{{ $t('setup.timedTitle') }}</legend>
+        <div class="grid grid-cols-2 gap-2 min-[480px]:grid-cols-4">
+          <button
+            v-for="option in timedChoices"
+            :key="option.phrases"
+            type="button"
+            class="sf-touch-target rounded-[var(--sf-radius-sm)] border px-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+            :class="limitNumber === option.phrases ? 'border-sf-gold bg-sf-surface-2' : 'border-sf-border bg-sf-surface-1'"
+            :disabled="!option.enabled"
+            :aria-pressed="limitNumber === option.phrases"
+            :aria-describedby="option.enabled ? undefined : `timed-why-${option.phrases}`"
+            :data-testid="`timed-option-${option.phrases}`"
+            @click="pickTimed(option.phrases)"
+          >{{ $t('setup.timedOption', { n: option.phrases }) }}</button>
+        </div>
+        <template v-for="option in timedChoices" :key="'why-' + option.phrases">
+          <p v-if="!option.enabled" :id="`timed-why-${option.phrases}`" class="text-xs text-sf-warning" :data-testid="`timed-why-${option.phrases}`">{{ $t('setup.timedMissing', { n: option.phrases, missing: option.missing }) }}</p>
+        </template>
+        <div v-if="suggestions.length" class="text-xs text-sf-text-secondary" data-testid="timed-suggestions">
+          <p class="font-medium">{{ $t('setup.sugTitle') }}</p>
+          <ul class="list-disc pl-5">
+            <li v-for="item in suggestions" :key="item">{{ t('setup.' + SUGGESTION_KEY[item]) }}</li>
+          </ul>
+          <p>{{ $t('setup.sugNote') }}</p>
+        </div>
+      </fieldset>
 
       <template v-if="wheelMode">
         <p v-if="catalog.wheels.length === 0" role="alert" class="text-sm text-sf-warning" data-testid="setup-no-wheel">
