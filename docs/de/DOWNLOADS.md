@@ -10,12 +10,12 @@ Fernseher und Handys brauchen nur einen Browser: Die Wahl betrifft den Computer,
 
 | Du hast… | Lade herunter | Node.js nötig? |
 |---|---|---|
-| Einen Mac mit Apple-Chip (M1 oder neuer), macOS 14 oder neuer | `scattafrase-2.3.0-rc.1-macos-arm64.dmg` (oder `.zip`) | Nein |
-| Einen 64-Bit-Windows-PC | `scattafrase-2.3.0-rc.1-windows-x64.zip` | Nein |
-| Einen 64-Bit-Linux-PC | `scattafrase-2.3.0-rc.1-linux-x64.tar.gz` | Nein |
-| Ein NAS, einen Mini-PC oder einen Computer mit Docker (Intel/AMD) | `scattafrase-2.3.0-rc.1-docker-amd64.tar.gz` | Nein (Docker nötig) |
-| Einen 64-Bit-Raspberry-Pi 4/5, ein ARM-NAS oder einen Mac mit Docker | `scattafrase-2.3.0-rc.1-docker-arm64.tar.gz` | Nein (Docker nötig) |
-| Erfahrung mit dem Terminal oder ein oben nicht genanntes System | `scattafrase-2.3.0-rc.1.tar.gz` (Quellpaket) | Ja, Node.js 24 LTS |
+| Einen Mac mit Apple-Chip (M1 oder neuer), macOS 14 oder neuer | [`scattafrase-2.3.0-rc.1-macos-arm64.dmg`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-macos-arm64.dmg) (oder `.zip`) | Nein |
+| Einen 64-Bit-Windows-PC | [`scattafrase-2.3.0-rc.1-windows-x64.zip`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-windows-x64.zip) | Nein |
+| Einen 64-Bit-Linux-PC | [`scattafrase-2.3.0-rc.1-linux-x64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-linux-x64.tar.gz) | Nein |
+| Ein NAS, einen Mini-PC oder einen Computer mit Docker (Intel/AMD) | [`scattafrase-2.3.0-rc.1-docker-amd64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-amd64.tar.gz) | Nein (Docker nötig) |
+| Einen 64-Bit-Raspberry-Pi 4/5, ein ARM-NAS oder einen Mac mit Docker | [`scattafrase-2.3.0-rc.1-docker-arm64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-arm64.tar.gz) | Nein (Docker nötig) |
+| Erfahrung mit dem Terminal oder ein oben nicht genanntes System | [`scattafrase-2.3.0-rc.1.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1.tar.gz) (Quellpaket) | Ja, Node.js 24 LTS |
 
 Die Seite jedes Releases listet die Dateien auf, die **wirklich angehängt** sind: Eine Datei, die nicht in der Liste steht, gibt es für dieses Release nicht. Die automatischen „Source code“-Downloads von GitHub sind keine offiziellen Pakete.
 

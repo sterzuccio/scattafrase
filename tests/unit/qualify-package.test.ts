@@ -60,6 +60,18 @@ describe('qualification harness helpers', () => {
     expect(() => q.resolvePins('1.0.0', { pins: { '1.0.0': { archive: 'x', sbom: 'y' } } })).toThrow(/malformed/)
   })
 
+  it('pins every published file of 2.3.0-rc.1: the source package, the SBOM and one digest per standalone asset', async () => {
+    const lib = await import('../../scripts/release/lib.mjs')
+    const pinsFile = JSON.parse(read('scripts/release/qualify-pins.json'))
+    const v = '2.3.0-rc.1'
+    const pinned = q.resolvePins(v, pinsFile)
+    expect(pinned.archive).toBe('93f3dd7c72dc791d19073017f7637311bd26dc04a265051f55cc5d98dc157451')
+    expect(pinned.sbom).toBe('cd85ebc33275ce5a5d7f5e82817a318b51fce5e76d7c92486d247cc696e32d38')
+    const standalone = lib.expectedAssets(v, lib.ASSET_GROUPS).filter((n: string) => n !== 'SHA256SUMS' && n !== `scattafrase-${v}.tar.gz` && n !== `scattafrase-${v}.cdx.json`)
+    expect(Object.keys(pinned.assets).sort()).toEqual([...standalone].sort())
+    for (const digest of Object.values(pinned.assets)) expect(digest).toMatch(/^[0-9a-f]{64}$/)
+  })
+
   it('rejects unsafe archive entries', () => {
     const top = 'scattafrase-2.0.0-rc.1'
     expect(q.checkTarListing([`${top}/`, `${top}/package.json`, `${top}/a b/c.txt`], top)).toBe(3)

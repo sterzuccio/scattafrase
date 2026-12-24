@@ -10,12 +10,12 @@ La tele y los teléfonos solo usan un navegador: la elección afecta al ordenado
 
 | Tienes… | Descarga | ¿Hace falta Node.js? |
 |---|---|---|
-| Un Mac con chip Apple (M1 o posterior), macOS 14 o posterior | `scattafrase-2.3.0-rc.1-macos-arm64.dmg` (o `.zip`) | No |
-| Un PC con Windows de 64 bits | `scattafrase-2.3.0-rc.1-windows-x64.zip` | No |
-| Un PC con Linux de 64 bits | `scattafrase-2.3.0-rc.1-linux-x64.tar.gz` | No |
-| Un NAS, un mini PC o un ordenador con Docker (Intel/AMD) | `scattafrase-2.3.0-rc.1-docker-amd64.tar.gz` | No (hace falta Docker) |
-| Una Raspberry Pi 4/5 de 64 bits, un NAS ARM o un Mac con Docker | `scattafrase-2.3.0-rc.1-docker-arm64.tar.gz` | No (hace falta Docker) |
-| Soltura con la terminal, o un sistema que no figura arriba | `scattafrase-2.3.0-rc.1.tar.gz` (paquete de código fuente) | Sí, Node.js 24 LTS |
+| Un Mac con chip Apple (M1 o posterior), macOS 14 o posterior | [`scattafrase-2.3.0-rc.1-macos-arm64.dmg`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-macos-arm64.dmg) (o `.zip`) | No |
+| Un PC con Windows de 64 bits | [`scattafrase-2.3.0-rc.1-windows-x64.zip`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-windows-x64.zip) | No |
+| Un PC con Linux de 64 bits | [`scattafrase-2.3.0-rc.1-linux-x64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-linux-x64.tar.gz) | No |
+| Un NAS, un mini PC o un ordenador con Docker (Intel/AMD) | [`scattafrase-2.3.0-rc.1-docker-amd64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-amd64.tar.gz) | No (hace falta Docker) |
+| Una Raspberry Pi 4/5 de 64 bits, un NAS ARM o un Mac con Docker | [`scattafrase-2.3.0-rc.1-docker-arm64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-arm64.tar.gz) | No (hace falta Docker) |
+| Soltura con la terminal, o un sistema que no figura arriba | [`scattafrase-2.3.0-rc.1.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1.tar.gz) (paquete de código fuente) | Sí, Node.js 24 LTS |
 
 La página de cada versión enumera los archivos **realmente adjuntos**: un archivo que no figura en la lista no está disponible para esa versión. Las descargas automáticas «Source code» de GitHub no son paquetes oficiales.
 

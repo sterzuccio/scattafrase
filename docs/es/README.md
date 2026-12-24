@@ -10,7 +10,7 @@ Un juego de palabras multijugador sin conexión para televisor, ordenador y smar
 
 [![Release](https://img.shields.io/github/v/release/sterzuccio/scattafrase?include_prereleases&sort=semver&label=release)](https://github.com/sterzuccio/scattafrase/releases) [![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Licencia: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licencia-PolyForm%20Noncommercial%201.0.0-blue)](../../LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
 
-> **Versión preliminar de prueba.** La versión publicada hoy es la [2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2) (solo paquete de código fuente). Esta versión del repositorio es la **2.3.0-rc.1**, en preparación: no es la versión estable.
+> **Versión preliminar de prueba 2.3.0-rc.1** — [descargar desde la página de la versión](https://github.com/sterzuccio/scattafrase/releases/tag/v2.3.0-rc.1). No es la versión estable; los paquetes portátiles y las imágenes Docker son experimentales.
 
 ScattaFrase es un proyecto independiente con diseño propio. No está afiliado, patrocinado ni respaldado por ningún programa de televisión, cadena o titular de marcas. El nombre se mantiene en italiano en todos los idiomas.
 
@@ -65,14 +65,14 @@ Capturas reales con datos de ejemplo (interfaz en italiano).
 
 | Tienes… | Archivo | ¿Hace falta Node.js? |
 |---|---|---|
-| Un Mac con chip Apple (macOS 14 o posterior) | `scattafrase-2.3.0-rc.1-macos-arm64.dmg` / `.zip` | No |
-| Un PC con Windows de 64 bits | `scattafrase-2.3.0-rc.1-windows-x64.zip` | No |
-| Un PC con Linux de 64 bits | `scattafrase-2.3.0-rc.1-linux-x64.tar.gz` | No |
-| Un NAS, un mini PC o un ordenador con Docker (Intel/AMD) | `scattafrase-2.3.0-rc.1-docker-amd64.tar.gz` | No (hace falta Docker) |
-| Una Raspberry Pi 4/5 de 64 bits o un NAS ARM con Docker | `scattafrase-2.3.0-rc.1-docker-arm64.tar.gz` | No (hace falta Docker) |
-| Soltura con la terminal | `scattafrase-2.3.0-rc.1.tar.gz` | Sí, Node.js 24 LTS |
+| Un Mac con chip Apple (macOS 14 o posterior) | [`scattafrase-2.3.0-rc.1-macos-arm64.dmg`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-macos-arm64.dmg) / `.zip` | No |
+| Un PC con Windows de 64 bits | [`scattafrase-2.3.0-rc.1-windows-x64.zip`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-windows-x64.zip) | No |
+| Un PC con Linux de 64 bits | [`scattafrase-2.3.0-rc.1-linux-x64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-linux-x64.tar.gz) | No |
+| Un NAS, un mini PC o un ordenador con Docker (Intel/AMD) | [`scattafrase-2.3.0-rc.1-docker-amd64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-amd64.tar.gz) | No (hace falta Docker) |
+| Una Raspberry Pi 4/5 de 64 bits o un NAS ARM con Docker | [`scattafrase-2.3.0-rc.1-docker-arm64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-arm64.tar.gz) | No (hace falta Docker) |
+| Soltura con la terminal | [`scattafrase-2.3.0-rc.1.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1.tar.gz) | Sí, Node.js 24 LTS |
 
-- **Disponibilidad real.** Los archivos de la 2.3.0-rc.1 aparecen en la [página de versiones](https://github.com/sterzuccio/scattafrase/releases) solo tras la publicación, y solo los que superaron la cualificación: la lista adjunta a la versión es la que vale. Hasta que se publique, la versión disponible es la [2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2), que solo contiene el paquete de código fuente.
+- **Disponibilidad real.** Los archivos listados están adjuntos a la [versión 2.3.0-rc.1](https://github.com/sterzuccio/scattafrase/releases/tag/v2.3.0-rc.1); solo existe lo que figura en la lista de la página de la versión.
 - Los paquetes portátiles y las imágenes Docker son **experimentales**; los paquetes de macOS y Windows **no están firmados ni notarizados** y el sistema muestra un aviso la primera vez. Instrucciones, comprobación de la huella y advertencias: [guía de descargas](DOWNLOADS.md).
 - Las descargas automáticas «Source code» de GitHub contienen todo el repositorio y **no** son el paquete oficial.
 - Verificación: `sha256sum --check --ignore-missing SHA256SUMS` (macOS: `shasum -a 256 --check --ignore-missing SHA256SUMS`).

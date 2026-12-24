@@ -58,7 +58,7 @@ The `changes` job classifies the changed paths (`scripts/release/ci-changes.mjs`
 7. The `release` job keeps only the groups that were requested **and** whose jobs all succeeded (a group that failed is left out and the notes say so; the source package is never affected), cross-checks every file against the digest recorded by its own job, builds `SHA256SUMS` over all the files, refuses any file that is not on the explicit list for the version and the groups (`scripts/release/lib.mjs`), attests the files that this very run built, creates the annotated tag on the exact commit and a **draft** release. The attached files are: `scattafrase-<version>.tar.gz` (official source package), the released groups' files, `SHA256SUMS` and `scattafrase-<version>.cdx.json` (CycloneDX SBOM). The notes come from `scripts/release/notes/<version>.md` when it exists (otherwise `scripts/release/notes-template.md`) and list only the files that are really attached; its first heading is the release title.
 8. Read the draft, then publish it by hand. Tick **Set as the latest release** only for a stable version. Leave it unticked for release candidates.
 
-Releases 2.0.0-rc.1 and 2.0.0-rc.2 have no groups: their three files and their pinned digests (`scripts/release/qualify-pins.json`) are unchanged and remain verifiable.
+Releases 2.0.0-rc.1 and 2.0.0-rc.2 have no groups: their three files and their pinned digests (`scripts/release/qualify-pins.json`) are unchanged and remain verifiable. Release 2.3.0-rc.1 pins the source package, the SBOM and one digest per standalone asset (`pins["2.3.0-rc.1"].assets`).
 
 The official package is the attached `.tar.gz`. GitHub's automatic "Source code" archives are not official packages and are not covered by the checksums.
 
