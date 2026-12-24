@@ -80,8 +80,11 @@ export function inspectArchive(dir, { arch, version, revision }) {
     'org.opencontainers.image.revision': revision,
   }
   for (const [key, value] of Object.entries(expected)) if (labels[key] !== value) fail(`${arch}: label ${key} is ${JSON.stringify(labels[key])}, expected ${JSON.stringify(value)}`)
+  const diffIds = config.rootfs?.diff_ids ?? []
+  if (diffIds.length !== manifest.layers.length || !diffIds.every((d) => DIGEST.test(d))) fail(`${arch}: rootfs.diff_ids do not match the layers`)
   return {
     arch,
+    diffIds,
     descriptor: { mediaType: descriptor.mediaType, digest: descriptor.digest, size: raw.length },
     config: manifest.config.digest,
     layers: manifest.layers.map((l) => l.digest),
@@ -112,6 +115,13 @@ export function buildIndex(images) {
   const bytes = Buffer.from(JSON.stringify(index, null, 2) + '\n', 'utf8')
   return { index, bytes, digest: `sha256:${sha(bytes)}` }
 }
+
+/**
+ * Identity of an image's content that every Docker image store reports the same way: the SHA-256 of its layer diff
+ * IDs joined by newlines (`docker image inspect --format '{{range .RootFS.Layers}}{{println .}}{{end}}'`). The image ID
+ * cannot be used: with the containerd image store it is the digest of the index, not of the configuration.
+ */
+export const contentId = (diffIds) => `sha256:${sha(diffIds.join('\n'))}`
 
 /** -1, 0, 1 between two X.Y.Z[-rc.N] versions (a release candidate precedes its stable version). */
 export function compareVersions(a, b) {
@@ -178,7 +188,7 @@ export function writeLayout({ dir, version, revision, out }) {
       version,
       revision,
       index: digest,
-      manifests: Object.fromEntries(images.map((image) => [image.arch, { manifest: image.descriptor.digest, mediaType: image.descriptor.mediaType, config: image.config, layers: image.layers.length }])),
+      manifests: Object.fromEntries(images.map((image) => [image.arch, { manifest: image.descriptor.digest, mediaType: image.descriptor.mediaType, config: image.config, layers: image.layers.length, contentId: contentId(image.diffIds) }])),
     }
   } finally {
     rmSync(work, { recursive: true, force: true })
