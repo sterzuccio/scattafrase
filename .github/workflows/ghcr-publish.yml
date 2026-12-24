@@ -72,6 +72,8 @@ jobs:
       prerelease: ${{ steps.release.outputs.prerelease }}
       config-amd64: ${{ steps.layout.outputs.config-amd64 }}
       config-arm64: ${{ steps.layout.outputs.config-arm64 }}
+      content-amd64: ${{ steps.layout.outputs.content-amd64 }}
+      content-arm64: ${{ steps.layout.outputs.content-arm64 }}
       push: ${{ steps.existing.outputs.push }}
     env:
       VERSION: ${{ inputs.version }}
@@ -101,8 +103,14 @@ jobs:
         run: |
           node scripts/release/ghcr.mjs layout --dir "${RUNNER_TEMP}/dl" --version "${VERSION}" --revision "${REVISION}" --out "${RUNNER_TEMP}/layout" | tee "${RUNNER_TEMP}/layout.json"
           field() { node scripts/release/ghcr.mjs field --file "${RUNNER_TEMP}/layout.json" --path "$1"; }
-          { echo "index=$(field index)"; echo "config-amd64=$(field manifests/amd64/config)"; echo "config-arm64=$(field manifests/arm64/config)"; } >> "$GITHUB_OUTPUT"
-      - name: Existing version tag (read without credentials)
+          {
+            echo "index=$(field index)"
+            for arch in amd64 arm64; do
+              echo "config-${arch}=$(field "manifests/${arch}/config")"
+              echo "content-${arch}=$(field "manifests/${arch}/contentId")"
+            done
+          } >> "$GITHUB_OUTPUT"
+      - name: Existing version tag and attestations (read without credentials)
         id: existing
         env:
           INDEX: ${{ steps.layout.outputs.index }}
@@ -111,7 +119,16 @@ jobs:
           export DOCKER_CONFIG="${RUNNER_TEMP}/anon"; mkdir -p "${DOCKER_CONFIG}"
           if current=$("${RUNNER_TEMP}/bin/crane" digest "${IMAGE}:${VERSION}" 2>"${RUNNER_TEMP}/err"); then
             [ "${current}" = "${INDEX}" ] || { echo "::error::${IMAGE}:${VERSION} already exists with ${current}, not ${INDEX}. Write-once: nothing is overwritten."; exit 1; }
-            echo "push=false" >> "$GITHUB_OUTPUT"; echo "Already published with the same digest: nothing to push."
+            attested=true
+            for type in https://slsa.dev/provenance/v1 https://cyclonedx.org/bom; do
+              gh attestation verify "oci://${IMAGE}@${INDEX}" --repo "${GITHUB_REPOSITORY}" --predicate-type "${type}" \
+                --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/ghcr-publish.yml" > /dev/null 2>&1 || { attested=false; echo "Missing attestation: ${type}"; }
+            done
+            if [ "${attested}" = true ]; then
+              echo "push=false" >> "$GITHUB_OUTPUT"; echo "Already published with the same digest and attested: nothing to do."
+            else
+              echo "push=true" >> "$GITHUB_OUTPUT"; echo "Published with the same digest; the publish job adds the missing attestations (no new push)."
+            fi
           else
             echo "push=true" >> "$GITHUB_OUTPUT"; echo "Not readable without credentials (absent or private): the publish job decides."
           fi
@@ -220,7 +237,7 @@ jobs:
       VERSION: ${{ inputs.version }}
       INDEX: ${{ needs.plan.outputs.index }}
       ARCH: ${{ matrix.arch }}
-      EXPECTED_CONFIG: ${{ matrix.arch == 'amd64' && needs.plan.outputs.config-amd64 || needs.plan.outputs.config-arm64 }}
+      EXPECTED_CONTENT: ${{ matrix.arch == 'amd64' && needs.plan.outputs.content-amd64 || needs.plan.outputs.content-arm64 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -239,7 +256,10 @@ jobs:
           docker pull "${IMAGE}@${INDEX}"
           docker logout ghcr.io; rm -rf "${DOCKER_CONFIG}"
           [ "$(docker image inspect "${IMAGE}@${INDEX}" --format '{{.Architecture}}')" = "${ARCH}" ] || { echo "::error::Docker did not select linux/${ARCH}."; exit 1; }
-          [ "$(docker image inspect "${IMAGE}@${INDEX}" --format '{{.Id}}')" = "${EXPECTED_CONFIG}" ] || { echo "::error::The pulled image is not the image of the release archive."; exit 1; }
+          layers=$(docker image inspect "${IMAGE}@${INDEX}" --format '{{range .RootFS.Layers}}{{println .}}{{end}}')
+          content="sha256:$(printf '%s' "${layers}" | sha256sum | cut -d' ' -f1)"
+          [ "${content}" = "${EXPECTED_CONTENT}" ] || { echo "::error::The pulled image layers (${content}) are not those of the release archive (${EXPECTED_CONTENT})."; exit 1; }
+          echo "linux/${ARCH}: same layers as the release archive (${content})"
       - name: Container test (compose, game, persistence, backup and restore, lock, offline)
         run: node docker/qa-docker.mjs --arch "${ARCH}" --image "${IMAGE}@${INDEX}" --out "${RUNNER_TEMP}/qa"
       - name: Official compose file

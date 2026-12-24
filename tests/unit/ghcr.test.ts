@@ -32,7 +32,7 @@ function fakeArchive(name: string, { arch = 'amd64', user = '1000:1000', label =
   const dir = join(work, name)
   const layer = Buffer.from(`layer-${name}`)
   const layerDigest = blob(dir, layer)
-  const config = blob(dir, JSON.stringify({ architecture: arch, os: 'linux', config: { User: user, Labels: labels(label) } }))
+  const config = blob(dir, JSON.stringify({ architecture: arch, os: 'linux', config: { User: user, Labels: labels(label) }, rootfs: { type: 'layers', diff_ids: [`sha256:${hex(`diff-${name}`)}`] } }))
   const mediaType = oci ? 'application/vnd.oci.image.manifest.v1+json' : 'application/vnd.docker.distribution.manifest.v2+json'
   const manifest = JSON.stringify({ schemaVersion: 2, mediaType, config: { mediaType: 'application/json', digest: config, size: 1 }, layers: [{ mediaType: 'x', digest: layerDigest, size: layer.length }] })
   const digest = blob(dir, manifest)
@@ -89,6 +89,13 @@ describe('GHCR promotion of the release archives', () => {
     expect(() => g.buildIndex([amd, otherDescription])).toThrow(/differs between architectures/)
   })
 
+  it('identifies the image content by its layer diff IDs, as docker image inspect lists them', () => {
+    const a = fakeArchive('content-amd64')
+    const image = g.inspectArchive(a.dir, { arch: 'amd64', version: V, revision: REV })
+    expect(g.contentId(image.diffIds)).toBe(`sha256:${hex(image.diffIds.join('\n'))}`)
+    expect(g.contentId(['sha256:' + 'a'.repeat(64), 'sha256:' + 'b'.repeat(64)])).toBe(`sha256:${hex(`sha256:${'a'.repeat(64)}\nsha256:${'b'.repeat(64)}`)}`)
+  })
+
   it('moves the rc channel only forward and only to a release candidate', () => {
     expect(g.rcDecision('2.3.0-rc.1', 'none')).toBe('move')
     expect(g.rcDecision('2.3.0-rc.2', '2.3.0-rc.1')).toBe('move')
@@ -128,7 +135,8 @@ describe('GHCR workflow and official Compose file', () => {
     expect(writers).toEqual(['publish', 'rc'])
     for (const name of writers) expect(jobs[name]).toContain('environment: release')
     expect(jobs.qualify).toContain('packages: read')
-    expect(jobs.plan).not.toMatch(/packages:|id-token|attestations/)
+    expect(jobs.plan).not.toMatch(/^\s+(packages|id-token|attestations):/m)
+    expect(jobs.plan).toMatch(/permissions:\n\s+contents: read\n/)
     expect(workflow).toMatch(/GITHUB_REPOSITORY_ID}" = 1503548906/)
     expect(workflow).toMatch(/refs\/heads\/main/)
   })
@@ -157,6 +165,14 @@ describe('GHCR workflow and official Compose file', () => {
     expect(login).toBeLessThan(publish.indexOf('attest-build-provenance'))
     expect(publish).toMatch(/- name: Log out\n\s+if: always\(\)\n\s+run: docker logout ghcr\.io/)
     expect(publish.lastIndexOf('docker logout ghcr.io')).toBeGreaterThan(publish.indexOf('attest-sbom'))
+  })
+
+  it('skips the publish job only when the tag and both attestations already exist, and checks layers instead of the image ID', () => {
+    expect(jobs.plan).toContain('--predicate-type "${type}"')
+    expect(jobs.plan).toContain('https://slsa.dev/provenance/v1 https://cyclonedx.org/bom')
+    expect(jobs.plan).toContain('--signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/ghcr-publish.yml"')
+    expect(jobs.qualify).toContain('{{range .RootFS.Layers}}{{println .}}{{end}}')
+    expect(jobs.qualify).not.toContain('{{.Id}}')
   })
 
   it('pins crane by checksum', () => {
