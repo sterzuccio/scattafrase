@@ -94,7 +94,7 @@ jobs:
 
   standalone-macos-arm64:
     name: standalone macos-arm64
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 45
     env:
       VERSION: ${{ inputs.version }}
