@@ -13,7 +13,7 @@ Wähle die Zeile für den Computer, der als Server dient. Fernseher und Handys i
 - **Mac mit Apple-Chip**: Die `.dmg`-Datei öffnen, ScattaFrase in „Programme“ ziehen und starten. Meldet macOS, den Entwickler nicht prüfen zu können, öffne *Systemeinstellungen → Datenschutz & Sicherheit* und wähle **Dennoch öffnen**. Erlaube eingehende Verbindungen, sonst kommen die Handys nicht hinein.
 - **Windows 64 Bit**: Den ZIP-Ordner entpacken und `ScattaFrase.exe` öffnen. Erscheint „Der Computer wurde durch Windows geschützt“, wähle *Weitere Informationen → Trotzdem ausführen*. In der Firewall-Abfrage den Zugriff im privaten Netzwerk erlauben.
 - **Linux 64 Bit**: Das Archiv entpacken und `ScattaFrase` (oder `ScattaFrase.desktop`) starten. Im Browser öffnet sich ein Bedienfeld.
-- **NAS, Mini-PC oder Raspberry Pi 4/5**: Docker verwenden (die Schritt-für-Schritt-Anleitung liegt dem Docker-Paket bei).
+- **NAS, Mini-PC oder Raspberry Pi 4/5**: Docker verwenden: Das Image lädt ohne Konto, und Docker wählt selbst die passende Version. Schritt für Schritt: [DOCKER.md](DOCKER.md).
 - **Quellpaket** (braucht Node.js 24): siehe [INSTALL.md](INSTALL.md).
 
 **Der einfachste Ablauf zum Ausprobieren mit Fernseher und Handys**
@@ -184,7 +184,7 @@ Deine Daten (Spiele, Rätsel, Änderungen, ausgeblendete Rätsel, Verlauf) liege
 
 ## Sicherung und Wiederherstellung für alle
 
-- **Mac-App**: **Mehr…** drücken, dann **Sicherung erstellen**; **Daten verwalten…** zeigt die Kopien. **Windows und Linux**: Das Bedienfeld hat einen Sicherungsbereich (erstellen, prüfen, wiederherstellen). **Docker und Quellpaket**: Befehle in [OPERATIONS.md](OPERATIONS.md).
+- **Mac-App**: **Mehr…** drücken, dann **Sicherung erstellen**; **Daten verwalten…** zeigt die Kopien. **Windows und Linux**: Das Bedienfeld hat einen Sicherungsbereich (erstellen, prüfen, wiederherstellen). **Docker**: Befehle in [DOCKER.md](DOCKER.md). **Quellpaket**: Befehle in [OPERATIONS.md](OPERATIONS.md).
 - Kopiere eine Sicherung **immer zusammen mit ihrer `.sha256`-Datei**, auf einen USB-Stick oder einen anderen Computer.
 - Wiederhergestellt wird bei gestopptem Spiel. Vorher speichert die Wiederherstellung den aktuellen Stand als Sicherheitskopie.
 - Der **Inhalte**-Editor legt zusätzlich automatische Sicherungen nur von Rätseln und Rädern an.

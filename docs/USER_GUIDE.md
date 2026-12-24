@@ -16,7 +16,7 @@ Scegli la riga che corrisponde al computer che farà da server. TV e telefoni no
 - **Mac con chip Apple**: apri il file `.dmg`, trascina ScattaFrase in Applicazioni e aprila. Se macOS dice che non può verificare lo sviluppatore, apri *Impostazioni di Sistema → Privacy e sicurezza* e premi **Apri comunque**. Consenti le connessioni in arrivo quando richiesto, altrimenti i telefoni non entrano.
 - **Windows a 64 bit**: estrai la cartella ZIP e apri `ScattaFrase.exe`. Se compare «PC protetto da Windows», premi *Ulteriori informazioni → Esegui comunque*. Nel messaggio del firewall consenti l'accesso alla rete privata.
 - **Linux a 64 bit**: estrai l'archivio e avvia `ScattaFrase` (oppure `ScattaFrase.desktop`). Si apre un pannello nel browser.
-- **NAS, mini PC o Raspberry Pi 4/5**: usa Docker (le istruzioni passo per passo accompagnano il pacchetto Docker).
+- **NAS, mini PC o Raspberry Pi 4/5**: usa Docker: l'immagine si scarica senza account e Docker sceglie da solo la versione giusta. Passo per passo: [DOCKER.md](DOCKER.md).
 - **Pacchetto sorgente** (richiede Node.js 24): vedi [INSTALL.md](INSTALL.md).
 
 **La sequenza più semplice per provare su TV e telefoni**
@@ -811,7 +811,7 @@ I dati (partite, frasi, modifiche, esclusioni, storico) stanno in una cartella s
 
 ## Backup e ripristino per tutti
 
-- **App per Mac**: premi **Altro…** e poi **Crea una copia di sicurezza**; **Gestione dati…** mostra le copie. **Windows e Linux**: il pannello di controllo ha la sezione dei backup (crea, verifica, ripristina). **Docker e pacchetto sorgente**: comandi in [OPERATIONS.md](OPERATIONS.md#2-backup-completo-dei-dati).
+- **App per Mac**: premi **Altro…** e poi **Crea una copia di sicurezza**; **Gestione dati…** mostra le copie. **Windows e Linux**: il pannello di controllo ha la sezione dei backup (crea, verifica, ripristina). **Docker**: comandi in [DOCKER.md](DOCKER.md#9-backup-e-ripristino). **Pacchetto sorgente**: comandi in [OPERATIONS.md](OPERATIONS.md#2-backup-completo-dei-dati).
 - Copia un backup **sempre insieme al suo file `.sha256`**, su una chiavetta o su un altro computer.
 - Si ripristina a gioco fermo. Il ripristino salva prima lo stato attuale in una copia di sicurezza.
 - L'editor **Contenuti** ha in più backup automatici di sole frasi e ruote (sezione 20).

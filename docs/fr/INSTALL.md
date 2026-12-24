@@ -4,7 +4,7 @@
 
 [Présentation](README.md) · [Jouer](USER_GUIDE.md) · [Administration](OPERATIONS.md)
 
-> Vous préférez ne pas installer Node.js ? Les paquets pour ordinateur et les images Docker n’en ont pas besoin : voir [DOWNLOADS.md](DOWNLOADS.md).
+> Vous préférez ne pas installer Node.js ? Les paquets pour ordinateur et les images Docker n’en ont pas besoin : voir [DOWNLOADS.md](DOWNLOADS.md) et, pour Docker, [DOCKER.md](DOCKER.md) (l’image se télécharge depuis le registre sans compte).
 
 ## 1. Prérequis
 

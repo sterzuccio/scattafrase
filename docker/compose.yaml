@@ -1,5 +1,7 @@
 # ScattaFrase su Docker Compose. L'immagine è locale (docker load dell'archivio della release, oppure
 # docker/build-images.mjs): non viene mai scaricata da un registro. Guida completa: docs/DOCKER.md
+# Alternativa con l'immagine dal registro (GitHub Container Registry, senza login): docker/compose.ghcr.yaml.
+# Stesso progetto e stesso volume dati (scattafrase_scattafrase-data): passare dall'una all'altra conserva i dati.
 #
 #   cp docker/.env.example docker/.env     (poi modificare SCATTAFRASE_PUBLIC_URL)
 #   docker compose -f docker/compose.yaml --env-file docker/.env up -d

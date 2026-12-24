@@ -4,7 +4,7 @@
 
 [Overview](README.md) · [Installing](INSTALL.md) · [Playing](USER_GUIDE.md)
 
-Run commands in the installed application folder. Use `npm.cmd` in PowerShell. For a custom data folder set `SCATTAFRASE_DATA_DIR` or add `--data-dir` with its absolute path to every command. With npm put options after `--`, as in `npm run backup -- --data-dir "/srv/scattafrase-data"`.
+Run commands in the installed application folder. Use `npm.cmd` in PowerShell. For a custom data folder set `SCATTAFRASE_DATA_DIR` or add `--data-dir` with its absolute path to every command. With npm put options after `--`, as in `npm run backup -- --data-dir "/srv/scattafrase-data"`. With Docker, start, backup, restore, update and rollback use the commands in [DOCKER.md](DOCKER.md); the backup format and rules are the ones described here.
 
 ## 1. Start, status and shutdown
 

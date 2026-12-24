@@ -13,7 +13,7 @@ Pick the row for the computer that will act as the server. The TV and phones ins
 - **Mac with an Apple chip**: open the `.dmg` file, drag ScattaFrase to Applications and open it. If macOS says it cannot verify the developer, open *System Settings → Privacy & Security* and press **Open Anyway**. Allow incoming connections when asked, otherwise phones cannot join.
 - **64-bit Windows**: extract the ZIP folder and open `ScattaFrase.exe`. If "Windows protected your PC" appears, press *More info → Run anyway*. In the firewall prompt allow private-network access.
 - **64-bit Linux**: extract the archive and start `ScattaFrase` (or `ScattaFrase.desktop`). A control panel opens in the browser.
-- **NAS, mini PC or Raspberry Pi 4/5**: use Docker (the step-by-step instructions come with the Docker package).
+- **NAS, mini PC or Raspberry Pi 4/5**: use Docker: the image downloads without an account and Docker picks the right version by itself. Step by step: [DOCKER.md](DOCKER.md).
 - **Source package** (needs Node.js 24): see [INSTALL.md](INSTALL.md).
 
 **The simplest sequence to try it on a TV and phones**
@@ -184,7 +184,7 @@ Your data (games, phrases, edits, hidden phrases, history) lives in a folder sep
 
 ## Backup and restore for everyone
 
-- **Mac app**: press **More…** then **Create a backup**; **Manage data…** shows the copies. **Windows and Linux**: the control panel has a backup section (create, verify, restore). **Docker and source package**: commands in [OPERATIONS.md](OPERATIONS.md#2-full-backup).
+- **Mac app**: press **More…** then **Create a backup**; **Manage data…** shows the copies. **Windows and Linux**: the control panel has a backup section (create, verify, restore). **Docker**: commands in [DOCKER.md](DOCKER.md#9-backup-and-restore). **Source package**: commands in [OPERATIONS.md](OPERATIONS.md#2-full-backup).
 - Always copy a backup **together with its `.sha256` file**, to a USB stick or another computer.
 - Restore with the game stopped. A restore first saves the current state as a safety copy.
 - The **Content** editor also keeps automatic backups of phrases and wheels only (see "Manage content" above).

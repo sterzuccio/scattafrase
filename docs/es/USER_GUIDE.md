@@ -13,7 +13,7 @@ Elige la fila que corresponde al ordenador que hará de servidor. La tele y los 
 - **Mac con chip Apple**: abre el archivo `.dmg`, arrastra ScattaFrase a Aplicaciones y ábrela. Si macOS dice que no puede verificar al desarrollador, abre *Ajustes del Sistema → Privacidad y seguridad* y pulsa **Abrir de todos modos**. Permite las conexiones entrantes cuando se pida; si no, los teléfonos no pueden entrar.
 - **Windows de 64 bits**: extrae la carpeta ZIP y abre `ScattaFrase.exe`. Si aparece «Windows protegió su PC», pulsa *Más información → Ejecutar de todas formas*. En el aviso del cortafuegos permite el acceso a la red privada.
 - **Linux de 64 bits**: extrae el archivo e inicia `ScattaFrase` (o `ScattaFrase.desktop`). Se abre un panel de control en el navegador.
-- **NAS, mini PC o Raspberry Pi 4/5**: usa Docker (las instrucciones paso a paso acompañan al paquete Docker).
+- **NAS, mini PC o Raspberry Pi 4/5**: usa Docker: la imagen se descarga sin cuenta y Docker elige solo la versión correcta. Paso a paso: [DOCKER.md](DOCKER.md).
 - **Paquete de código fuente** (requiere Node.js 24): véase [INSTALL.md](INSTALL.md).
 
 **La secuencia más sencilla para probar con una tele y teléfonos**
@@ -184,7 +184,7 @@ Tus datos (partidas, frases, cambios, frases ocultas, historial) están en una c
 
 ## Copia de seguridad y restauración para todos
 
-- **Aplicación para Mac**: pulsa **Más…** y luego **Crear una copia de seguridad**; **Gestionar datos…** muestra las copias. **Windows y Linux**: el panel de control tiene una sección de copias (crear, verificar, restaurar). **Docker y paquete de código fuente**: comandos en [OPERATIONS.md](OPERATIONS.md).
+- **Aplicación para Mac**: pulsa **Más…** y luego **Crear una copia de seguridad**; **Gestionar datos…** muestra las copias. **Windows y Linux**: el panel de control tiene una sección de copias (crear, verificar, restaurar). **Docker**: comandos en [DOCKER.md](DOCKER.md). **Paquete de código fuente**: comandos en [OPERATIONS.md](OPERATIONS.md).
 - Copia siempre una copia de seguridad **junto con su archivo `.sha256`**, en una memoria USB o en otro ordenador.
 - Se restaura con el juego detenido. Una restauración guarda antes el estado actual en una copia de seguridad.
 - El editor de **Contenido** guarda además copias automáticas solo de frases y ruedas.

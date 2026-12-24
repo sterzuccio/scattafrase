@@ -8,13 +8,13 @@ Gioco di parole multigiocatore offline per TV, computer e smartphone, da giocare
 
 ![Il Board durante una manche](docs/images/board-round.png)
 
-[![Release](https://img.shields.io/github/v/release/sterzuccio/scattafrase?include_prereleases&sort=semver&label=release)](https://github.com/sterzuccio/scattafrase/releases) [![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Licenza: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licenza-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
+[![Release](https://img.shields.io/github/v/release/sterzuccio/scattafrase?include_prereleases&sort=semver&label=release)](https://github.com/sterzuccio/scattafrase/releases) [![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Licenza: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licenza-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational) [![GHCR](https://img.shields.io/badge/ghcr.io-2.3.0--rc.1-2496ED?logo=docker&logoColor=white)](https://github.com/sterzuccio/scattafrase/pkgs/container/scattafrase)
 
 > **Pre-release di collaudo 2.3.0-rc.1** — [scarica dalla pagina della release](https://github.com/sterzuccio/scattafrase/releases/tag/v2.3.0-rc.1). Non è la versione stabile; i pacchetti portatili e le immagini Docker sono sperimentali.
 
 ScattaFrase è un progetto indipendente con un proprio design: non è affiliato, sponsorizzato o approvato da programmi televisivi, emittenti o titolari di marchi.
 
-[Download](#download) · [Installazione](#installazione) · [Come si gioca](#come-si-gioca) · [Documentazione](#documentazione) · [Segnalazioni](#segnalazioni-e-suggerimenti) · [Licenza](#licenza)
+[Download](#download) · [Docker](#avvio-rapido-con-docker) · [Installazione](#installazione) · [Come si gioca](#come-si-gioca) · [Documentazione](#documentazione) · [Segnalazioni](#segnalazioni-e-suggerimenti) · [Licenza](#licenza)
 
 ## Funzioni principali
 
@@ -75,27 +75,57 @@ Schermate reali con dati di esempio (interfaccia in italiano).
 
 ## Download
 
-**Quale download scegliere** (versione **2.3.0-rc.1**). TV e telefoni usano solo il browser: la scelta riguarda il computer che fa da server.
+**Come installare** (versione **2.3.0-rc.1**). TV e telefoni usano solo il browser: la scelta riguarda il computer che fa da server.
 
-| Hai… | File | Serve Node.js? |
-|---|---|---|
-| Un Mac con chip Apple (macOS 14 o successivo) | [`scattafrase-2.3.0-rc.1-macos-arm64.dmg`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-macos-arm64.dmg) / `.zip` | No |
-| Un PC Windows a 64 bit | [`scattafrase-2.3.0-rc.1-windows-x64.zip`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-windows-x64.zip) | No |
-| Un PC Linux a 64 bit | [`scattafrase-2.3.0-rc.1-linux-x64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-linux-x64.tar.gz) | No |
-| Un NAS, un mini PC o un computer con Docker (Intel/AMD) | [`scattafrase-2.3.0-rc.1-docker-amd64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-amd64.tar.gz) | No (serve Docker) |
-| Un Raspberry Pi 4/5 a 64 bit o un NAS ARM con Docker | [`scattafrase-2.3.0-rc.1-docker-arm64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-arm64.tar.gz) | No (serve Docker) |
-| Familiarità con il terminale | [`scattafrase-2.3.0-rc.1.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1.tar.gz) | Sì, Node.js 24 LTS |
+| Metodo | Requisiti | Architetture | Download | Stato delle prove e limiti |
+|---|---|---|---|---|
+| App per macOS | Mac con chip Apple, macOS 14 o successivo | arm64 | [`.dmg`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-macos-arm64.dmg) / `.zip` | prove automatiche; non firmata né notarizzata |
+| Pacchetto Windows | PC Windows 10/11 a 64 bit | x64 | [`windows-x64.zip`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-windows-x64.zip) | runner Windows Server ospitato; non firmato; non su un PC fisico |
+| Pacchetto Linux | PC Linux a 64 bit (glibc 2.28 o successiva) | x64 | [`linux-x64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-linux-x64.tar.gz) | runner Ubuntu ospitato; non su un PC fisico |
+| **Docker dal registro** (NAS, mini PC, Raspberry Pi 4/5, computer con Docker) | Docker con Compose v2; nessun account, Git, Node.js o npm | amd64 e arm64, scelta automatica | `ghcr.io/sterzuccio/scattafrase:2.3.0-rc.1` — [avvio rapido](#avvio-rapido-con-docker) | Provato su runner nativi amd64 e arm64; non su NAS o Raspberry Pi fisici; solo 64 bit |
+| Docker offline (archivio) | Docker; nessuna connessione sulla macchina | amd64 o arm64, da scegliere | [`docker-amd64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-amd64.tar.gz) / [`docker-arm64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-arm64.tar.gz) | provato in un contenitore; non su NAS reali |
+| Pacchetto sorgente | Node.js 24 LTS, familiarità con il terminale | 64 bit | [`scattafrase-2.3.0-rc.1.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1.tar.gz) | vedi [Piattaforme](#piattaforme-e-limiti-noti) |
 
-- **Disponibilità reale.** I file elencati sono allegati alla [release 2.3.0-rc.1](https://github.com/sterzuccio/scattafrase/releases/tag/v2.3.0-rc.1); esiste solo ciò che compare nell'elenco della pagina della release.
+- **Disponibilità reale.** I file elencati sono allegati alla [release 2.3.0-rc.1](https://github.com/sterzuccio/scattafrase/releases/tag/v2.3.0-rc.1); esiste solo ciò che compare nell'elenco della pagina della release. L'immagine Docker si scarica senza login dal GitHub Container Registry.
 - I pacchetti portatili e le immagini Docker sono **sperimentali**; i pacchetti per macOS e Windows **non sono firmati né notarizzati** e il sistema mostra un avviso al primo avvio. Istruzioni, verifica del checksum e avvertenze: [guida ai download](docs/DOWNLOADS.md).
 - I download automatici «Source code» di GitHub contengono l'intero repository e **non** sono il pacchetto ufficiale.
-- Verifica: `sha256sum --check --ignore-missing SHA256SUMS` (macOS: `shasum -a 256 --check --ignore-missing SHA256SUMS`).
+- Verifica dei file: `sha256sum --check --ignore-missing SHA256SUMS` (macOS: `shasum -a 256 --check --ignore-missing SHA256SUMS`).
 
-Le istruzioni per il pacchetto sorgente sono nella sezione seguente. È una pre-release di collaudo: segnala problemi e suggerimenti con le [segnalazioni](https://github.com/sterzuccio/scattafrase/issues/new/choose).
+È una pre-release di collaudo: segnala problemi e suggerimenti con le [segnalazioni](https://github.com/sterzuccio/scattafrase/issues/new/choose).
+
+## Avvio rapido con Docker
+
+Serve solo Docker con Compose v2, su un sistema a 64 bit. Docker sceglie da solo la versione amd64 o arm64. Usa una cartella vuota e, al posto di `192.168.1.20`, l'indirizzo di rete locale del computer con Docker (macOS: `ipconfig getifaddr en0`; Linux: `hostname -I`; Windows: `ipconfig`).
+
+macOS e Linux:
+
+```sh
+mkdir scattafrase && cd scattafrase
+curl -fsSL -o compose.yaml https://raw.githubusercontent.com/sterzuccio/scattafrase/main/docker/compose.ghcr.yaml
+echo "SCATTAFRASE_PUBLIC_URL=http://192.168.1.20:8080" > .env
+docker compose up -d
+```
+
+Windows (PowerShell):
+
+```powershell
+mkdir scattafrase; cd scattafrase
+Invoke-WebRequest -Uri https://raw.githubusercontent.com/sterzuccio/scattafrase/main/docker/compose.ghcr.yaml -OutFile compose.yaml
+Set-Content -Path .env -Value "SCATTAFRASE_PUBLIC_URL=http://192.168.1.20:8080" -Encoding ascii
+docker compose up -d
+```
+
+Poi:
+
+- `docker compose ps` mostra `healthy` quando il gioco è pronto; `docker compose logs -f` mostra i registri.
+- Apri il Presentatore su `http://192.168.1.20:8080/host` e il Tabellone sulla TV su `http://192.168.1.20:8080/board`; i telefoni inquadrano il QR (stessa rete Wi‑Fi).
+- Fermare: `docker compose stop`; riavviare: `docker compose start`. I dati restano in un volume Docker.
+- Aggiornare: fai un backup, indica la nuova versione e poi `docker compose pull --policy always` e `docker compose up -d`. La versione fissata non cambia mai da sola; non esiste un tag `latest`.
+- Backup, ripristino, NAS, Raspberry Pi, installazione senza Internet e problemi: [guida Docker](docs/DOCKER.md). `docker compose down -v` **cancella i dati**: non serve per aggiornare né per disinstallare.
 
 ## Installazione
 
-Questa sezione riguarda il **pacchetto sorgente** (serve Node.js). Per le app macOS, i pacchetti Windows e Linux e per Docker, che non richiedono Node.js, vedi la [guida ai download](docs/DOWNLOADS.md).
+Questa sezione riguarda il **pacchetto sorgente** (serve Node.js). Per le app macOS e i pacchetti Windows e Linux, che non richiedono Node.js, vedi la [guida ai download](docs/DOWNLOADS.md); per Docker l'[avvio rapido](#avvio-rapido-con-docker) e la [guida Docker](docs/DOCKER.md).
 
 Installa il gioco **solo sul computer che farà da server**: su TV e telefoni basta un browser.
 
@@ -166,7 +196,7 @@ La documentazione è disponibile in cinque lingue.
 | Español | [README](docs/es/README.md) | [INSTALL](docs/es/INSTALL.md) | [OPERATIONS](docs/es/OPERATIONS.md) | [USER_GUIDE](docs/es/USER_GUIDE.md) |
 | Deutsch | [README](docs/de/README.md) | [INSTALL](docs/de/INSTALL.md) | [OPERATIONS](docs/de/OPERATIONS.md) | [USER_GUIDE](docs/de/USER_GUIDE.md) |
 
-Altri documenti: [Quale download scegliere](docs/DOWNLOADS.md) · [Dipendenze](docs/DEPENDENCIES.md) · [Licenze di terze parti](docs/THIRD_PARTY_LICENSES.md) · [Changelog](CHANGELOG.md).
+Altri documenti: [Quale download scegliere](docs/DOWNLOADS.md) · [Docker](docs/DOCKER.md) · [Dipendenze](docs/DEPENDENCIES.md) · [Licenze di terze parti](docs/THIRD_PARTY_LICENSES.md) · [Changelog](CHANGELOG.md).
 
 ## Piattaforme e limiti noti
 
@@ -175,8 +205,9 @@ Altri documenti: [Quale download scegliere](docs/DOWNLOADS.md) · [Dipendenze](d
 | macOS Apple Silicon | app (DMG o ZIP) | prove automatiche; non firmata né notarizzata; nessuna prova su altri Mac fisici |
 | Windows 10/11 x64 | ZIP portatile, oppure pacchetto sorgente | prova nativa su un runner Windows Server ospitato; non firmato; **non su un PC Windows 10/11 fisico** |
 | Linux x64 | tar.gz portatile, oppure pacchetto sorgente | prova su runner Ubuntu ospitato; non su un PC Linux fisico |
-| Docker amd64 e arm64 | archivio caricato in locale, senza registro | caricato e provato in un contenitore; non su NAS reali |
-| Raspberry Pi 4 e 5 (64 bit) | Docker arm64, oppure pacchetto sorgente | **non provato su hardware fisico** |
+| Docker amd64 e arm64 | immagine dal GitHub Container Registry, oppure archivio caricato in locale | prove in contenitore (vedi [Download](#download)); non su NAS reali |
+| Raspberry Pi 4 e 5 (64 bit) | Docker (arm64, scelto da solo), oppure pacchetto sorgente | **non provato su hardware fisico** |
+
 | macOS su Intel | pacchetto sorgente | **non ancora validato** su un Mac fisico |
 | Raspberry Pi OS a 32 bit, armv7, Pi 3 o precedenti | — | non supportati |
 
