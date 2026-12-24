@@ -178,6 +178,12 @@ jobs:
             [ "$("${crane}" digest --platform "linux/${arch}" "${IMAGE}:${VERSION}")" = "${expected}" ] || { echo "::error::linux/${arch} manifest differs."; exit 1; }
           done
           bash scripts/release/ghcr-tags.sh "${crane}"
+      # The attestation actions upload to the registry with the standard Docker credentials: log in only for them,
+      # and always log out at the end of the job.
+      - name: Log in for the attestation upload
+        env:
+          TOKEN: ${{ github.token }}
+        run: printf '%s' "${TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
       - name: Provenance attestation
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -191,6 +197,9 @@ jobs:
           subject-digest: ${{ needs.plan.outputs.index }}
           sbom-path: ${{ runner.temp }}/dl/scattafrase-${{ inputs.version }}.cdx.json
           push-to-registry: true
+      - name: Log out
+        if: always()
+        run: docker logout ghcr.io
 
   qualify:
     needs: [plan, publish]
