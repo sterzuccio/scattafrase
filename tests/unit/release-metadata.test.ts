@@ -10,7 +10,7 @@ const lock = JSON.parse(read('package-lock.json')) as { version: string; package
 
 describe('release metadata', () => {
   it('uses the release version as the single source', () => {
-    expect(pkg.version).toBe('2.0.0-rc.2')
+    expect(pkg.version).toBe('2.3.0-rc.1')
     expect(pkg.version).toMatch(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/)
     expect(lock.version).toBe(pkg.version)
     expect(lock.packages['']?.version).toBe(pkg.version)

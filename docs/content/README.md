@@ -1,8 +1,8 @@
 # Cataloghi di frasi
 
-Il catalogo distribuito è [Italiano V4-r3](it/README.md): 3.000 frasi con quattro indizi ciascuna, in `examples/phrases/it`. Una nuova installazione lo propone senza bisogno di importare nulla. Frasi, indizi e ruote si modificano dalla pagina **Contenuti** del gioco.
+Il Classico include 5.800 frasi con quattro indizi ciascuna. Le 3.000 frasi di [Italiano V4-r3](it/README.md) si trovano in `examples/phrases/it`. Le altre 2.800 sono in `catalogs/classic` (1.000 in inglese e 600 ciascuna in spagnolo, francese e tedesco). Junior aggiunge 1.500 frasi italiane in `catalogs/junior/it`. Famiglia ne seleziona 1.301. Tutti i cataloghi sono disponibili offline. Nella pagina **Contenuti** puoi disattivarli e gestire le modifiche personali.
 
-Per usare un catalogo come file di importazione, in un checkout con Node 24 e npm 11, dopo `npm ci`, eseguire in ordine
+Per usare il catalogo Classico italiano come file di importazione, in un checkout con Node 24 e npm 11, dopo `npm ci`, eseguire in ordine
 
 ```sh
 npm run content:validate

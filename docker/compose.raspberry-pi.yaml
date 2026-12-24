@@ -1,0 +1,19 @@
+# Aggiunta per Raspberry Pi 4 (4 GB), sistema a 64 bit (aarch64). Esempio di configurazione: NON provato su un Raspberry Pi vero.
+# Si usa insieme al file di base:
+#   docker compose -f docker/compose.yaml -f docker/compose.raspberry-pi.yaml --env-file docker/.env up -d
+# L'archivio da caricare è quello arm64 (scattafrase-<versione>-docker-arm64.tar.gz).
+services:
+  scattafrase:
+    platform: linux/arm64
+    mem_limit: 768m # misurato: a riposo circa 160 MiB; il limite lascia margine su 4 GB senza rubare memoria al sistema
+    memswap_limit: 768m # nessun uso dello swap su scheda SD
+    cpus: 2.0 # lascia almeno due core al sistema (Wi-Fi, SSD USB, rete)
+    # Dati su un SSD USB (consigliato rispetto alla scheda SD): cartella dedicata, di proprietà dell'utente indicato sotto.
+    #   mkdir -p /mnt/ssd/scattafrase && sudo chown 1000:1000 /mnt/ssd/scattafrase
+    # Per usarla sostituire il volume con nome con la riga seguente, togliere il volume `scattafrase-data` in fondo e lasciare "user".
+    # volumes:
+    #   - /mnt/ssd/scattafrase:/data
+    user: "1000:1000"
+    logging:
+      driver: json-file
+      options: { max-size: "2m", max-file: "2" } # meno scritture sulla scheda SD

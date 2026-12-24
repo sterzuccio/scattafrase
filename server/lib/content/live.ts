@@ -1,6 +1,6 @@
 import type { ContentIssue } from '../data/content-validation.ts'
 import { readEditorMeta, EDITOR_META_FILE } from './meta.ts'
-import { loadPhraseCatalog, type ContentOrigin, type PhraseCatalog } from './phrases.ts'
+import { catalogFromState, loadPhraseState, type ContentOrigin, type PhraseCatalog } from './phrases.ts'
 import { loadWheelCatalog, type WheelCatalog } from './wheels.ts'
 
 /**
@@ -12,6 +12,9 @@ import { loadWheelCatalog, type WheelCatalog } from './wheels.ts'
  * read without being rebuilt. A round already started keeps its own copy of
  * phrase, hints and wheel (`rounds.phrase_text`, `hints_json`, `wheel_json`),
  * so a reload never changes it.
+ *
+ * Phrases: official catalogs + local overlay (`phrases.ts`), never pinned to
+ * one root. Wheels: unchanged (data directory once managed, else examples).
  */
 
 export type ContentRoot = { origin: ContentOrigin; dir: string }
@@ -31,20 +34,15 @@ export function createLiveCatalogs(roots: readonly ContentRoot[]): LiveCatalogs 
   const load = (): void => {
     const data = roots.find((root) => root.origin === 'data')
     const metaIssues: ContentIssue[] = []
-    let pinPhrases = false
     let pinWheels = false
     if (data) {
       const meta = readEditorMeta(data.dir)
-      if (meta.ok) {
-        pinPhrases = meta.meta.managed.phrases
-        pinWheels = meta.meta.managed.wheels
-      } else {
-        metaIssues.push({ file: `data/${EDITOR_META_FILE}`, path: '', message: meta.reason })
-      }
+      if (meta.ok) pinWheels = meta.meta.managed.wheels
+      else metaIssues.push({ file: `data/${EDITOR_META_FILE}`, path: '', message: meta.reason })
     }
-    const nextPhrases = loadPhraseCatalog(roots, pinPhrases ? { pinned: 'data' } : {})
+    const nextPhrases = catalogFromState(loadPhraseState(roots))
     const nextWheels = loadWheelCatalog(roots, pinWheels ? { pinned: 'data' } : {})
-    phrases = { ...nextPhrases, issues: [...metaIssues, ...nextPhrases.issues] }
+    phrases = nextPhrases
     wheels = { ...nextWheels, issues: [...metaIssues, ...nextWheels.issues] }
   }
   load()
@@ -58,6 +56,9 @@ export function createLiveCatalogs(roots: readonly ContentRoot[]): LiveCatalogs 
     },
     get issues() {
       return phrases.issues
+    },
+    get officialCatalogs() {
+      return phrases.officialCatalogs
     },
     byId: (id) => phrases.byId(id)
   }

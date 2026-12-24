@@ -7,6 +7,7 @@ import { MAX_REVEAL_PRIZE } from '#shared/game/reveal'
 import { PresetSchema } from '#shared/schemas/content'
 import { parseAmount, type SetupConfig } from './hostActions'
 import { buildTimeModePayload, defaultTimeModeSetup } from './timeModes'
+import { audiencePayload, audienceSources, pairKey, selectedPairs } from './audienceSetup'
 
 export function readPreset(value: unknown): EveningPlan {
   const preset = PresetSchema.parse(value)
@@ -22,16 +23,19 @@ export function readPreset(value: unknown): EveningPlan {
 }
 
 export function planProblem(config: SetupConfig, catalog: HostCatalog, tr?: (key: string) => string): string {
-  const source = catalog.sources.find(s => s.language + '/' + s.difficulty === config.sourceKey)
-  if (!source) return (tr?.('setup.missing') ?? 'Lingua o difficoltà assente')
-  const selected = new Set([source.language])
-  for (const extra of config.additionalSources ?? []) {
-    const match = catalog.sources.find(s => s.language === extra.language && s.difficulty === extra.difficulty)
-    if (!match || selected.has(extra.language)) return (tr?.('setup.duplicate') ?? 'Fonte assente o lingua duplicata')
-    selected.add(extra.language)
+  // Rows without an audience are Classic. A row never borrows another audience's catalog: an audience with
+  // no phrases (for example Junior without the catalog) is reported, not repaired.
+  const pool = audienceSources(catalog, config.audience ?? 'classic')
+  const source = pool.find(s => pairKey(s) === config.sourceKey)
+  if (!source) return pool.length ? (tr?.('setup.missing') ?? 'Lingua o difficoltà assente') : (tr?.('setup.planAudienceMissing') ?? 'Il pubblico di questa riga non ha frasi disponibili')
+  const selected = new Set<string>()
+  for (const pair of selectedPairs(config)) {
+    const match = pool.find(s => pairKey(s) === pairKey(pair))
+    if (!match || selected.has(pairKey(pair))) return (tr?.('setup.duplicate') ?? 'Fonte assente o duplicata')
+    selected.add(pairKey(pair))
     if (config.tag && !match.tags.includes(config.tag)) return (tr?.('setup.missingTag') ?? 'Categoria assente')
+    if (config.tags?.length && !config.tags.some(tag => match.tags.includes(tag))) return (tr?.('setup.missingTag') ?? 'Categoria assente')
   }
-  if (config.tag && !source.tags.includes(config.tag)) return (tr?.('setup.missingTag') ?? 'Categoria assente')
   if (modeHasWheel(config.mode)) {
     const wheel = catalog.wheels.find(w => w.id === config.wheelId)
     if (!wheel) return (tr?.('setup.missingWheel') ?? 'Ruota assente')
@@ -78,7 +82,8 @@ export function asRound(row: SetupConfig, allowRepeat: boolean) {
   const time = buildTimeModePayload(row.mode, row.timeModes)
   if (!time.ok) throw new Error(time.error)
   return RoundConfigSchema.parse({
-    mode: row.mode, language, difficulty, additionalSources: row.additionalSources, tag: row.tag || null, plannedRounds: null, allowRepeat,
+    mode: row.mode, language, difficulty, additionalSources: row.additionalSources, tag: row.tag && !row.tags?.length ? row.tag : null, plannedRounds: null, allowRepeat,
+    ...audiencePayload({ audience: row.audience ?? 'classic', ageBand: row.ageBand ?? null, tags: row.tags ?? [] }),
     ...(modeHasWheel(row.mode) ? { wheelId: row.wheelId, activeBonusTypes: row.activeBonuses ?? undefined, duplicateRule: row.duplicateRule } : {}),
     ...(row.mode === 'reveal_rounds' ? { revealPrize: parseAmount(row.revealPrize) } : {}),
     ...time.payload
@@ -102,9 +107,39 @@ export function withPlanSources(plan: EveningPlan, choice: Pick<SetupConfig, 'so
 
 export function planAvailability(row: SetupConfig, catalog: HostCatalog) {
   const keys = [row.sourceKey, ...(row.additionalSources ?? []).map(s => s.language + '/' + s.difficulty)]
+  const pool = audienceSources(catalog, row.audience ?? 'classic')
   return keys.map(key => {
-    const source = catalog.sources.find(s => s.language + '/' + s.difficulty === key)
+    const source = pool.find(s => pairKey(s) === key) as (typeof catalog.sources)[number] | undefined
     const counts = row.tag ? source?.countsByTag[row.tag] : source
     return { key, total: counts?.total ?? 0, unused: counts?.unusedInGame ?? 0 }
+  })
+}
+
+/**
+ * "Compleanno" starter plan of the Family audience (reuses the evening-plan model).
+ * Easy + medium Junior-Family phrases, a gentle mix of modes, short timings, hints on
+ * and a free vowel cost. It carries no names, dates or photos and every row stays
+ * editable. Categories: only the recognizable ones that the catalog really offers
+ * (`preferredTags` ∩ available); otherwise all categories.
+ */
+export const BIRTHDAY_MODES = ['classic', 'flash', 'classic', 'reveal_rounds', 'classic', 'timed'] as const
+export function birthdayPlan(name: string, catalog: HostCatalog, preferredTags: readonly string[] = []): EveningPlan {
+  const pool = audienceSources(catalog, 'family').filter(s => s.language === 'it' && ['facile', 'media'].includes(s.difficulty))
+  const pairs = ['facile', 'media'].map(d => pool.find(s => s.difficulty === d)).filter((s): s is NonNullable<typeof s> => !!s)
+  const available = new Set(pairs.flatMap(s => s.tags))
+  const tags = preferredTags.filter(tag => available.has(tag))
+  const [first, ...rest] = pairs
+  return EveningPlanSchema.parse({
+    name, cost: 0, hints: true,
+    rows: BIRTHDAY_MODES.map(mode => {
+      const time = defaultTimeModeSetup()
+      if (mode === 'timed') { time.timedPhraseLimit = '5'; time.timedDuration = '120'; time.timedRevealSeconds = '8' }
+      if (mode === 'flash') time.flashSeconds = '4'
+      return {
+        mode, sourceKey: first ? pairKey(first) : 'it/facile', additionalSources: rest.map(p => ({ language: p.language, difficulty: p.difficulty })),
+        tag: '', planned: '', wheelId: modeHasWheel(mode) ? 'standard' : '', activeBonuses: null, duplicateRule: 'perdi_turno', revealPrize: '500', timeModes: time,
+        audience: 'family', ageBand: null, ...(tags.length ? { tags } : {})
+      }
+    })
   })
 }

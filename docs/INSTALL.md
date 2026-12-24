@@ -4,9 +4,11 @@
 
 Questa guida è per chi **usa** il gioco da un pacchetto di release (`scattafrase-<versione>.tar.gz`). Per sviluppare sul codice si usa invece il repository con `npm run setup` e `npm run dev` (vedi `README.md`).
 
-Versione: **2.0.0-rc.2**. Per usare il gioco una volta installato: [`USER_GUIDE.md`](USER_GUIDE.md).
+Versione: **2.3.0-rc.1**. Per usare il gioco una volta installato: [`USER_GUIDE.md`](USER_GUIDE.md).
 
 Le operazioni quotidiane (avvio e arresto, backup, ripristino, aggiornamento, rollback, avvio automatico, Board a schermo intero) sono in [`OPERATIONS.md`](OPERATIONS.md).
+
+> Non vuoi installare Node.js? I pacchetti per computer e le immagini Docker non lo richiedono: vedi [DOWNLOADS.md](DOWNLOADS.md).
 
 ## 1. Cosa serve
 
@@ -42,7 +44,7 @@ sha256sum -c SHA256SUMS          # Linux, Raspberry Pi OS
 Su Windows (PowerShell) confrontare a vista il valore con la riga di `SHA256SUMS`:
 
 ```powershell
-Get-FileHash .\scattafrase-2.0.0-rc.2.tar.gz -Algorithm SHA256
+Get-FileHash .\scattafrase-2.3.0-rc.1.tar.gz -Algorithm SHA256
 ```
 
 Se l'impronta non coincide, non installare: il file è danneggiato o modificato.
@@ -53,8 +55,8 @@ L'archivio contiene una sola cartella, `scattafrase-<versione>/`. Conviene una c
 
 ```bash
 mkdir -p ~/scattafrase
-tar -xzf scattafrase-2.0.0-rc.2.tar.gz -C ~/scattafrase
-cd ~/scattafrase/scattafrase-2.0.0-rc.2
+tar -xzf scattafrase-2.3.0-rc.1.tar.gz -C ~/scattafrase
+cd ~/scattafrase/scattafrase-2.3.0-rc.1
 ```
 
 Su Windows 10/11 `tar` è già presente nel prompt dei comandi e in PowerShell (`tar -xzf ...`).
@@ -142,7 +144,7 @@ powershell -ExecutionPolicy Bypass -File .\bootstrap\start.ps1     # Windows Pow
 Il server resta in primo piano e stampa gli indirizzi:
 
 ```text
-ScattaFrase 2.0.0-rc.2
+ScattaFrase 2.3.0-rc.1
   Host (regia):      http://192.168.1.50:3000/host
   Board (schermo):   http://192.168.1.50:3000/board
   Join (giocatori):  http://192.168.1.50:3000/join
@@ -169,18 +171,18 @@ Per l'avvio automatico all'accensione su Linux e Raspberry Pi c'è un servizio s
 - Node.js 24 LTS per arm64: il pacchetto ufficiale `linux-arm64` di nodejs.org, oppure un gestore di versioni come `nvm`. `node -v` deve mostrare `v24.x` (24.15 o successiva).
 - Poi i passi 2–6 come su Linux. La prima installazione e la build sul Pi richiedono qualche minuto.
 - Board a schermo intero sull'uscita HDMI del Pi: vedi `OPERATIONS.md`.
-- La 2.0.0-rc.2 **non è stata provata su un Raspberry Pi fisico**: la piattaforma Linux arm64 è stata qualificata in container.
+- La 2.3.0-rc.1 **non è stata provata su un Raspberry Pi fisico**: la piattaforma Linux arm64 è stata qualificata in container.
 
 ## 8. Windows
 
-Gli script `install.ps1`, `install.cmd`, `start.ps1` e `start.cmd` esistono e sono controllati staticamente, ma non sono mai stati eseguiti su Windows. La directory dati predefinita è `%APPDATA%\scattafrase`. Il servizio systemd non esiste su Windows: avviare il gioco con `start` quando serve.
+Gli script `install.ps1`, `install.cmd`, `start.ps1` e `start.cmd` sono stati eseguiti su un runner Windows Server ospitato da GitHub (installazione, avvio, partita, riavvio, backup e ripristino); non sono stati provati su un PC Windows 10/11 fisico. La directory dati predefinita è `%APPDATA%\scattafrase`. Il servizio systemd non esiste su Windows: avviare il gioco con `start` quando serve.
 
 ## 9. Risoluzione dei problemi
 
 | Messaggio o sintomo | Cosa fare |
 |---|---|
 | `Node.js 24 LTS (>= 24.15.0) richiesto` | installare Node.js 24 LTS e riaprire il terminale |
-| `Un server ScattaFrase sta usando questa directory dati` | un altro server è già avviato sulla stessa directory: fermarlo (Ctrl+C o `systemctl stop`) o usare l'altro. Se si è sicuri che nessun server ScattaFrase sia in esecuzione (per esempio dopo un'interruzione di corrente con un processo che ha ripreso lo stesso numero), cancellare il file `.server.lock` nella directory dati e riprovare |
+| `Un server ScattaFrase sta usando questa directory dati` | un altro server è già avviato sulla stessa directory: fermarlo (Ctrl+C o `systemctl stop`) o usare l'altro. Se si è sicuri che nessun server ScattaFrase sia in esecuzione (per esempio dopo un'interruzione di corrente con un processo che ha ripreso lo stesso numero), cancellare il file `.server.lock` nella directory dati e riprovare, seguendo i controlli descritti in [OPERATIONS.md](OPERATIONS.md) (blocco che resta attivo) |
 | `An interrupted data restore was found` all'avvio | un ripristino si è fermato a metà (per esempio per mancanza di corrente): seguire `OPERATIONS.md`, sezione 3, "Se il ripristino non riesce" |
 | `config.env: valore non ammesso per ...` | togliere virgolette, spazi, `#` o `\` dal valore indicato |
 | `La directory dati deve stare fuori dalla cartella dell'applicazione` | scegliere una cartella esterna con `--data-dir` |
@@ -193,8 +195,8 @@ Gli script `install.ps1`, `install.cmd`, `start.ps1` e `start.cmd` esistono e so
 | `architettura non supportata`, oppure errore su `better-sqlite3` durante `npm ci` o all'avvio | sistema non supportato (32 bit, armv7) o Node.js non 24: vedi la tabella delle piattaforme |
 | l'installazione si ferma prima della migrazione | il backup automatico non è riuscito (spazio su disco, permessi): risolvere e ripetere; il database non è stato toccato |
 
-## Prima partita con il catalogo italiano
+## Prima partita con i cataloghi ufficiali
 
-Il pacchetto 2.0.0-rc.2 include la V4 italiana. Su dati nuovi scegli Italiano e il livello desiderato in Host. Per dati esistenti consulta [Gestione del catalogo](OPERATIONS.md#catalogo-italiano-v4) prima di importare.
+Il pacchetto 2.3.0-rc.1 include i cataloghi ufficiali offline: Classico in cinque lingue (5.800 frasi), Junior (1.500 frasi italiane) e Famiglia (1.301 frasi italiane idonee). Su dati nuovi scegli pubblico, lingua e livello in Host. Per dati esistenti consulta [Gestione del catalogo](OPERATIONS.md#catalogo-italiano-v4) prima di importare.
 
 Per scegliere la lingua degli indirizzi di avvio, imposta la variabile di ambiente `SCATTAFRASE_CLI_LANG` su `it` (predefinita), `en`, `fr`, `es` o `de`. I messaggi di manutenzione restano in italiano. Ogni schermo ha la propria preferenza.

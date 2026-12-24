@@ -226,6 +226,7 @@ watch(
 
       <!-- Lobby: access, players, settings and game setup. -->
       <template v-if="lobby">
+        <HostUpgradeNotice />
         <HostLobbyPanel :lan-addresses="lobby.lanAddresses ?? []" :online="lobby.players.filter(p => p.status === 'active' && p.connected).length" :code="lobby.code" :join-url="lobby.joinUrl" :join-url-source="lobby.joinUrlSource" :board-url="lobby.boardUrl" />
         <HostHistory />
         <HostTransfer :game-id="lobby.gameId" :code="lobby.code" :players="lobby.players" />
@@ -344,7 +345,7 @@ watch(
           data-testid="host-undo"
           @click="undo(game.undo.label)"
         >
-          <Undo2 class="h-4 w-4" aria-hidden="true" /> {{ $t('host.cancel') }}
+          <Undo2 class="h-4 w-4" aria-hidden="true" /> {{ $t('host.undo').replace(/\s*:$/, '') }}
         </UButton>
         <UButton
           class="sf-touch-target justify-center"

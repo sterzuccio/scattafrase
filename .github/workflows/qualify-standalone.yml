@@ -1,0 +1,168 @@
+name: Qualify standalone assets
+
+# Manual qualification of the STANDALONE assets of a PUBLISHED release (macOS app, Windows and Linux portable
+# packages, Docker image archives) on GitHub-hosted standard runners. It is separate from qualify-release.yml,
+# which qualifies the source package. Each job downloads only the files it tests from the release page, checks
+# them against the release SHA256SUMS (and the pinned digests when present), then runs the native test shipped
+# with the repository. The package is started with a PATH that contains no Node.js; the runner's Node.js is only
+# the test client. Read-only: no release, tag, secret or environment is touched, and nothing is pushed anywhere.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Published version without "v": X.Y.Z or X.Y.Z-rc.N (for example 2.3.0-rc.1)'
+        required: true
+        type: string
+        default: '2.3.0-rc.1'
+      allow-unpinned:
+        description: 'Accept a version without pinned digests (checked against SHA256SUMS only)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualify-standalone-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NPM_CONFIG_FUND: 'false'
+  NPM_CONFIG_AUDIT: 'false'
+
+jobs:
+  standalone-linux-x64:
+    name: standalone linux-x64
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ inputs.version }}
+      ALLOW_UNPINNED: ${{ inputs.allow-unpinned }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validate the version input
+        run: |
+          [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || { echo "::error::The version input must be X.Y.Z or X.Y.Z-rc.N."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - name: Download and verify
+        run: |
+          mkdir -p "${RUNNER_TEMP}/dl"
+          gh release download "v${VERSION}" --repo "${GITHUB_REPOSITORY}" --dir "${RUNNER_TEMP}/dl" --pattern SHA256SUMS --pattern "scattafrase-${VERSION}-linux-x64.tar.gz"
+          node scripts/release/qualify-standalone.mjs verify --dir "${RUNNER_TEMP}/dl" --version "${VERSION}" --file "scattafrase-${VERSION}-linux-x64.tar.gz" --allow-unpinned "${ALLOW_UNPINNED}"
+      - name: Native test
+        run: bash desktop/qa/linux-package-smoke.sh "${RUNNER_TEMP}/dl/scattafrase-${VERSION}-linux-x64.tar.gz"
+
+  standalone-windows-x64:
+    name: standalone windows-x64
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+      ALLOW_UNPINNED: ${{ inputs.allow-unpinned }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validate the version input
+        run: |
+          [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || { echo "::error::The version input must be X.Y.Z or X.Y.Z-rc.N."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - name: Download and verify
+        run: |
+          mkdir -p "${RUNNER_TEMP}/dl"
+          gh release download "v${VERSION}" --repo "${GITHUB_REPOSITORY}" --dir "${RUNNER_TEMP}/dl" --pattern SHA256SUMS --pattern "scattafrase-${VERSION}-windows-x64.zip"
+          node scripts/release/qualify-standalone.mjs verify --dir "${RUNNER_TEMP}/dl" --version "${VERSION}" --file "scattafrase-${VERSION}-windows-x64.zip" --allow-unpinned "${ALLOW_UNPINNED}"
+      - name: Native test
+        shell: pwsh
+        run: pwsh -NoProfile -File desktop/qa/windows-package-smoke.ps1 -Zip "$env:RUNNER_TEMP\dl\scattafrase-$env:VERSION-windows-x64.zip"
+
+  standalone-macos-arm64:
+    name: standalone macos-arm64
+    runs-on: macos-14
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ inputs.version }}
+      ALLOW_UNPINNED: ${{ inputs.allow-unpinned }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validate the version input
+        run: |
+          [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || { echo "::error::The version input must be X.Y.Z or X.Y.Z-rc.N."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - name: Download and verify
+        run: |
+          mkdir -p "${RUNNER_TEMP}/dl"
+          gh release download "v${VERSION}" --repo "${GITHUB_REPOSITORY}" --dir "${RUNNER_TEMP}/dl" --pattern SHA256SUMS --pattern "scattafrase-${VERSION}-macos-arm64.zip" --pattern "scattafrase-${VERSION}-macos-arm64.dmg"
+          node scripts/release/qualify-standalone.mjs verify --dir "${RUNNER_TEMP}/dl" --version "${VERSION}" --file "scattafrase-${VERSION}-macos-arm64.zip" --file "scattafrase-${VERSION}-macos-arm64.dmg" --allow-unpinned "${ALLOW_UNPINNED}"
+      - name: Native test
+        run: bash desktop/qa/macos-package-smoke.sh "${RUNNER_TEMP}/dl/scattafrase-${VERSION}-macos-arm64.zip"
+
+  standalone-docker:
+    name: standalone docker-${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, os: ubuntu-latest }
+          - { arch: arm64, os: ubuntu-24.04-arm }
+    env:
+      VERSION: ${{ inputs.version }}
+      ARCH: ${{ matrix.arch }}
+      ALLOW_UNPINNED: ${{ inputs.allow-unpinned }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validate the version input
+        run: |
+          [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || { echo "::error::The version input must be X.Y.Z or X.Y.Z-rc.N."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/release
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Download and verify
+        run: |
+          mkdir -p "${RUNNER_TEMP}/dl"
+          gh release download "v${VERSION}" --repo "${GITHUB_REPOSITORY}" --dir "${RUNNER_TEMP}/dl" --pattern SHA256SUMS --pattern "scattafrase-${VERSION}-docker-${ARCH}.tar.gz"
+          node scripts/release/qualify-standalone.mjs verify --dir "${RUNNER_TEMP}/dl" --version "${VERSION}" --file "scattafrase-${VERSION}-docker-${ARCH}.tar.gz" --allow-unpinned "${ALLOW_UNPINNED}"
+      - name: Load the archive and test the container (no registry, no network)
+        run: |
+          docker load -i "${RUNNER_TEMP}/dl/scattafrase-${VERSION}-docker-${ARCH}.tar.gz"
+          docker image inspect "scattafrase:${VERSION}" --format '{{.Architecture}}' | grep -x "${ARCH}"
+          docker volume create sf-data >/dev/null
+          docker run -d --name sf --hostname scattafrase --init --read-only --tmpfs /tmp:size=64m,mode=1777 --cap-drop ALL \
+            --security-opt no-new-privileges:true --network none -v sf-data:/data -e SCATTAFRASE_PUBLIC_URL=http://127.0.0.1:8080 "scattafrase:${VERSION}"
+          for _ in $(seq 1 90); do
+            [ "$(docker inspect --format '{{.State.Health.Status}}' sf)" = healthy ] && exit 0
+            sleep 2
+          done
+          docker logs sf | tail -n 40
+          exit 1

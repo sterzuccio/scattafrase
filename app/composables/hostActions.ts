@@ -4,6 +4,7 @@ import type { GameMode } from '#shared/schemas/content'
 import type { HostPlayerIntent } from '#shared/lobby/contract'
 import type { IntentAck } from '#shared/realtime/contract'
 import type { TimeModeSetup } from './timeModes'
+import type { AgeBand, PlayAudience } from '#shared/content/catalog'
 
 /**
  * Host intent sender passed from `/host` to its panels: it sends the intent on
@@ -42,4 +43,10 @@ export type SetupConfig = {
   revealPrize: string
   /** Flash, Flash Progressive and Timed settings as typed by the Host. */
   timeModes: TimeModeSetup
+  /** Audience of the round (absent = Classic: configurations saved before audiences existed keep working). */
+  audience?: PlayAudience | undefined
+  /** Junior/Family reading band; absent or null = all bands. */
+  ageBand?: AgeBand | null | undefined
+  /** Union of categories; absent or empty = all. Takes precedence over the legacy single `tag`. */
+  tags?: string[] | undefined
 }

@@ -7,15 +7,22 @@ name: Release
 #    must be exactly the commit this run was started on (`github.sha`); version and pre-release flag are
 #    checked in the shell. The `sha` input is only a confirmation: nothing is ever checked out from it.
 # 1. `build` (read-only token): checks out `github.sha`, validates the inputs, checks the commit, runs the full gate,
-#    builds the package, the SBOM and SHA256SUMS, and scans them.
-# 2. `release` (environment `release`, needs the owner's approval): re-verifies the assets,
-#    attests them, creates the annotated tag on the exact commit and a DRAFT release.
+#    builds the source package and the SBOM, and scans them.
+#    In parallel, one job per OPTIONAL asset group builds its files on a GitHub-hosted standard runner from the same
+#    commit and tests them natively (macos; windows = build on Linux + test on Windows; linux; docker-arm64;
+#    docker-amd64). Every job records the SHA-256 of what it produced (the provenance of each file is the run itself).
+#    The Docker archives come from `docker save | gzip`: nothing is pushed to any registry.
+# 2. `release` (environment `release`, needs the owner's approval): keeps only the groups whose jobs all
+#    succeeded, cross-checks every file against the digest recorded by its own job, builds SHA256SUMS over all
+#    of them, refuses any file that is not on the explicit list, attests them, creates the annotated tag on the exact
+#    commit and a DRAFT release. A group that failed its build or its test is left out and the notes say so; the
+#    source package is never affected.
 # The draft is published by the maintainer by hand.
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version without "v": X.Y.Z or X.Y.Z-rc.N (for example 2.0.0-rc.1)'
+        description: 'Version without "v": X.Y.Z or X.Y.Z-rc.N (for example 2.3.0-rc.1)'
         required: true
         type: string
       sha:
@@ -27,6 +34,31 @@ on:
         required: true
         type: boolean
         default: false
+      include-macos:
+        description: 'Build and attach the macOS Apple Silicon app (DMG and ZIP)'
+        required: false
+        type: boolean
+        default: true
+      include-windows:
+        description: 'Build and attach the Windows x64 portable ZIP'
+        required: false
+        type: boolean
+        default: true
+      include-linux:
+        description: 'Build and attach the Linux x64 portable tar.gz'
+        required: false
+        type: boolean
+        default: true
+      include-docker-arm64:
+        description: 'Build and attach the Docker arm64 image archive'
+        required: false
+        type: boolean
+        default: true
+      include-docker-amd64:
+        description: 'Build and attach the Docker amd64 image archive'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -112,31 +144,367 @@ jobs:
           node scripts/release/release-check.mjs assemble
           node scripts/release/release-check.mjs verify-assets
           npm run release:verify -- "dist/scattafrase-${VERSION}.tar.gz"
+          node scripts/release/release-check.mjs digest dist/source.sums "dist/scattafrase-${VERSION}.tar.gz" "dist/scattafrase-${VERSION}.cdx.json"
       - name: Scan the unpacked package
         run: |
           mkdir unpacked
           tar -xzf "dist/scattafrase-${VERSION}.tar.gz" -C unpacked
           node scripts/release/public-hygiene.mjs --root unpacked
-      - name: Release notes
-        run: node scripts/release/release-check.mjs notes
-        env:
-          OUT: dist/RELEASE_NOTES.md
       - name: Working tree is still clean
         run: test -z "$(git status --porcelain --untracked-files=no)"
+      # SHA256SUMS and the notes are made by the release job, once the final list of files is known.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-assets
+          name: assets-source
           path: |
             dist/scattafrase-*.tar.gz
             dist/scattafrase-*.cdx.json
-            dist/SHA256SUMS
-            dist/RELEASE_NOTES.md
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digests-source
+          path: dist/source.sums
+          retention-days: 7
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------------------------------------------------
+  # Optional asset groups. Each job builds from the exact commit of this run on a GitHub-hosted standard runner,
+  # tests what it built, and records digests. The scripts in desktop/ and docker/ do the building and the native
+  # test; this file only decides where they run and what is allowed to leave the job. A failure here never
+  # affects the source package: the `release` job simply leaves the group out.
+  # ------------------------------------------------------------------------------------------------------------
+  macos:
+    name: macOS Apple Silicon app
+    needs: guard
+    if: ${{ inputs.include-macos }}
+    runs-on: macos-14
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Prepare the output directory
+        run: |
+          mkdir -p "${RUNNER_TEMP}/asset-out"
+          echo "OUT_DIR=${RUNNER_TEMP}/asset-out" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Build the app, the DMG and the ZIP
+        run: |
+          node desktop/macos/build-app.mjs --out "${RUNNER_TEMP}/mac-out"
+          cp "${RUNNER_TEMP}/mac-out/scattafrase-${VERSION}-macos-arm64.dmg" "${RUNNER_TEMP}/mac-out/scattafrase-${VERSION}-macos-arm64.zip" "$OUT_DIR/"
+      # Native test of the ZIP on this Apple Silicon runner: signature check, own runtime without Node.js on the PATH,
+      # offline game round, data location. If this script is missing or fails, the macOS group is left out.
+      - name: Native test (launch, play offline, data location, quit)
+        run: bash desktop/qa/macos-package-smoke.sh "$OUT_DIR/scattafrase-${VERSION}-macos-arm64.zip"
+      - name: Record the digests of this job's files
+        run: node scripts/release/release-check.mjs digest "$OUT_DIR/macos.sums" "$OUT_DIR/scattafrase-${VERSION}-macos-arm64.dmg" "$OUT_DIR/scattafrase-${VERSION}-macos-arm64.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assets-macos
+          path: |
+            ${{ runner.temp }}/asset-out/scattafrase-*-macos-arm64.dmg
+            ${{ runner.temp }}/asset-out/scattafrase-*-macos-arm64.zip
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digests-macos
+          path: ${{ runner.temp }}/asset-out/macos.sums
+          retention-days: 7
+          if-no-files-found: error
+
+  # The Windows launcher is cross-compiled in a container on Linux; the result is then tested on a real Windows runner.
+  build-windows:
+    name: Windows x64 portable (build)
+    needs: guard
+    if: ${{ inputs.include-windows }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Prepare the output directory
+        run: |
+          mkdir -p "${RUNNER_TEMP}/asset-out"
+          echo "OUT_DIR=${RUNNER_TEMP}/asset-out" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Build the portable ZIP
+        run: |
+          node desktop/windows/build-launcher.mjs --out "${RUNNER_TEMP}/win-launcher"
+          node desktop/portable/build-portable.mjs --out "${RUNNER_TEMP}/portable" --target win32-x64 --launcher-exe "${RUNNER_TEMP}/win-launcher/ScattaFrase.exe"
+          cp "${RUNNER_TEMP}/portable/windows/scattafrase-${VERSION}-windows-x64.zip" "$OUT_DIR/"
+      - name: Record the digests of this job's files
+        run: node scripts/release/release-check.mjs digest "$OUT_DIR/windows.sums" "$OUT_DIR/scattafrase-${VERSION}-windows-x64.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assets-windows
+          path: ${{ runner.temp }}/asset-out/scattafrase-*-windows-x64.zip
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digests-windows
+          path: ${{ runner.temp }}/asset-out/windows.sums
+          retention-days: 7
+          if-no-files-found: error
+
+  test-windows:
+    name: Windows x64 portable (native test)
+    needs: build-windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # The test client (this runner's Node.js) drives the game like a browser; the PACKAGE is started with a PATH
+      # that contains no node and must bring its own runtime.
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: assets-windows
+          path: ${{ runner.temp }}/windows-assets
+      - name: Native test (unpack, run with its own runtime, play offline, data location, stop)
+        shell: pwsh
+        run: pwsh -NoProfile -File desktop/qa/windows-package-smoke.ps1 -Zip "$env:RUNNER_TEMP\windows-assets\scattafrase-$env:VERSION-windows-x64.zip"
+
+  linux:
+    name: Linux x64 portable
+    needs: guard
+    if: ${{ inputs.include-linux }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Prepare the output directory
+        run: |
+          mkdir -p "${RUNNER_TEMP}/asset-out"
+          echo "OUT_DIR=${RUNNER_TEMP}/asset-out" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Build the portable tar.gz
+        run: |
+          node desktop/portable/build-portable.mjs --out "${RUNNER_TEMP}/portable" --target linux-x64
+          cp "${RUNNER_TEMP}/portable/linux/scattafrase-${VERSION}-linux-x64.tar.gz" "$OUT_DIR/"
+      - name: Native test (unpack, run with its own runtime, play offline, data location, stop)
+        run: bash desktop/qa/linux-package-smoke.sh "$OUT_DIR/scattafrase-${VERSION}-linux-x64.tar.gz"
+      - name: Record the digests of this job's files
+        run: node scripts/release/release-check.mjs digest "$OUT_DIR/linux.sums" "$OUT_DIR/scattafrase-${VERSION}-linux-x64.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assets-linux
+          path: ${{ runner.temp }}/asset-out/scattafrase-*-linux-x64.tar.gz
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digests-linux
+          path: ${{ runner.temp }}/asset-out/linux.sums
+          retention-days: 7
+          if-no-files-found: error
+
+  docker-arm64:
+    name: Docker arm64 image archive
+    needs: guard
+    if: ${{ inputs.include-docker-arm64 }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Prepare the output directory
+        run: |
+          mkdir -p "${RUNNER_TEMP}/asset-out"
+          echo "OUT_DIR=${RUNNER_TEMP}/asset-out" >> "$GITHUB_ENV"
+      - run: npm ci
+      # `docker buildx build --load` and `docker save | gzip`: the image never leaves the runner except as the archive.
+      - name: Build the image and the compressed archive (no registry, no push)
+        run: |
+          node docker/build-images.mjs --arches arm64 --gzip --work "${RUNNER_TEMP}/docker-work"
+          cp "${RUNNER_TEMP}/docker-work/scattafrase-${VERSION}-docker-arm64.tar.gz" "$OUT_DIR/"
+      # Starts from the archive only (as a user would): load, run with the shipped security options, wait for the
+      # image health check, read /api/health, restart on the same volume, then run once more with no network at all.
+      - name: Load the archive and test the container (health, version, data volume, restart, no network)
+        env:
+          ARCHIVE: ${{ runner.temp }}/asset-out/scattafrase-${{ inputs.version }}-docker-arm64.tar.gz
+        run: |
+          docker rm -f scattafrase-test >/dev/null 2>&1 || true
+          docker image rm -f "scattafrase:${VERSION}" "scattafrase:${VERSION}-arm64" >/dev/null 2>&1 || true
+          docker load -i "${ARCHIVE}"
+          docker image inspect "scattafrase:${VERSION}" --format '{{.Architecture}}' | grep -x "arm64"
+          wait_healthy() {
+            for _ in $(seq 1 90); do
+              state="$(docker inspect --format '{{.State.Health.Status}}' scattafrase-test)"
+              [ "${state}" = healthy ] && return 0
+              sleep 2
+            done
+            docker logs scattafrase-test | tail -n 40
+            return 1
+          }
+          docker volume create scattafrase-test-data >/dev/null
+          docker run -d --name scattafrase-test --hostname scattafrase --init --read-only --tmpfs /tmp:size=64m,mode=1777 \
+            --cap-drop ALL --security-opt no-new-privileges:true -v scattafrase-test-data:/data -p 127.0.0.1:18080:3000 \
+            -e SCATTAFRASE_PUBLIC_URL=http://127.0.0.1:18080 "scattafrase:${VERSION}"
+          wait_healthy
+          health="$(curl -fsS http://127.0.0.1:18080/api/health)"
+          echo "${health}"
+          echo "${health}" | grep -q "\"version\":\"${VERSION}\""
+          echo "${health}" | grep -q '"status":"ready"'
+          curl -fsS -o /dev/null http://127.0.0.1:18080/board
+          curl -fsS -o /dev/null http://127.0.0.1:18080/join
+          docker restart scattafrase-test
+          wait_healthy
+          docker rm -f scattafrase-test >/dev/null
+          # no network: the game and its catalogs must not need the Internet
+          docker run -d --name scattafrase-test --hostname scattafrase --init --read-only --tmpfs /tmp:size=64m,mode=1777 \
+            --cap-drop ALL --security-opt no-new-privileges:true --network none -v scattafrase-test-data:/data \
+            -e SCATTAFRASE_PUBLIC_URL=http://127.0.0.1:18080 "scattafrase:${VERSION}"
+          wait_healthy
+          docker rm -f scattafrase-test >/dev/null
+          docker volume rm scattafrase-test-data >/dev/null
+      - name: Record the digests of this job's files
+        run: node scripts/release/release-check.mjs digest "$OUT_DIR/docker-arm64.sums" "$OUT_DIR/scattafrase-${VERSION}-docker-arm64.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assets-docker-arm64
+          path: ${{ runner.temp }}/asset-out/scattafrase-*-docker-arm64.tar.gz
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digests-docker-arm64
+          path: ${{ runner.temp }}/asset-out/docker-arm64.sums
+          retention-days: 7
+          if-no-files-found: error
+
+  docker-amd64:
+    name: Docker amd64 image archive
+    needs: guard
+    if: ${{ inputs.include-docker-amd64 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Prepare the output directory
+        run: |
+          mkdir -p "${RUNNER_TEMP}/asset-out"
+          echo "OUT_DIR=${RUNNER_TEMP}/asset-out" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Build the image and the compressed archive (no registry, no push)
+        run: |
+          node docker/build-images.mjs --arches amd64 --gzip --work "${RUNNER_TEMP}/docker-work"
+          cp "${RUNNER_TEMP}/docker-work/scattafrase-${VERSION}-docker-amd64.tar.gz" "$OUT_DIR/"
+      # Starts from the archive only (as a user would): load, run with the shipped security options, wait for the
+      # image health check, read /api/health, restart on the same volume, then run once more with no network at all.
+      - name: Load the archive and test the container (health, version, data volume, restart, no network)
+        env:
+          ARCHIVE: ${{ runner.temp }}/asset-out/scattafrase-${{ inputs.version }}-docker-amd64.tar.gz
+        run: |
+          docker rm -f scattafrase-test >/dev/null 2>&1 || true
+          docker image rm -f "scattafrase:${VERSION}" "scattafrase:${VERSION}-amd64" >/dev/null 2>&1 || true
+          docker load -i "${ARCHIVE}"
+          docker image inspect "scattafrase:${VERSION}" --format '{{.Architecture}}' | grep -x "amd64"
+          wait_healthy() {
+            for _ in $(seq 1 90); do
+              state="$(docker inspect --format '{{.State.Health.Status}}' scattafrase-test)"
+              [ "${state}" = healthy ] && return 0
+              sleep 2
+            done
+            docker logs scattafrase-test | tail -n 40
+            return 1
+          }
+          docker volume create scattafrase-test-data >/dev/null
+          docker run -d --name scattafrase-test --hostname scattafrase --init --read-only --tmpfs /tmp:size=64m,mode=1777 \
+            --cap-drop ALL --security-opt no-new-privileges:true -v scattafrase-test-data:/data -p 127.0.0.1:18080:3000 \
+            -e SCATTAFRASE_PUBLIC_URL=http://127.0.0.1:18080 "scattafrase:${VERSION}"
+          wait_healthy
+          health="$(curl -fsS http://127.0.0.1:18080/api/health)"
+          echo "${health}"
+          echo "${health}" | grep -q "\"version\":\"${VERSION}\""
+          echo "${health}" | grep -q '"status":"ready"'
+          curl -fsS -o /dev/null http://127.0.0.1:18080/board
+          curl -fsS -o /dev/null http://127.0.0.1:18080/join
+          docker restart scattafrase-test
+          wait_healthy
+          docker rm -f scattafrase-test >/dev/null
+          # no network: the game and its catalogs must not need the Internet
+          docker run -d --name scattafrase-test --hostname scattafrase --init --read-only --tmpfs /tmp:size=64m,mode=1777 \
+            --cap-drop ALL --security-opt no-new-privileges:true --network none -v scattafrase-test-data:/data \
+            -e SCATTAFRASE_PUBLIC_URL=http://127.0.0.1:18080 "scattafrase:${VERSION}"
+          wait_healthy
+          docker rm -f scattafrase-test >/dev/null
+          docker volume rm scattafrase-test-data >/dev/null
+      - name: Record the digests of this job's files
+        run: node scripts/release/release-check.mjs digest "$OUT_DIR/docker-amd64.sums" "$OUT_DIR/scattafrase-${VERSION}-docker-amd64.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assets-docker-amd64
+          path: ${{ runner.temp }}/asset-out/scattafrase-*-docker-amd64.tar.gz
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digests-docker-amd64
+          path: ${{ runner.temp }}/asset-out/docker-amd64.sums
           retention-days: 7
           if-no-files-found: error
 
   release:
     name: Attest, tag and draft release
-    needs: build
+    # Runs when the source build succeeded, whatever happened to the optional groups (skipped, failed, passed).
+    needs: [build, macos, build-windows, test-windows, linux, docker-arm64, docker-amd64]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Protected environment: required reviewer = the repository owner (self-review allowed for a sole maintainer).
@@ -149,6 +517,7 @@ jobs:
       VERSION: ${{ inputs.version }}
       SHA: ${{ github.sha }}
       DIST_DIR: assets
+      DIGESTS_DIR: digests
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -167,20 +536,55 @@ jobs:
         run: node scripts/release/release-check.mjs preflight
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release-assets
+          pattern: assets-*
+          merge-multiple: true
           path: assets
-      - name: Re-verify the downloaded assets
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: digests-*
+          merge-multiple: true
+          path: digests
+      # A group is released only if it was requested and every job of the group succeeded.
+      - name: Decide which asset groups are released
+        env:
+          INCLUDE_MACOS: ${{ inputs.include-macos }}
+          INCLUDE_WINDOWS: ${{ inputs.include-windows }}
+          INCLUDE_LINUX: ${{ inputs.include-linux }}
+          INCLUDE_DOCKER_ARM64: ${{ inputs.include-docker-arm64 }}
+          INCLUDE_DOCKER_AMD64: ${{ inputs.include-docker-amd64 }}
+          RESULT_MACOS: ${{ needs.macos.result }}
+          RESULT_BUILD_WINDOWS: ${{ needs.build-windows.result }}
+          RESULT_TEST_WINDOWS: ${{ needs.test-windows.result }}
+          RESULT_LINUX: ${{ needs.linux.result }}
+          RESULT_DOCKER_ARM64: ${{ needs.docker-arm64.result }}
+          RESULT_DOCKER_AMD64: ${{ needs.docker-amd64.result }}
         run: |
-          mv assets/RELEASE_NOTES.md RELEASE_NOTES.md
+          windows=failure
+          if [ "${RESULT_BUILD_WINDOWS}" = success ] && [ "${RESULT_TEST_WINDOWS}" = success ]; then windows=success; fi
+          requested=""
+          add() { if [ "$2" = "true" ]; then requested="${requested:+${requested},}$1"; fi; }
+          add macos "${INCLUDE_MACOS}"; add windows "${INCLUDE_WINDOWS}"; add linux "${INCLUDE_LINUX}"
+          add docker-arm64 "${INCLUDE_DOCKER_ARM64}"; add docker-amd64 "${INCLUDE_DOCKER_AMD64}"
+          groups="$(REQUESTED_GROUPS="${requested}" GROUP_RESULTS="macos=${RESULT_MACOS},windows=${windows},linux=${RESULT_LINUX},docker-arm64=${RESULT_DOCKER_ARM64},docker-amd64=${RESULT_DOCKER_AMD64}" node scripts/release/release-check.mjs groups)"
+          echo "ASSET_GROUPS=${groups}" >> "$GITHUB_ENV"
+          echo "Released groups: ${groups:-none (source package only)}"
+      - name: Leave out unqualified groups, cross-check, checksums
+        run: |
+          node scripts/release/release-check.mjs prune
+          node scripts/release/release-check.mjs cross-check
+          node scripts/release/release-check.mjs assemble
           node scripts/release/release-check.mjs verify-assets
+          node scripts/release/release-check.mjs notes
+        env:
+          OUT: RELEASE_NOTES.md
       # Provenance attestations are free for public repositories; in a private repository this step is skipped.
+      # The subjects are the files built by this very run; nothing built elsewhere is ever attested.
       - name: Build provenance attestation
         if: ${{ !github.event.repository.private }}
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
-            assets/scattafrase-*.tar.gz
-            assets/scattafrase-*.cdx.json
+            assets/scattafrase-*
       - name: Create the annotated tag on the approved commit
         env:
           GH_TOKEN: ${{ github.token }}
@@ -189,13 +593,15 @@ jobs:
           tag="v${VERSION}"
           tag_object="$(gh api "repos/${REPOSITORY}/git/tags" -f tag="${tag}" -f message="ScattaFrase ${VERSION}" -f object="${SHA}" -f type=commit --jq .sha)"
           gh api "repos/${REPOSITORY}/git/refs" -f ref="refs/tags/${tag}" -f sha="${tag_object}" --silent
+      # Only the files that verify-assets accepted are attached (the exact list for the released groups).
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          flags=(--draft --verify-tag --latest=false --notes-file RELEASE_NOTES.md --title "ScattaFrase ${VERSION}")
+          flags=(--draft --verify-tag --latest=false --notes-file RELEASE_NOTES.md --title "$(node scripts/release/release-check.mjs title)")
           if [ "${PRERELEASE}" = "true" ]; then flags+=(--prerelease); fi
-          gh release create "v${VERSION}" "${flags[@]}" --repo "${REPOSITORY}" \
-            "assets/scattafrase-${VERSION}.tar.gz" "assets/SHA256SUMS" "assets/scattafrase-${VERSION}.cdx.json"
+          files=()
+          for file in assets/*; do files+=("${file}"); done
+          gh release create "v${VERSION}" "${flags[@]}" --repo "${REPOSITORY}" "${files[@]}"

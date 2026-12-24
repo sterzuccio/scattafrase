@@ -5,13 +5,16 @@ import { z } from 'zod'
 import { CONTENT_SEGMENT_PATTERN, type BackupSummary } from '../../../shared/content/editor.ts'
 import { PhraseFileSchema, WheelSchema } from '../../../shared/schemas/content.ts'
 import { resolveWithin } from '../data/safe-path.ts'
+import { ClassificationFileSchema } from '../../../shared/content/catalog.ts'
+import { CLASSIFICATION_FILE, OVERRIDES_FILE, OverridesFileSchema } from './classification.ts'
 import { EDITOR_META_FILE, EditorMetaSchema } from './meta.ts'
 
 /**
  * Content backups.
  *
  * Before every successful write the managed content of the data directory
- * (every phrase file, every wheel file and the editor metadata) is copied to
+ * (every phrase file, every wheel file, the editor metadata and the
+ * classification/override sidecars) is copied to
  * `backups/content/<id>/` with a manifest of SHA-256 hashes. The backup
  * directory is assembled under a temporary name and renamed when complete,
  * so a listed backup is never partial. The most recent 20 are kept. Only
@@ -21,7 +24,7 @@ import { EDITOR_META_FILE, EditorMetaSchema } from './meta.ts'
 export const BACKUP_RETENTION = 20
 export const BACKUPS_DIR = 'backups/content'
 const BACKUP_ID = /^\d{8}T\d{9}Z-[0-9a-f]{6}$/
-const MANAGED_PATH = new RegExp(`^(phrases/${CONTENT_SEGMENT_PATTERN.source.slice(1, -1)}/${CONTENT_SEGMENT_PATTERN.source.slice(1, -1)}\\.json|wheels/${CONTENT_SEGMENT_PATTERN.source.slice(1, -1)}\\.json|\\.editor/meta\\.json)$`)
+const MANAGED_PATH = new RegExp(`^(phrases/${CONTENT_SEGMENT_PATTERN.source.slice(1, -1)}/${CONTENT_SEGMENT_PATTERN.source.slice(1, -1)}\\.json|wheels/${CONTENT_SEGMENT_PATTERN.source.slice(1, -1)}\\.json|\\.editor/meta\\.json|\\.editor/classification\\.json|\\.editor/overrides\\.json)$`)
 
 const ManifestSchema = z.strictObject({
   format: z.literal('scattafrase-content-backup'),
@@ -63,7 +66,7 @@ export function listManagedFiles(dataDir: string): BackupFile[] {
   for (const file of dirEntries(join(dataDir, 'wheels'))) {
     if (file.isFile() && file.name.endsWith('.json') && segment.test(file.name.slice(0, -5))) read(`wheels/${file.name}`)
   }
-  if (existsSync(join(dataDir, EDITOR_META_FILE))) read(EDITOR_META_FILE)
+  for (const sidecar of [EDITOR_META_FILE, CLASSIFICATION_FILE, OVERRIDES_FILE]) if (existsSync(join(dataDir, sidecar))) read(sidecar)
   return files.sort((a, b) => a.path.localeCompare(b.path))
 }
 
@@ -77,6 +80,8 @@ export function isValidManagedFile(path: string, content: string): boolean {
   }
   if (path.startsWith('phrases/')) return PhraseFileSchema.safeParse(json).success
   if (path.startsWith('wheels/')) return WheelSchema.safeParse(json).success
+  if (path === CLASSIFICATION_FILE) return ClassificationFileSchema.safeParse(json).success
+  if (path === OVERRIDES_FILE) return OverridesFileSchema.safeParse(json).success
   return EditorMetaSchema.safeParse(json).success
 }
 

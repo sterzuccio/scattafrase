@@ -1,6 +1,6 @@
 import type { Clock } from '../../../shared/clock.ts'
 import { createContentChangeLog } from '../content/change-log.ts'
-import { createContentEditor, type EditorTestHooks } from '../content/editor-service.ts'
+import { createContentEditor, importMaxPhrases, type EditorTestHooks } from '../content/editor-service.ts'
 import type { SqliteDatabase } from '../db/connection.ts'
 import type { LobbyRuntime } from '../lobby/runtime.ts'
 import type { NetworkInterfaces } from '../lobby/public-url.ts'
@@ -22,6 +22,8 @@ export function createEditorRuntime(options: {
   passwordDigest: string | null
   interfaces: () => NetworkInterfaces
   hooks?: EditorTestHooks
+  /** Phrases per import (`SCATTAFRASE_IMPORT_MAX_PHRASES`, default 20,000, at most 50,000). */
+  importMaxPhrases?: number
 }): EditorRuntime {
   const logger = options.logger.child('editor')
   const sql = {
@@ -41,6 +43,7 @@ export function createEditorRuntime(options: {
       hints: new Set((sql.hints.all() as Array<{ key: string }>).map((row) => row.key))
     }),
     recordChange: createContentChangeLog(options.db, options.clock).record,
+    importMaxPhrases: options.importMaxPhrases ?? importMaxFromEnv(process.env.SCATTAFRASE_IMPORT_MAX_PHRASES),
     ...(options.hooks ? { hooks: options.hooks } : {})
   })
   return {
@@ -50,4 +53,9 @@ export function createEditorRuntime(options: {
     originPolicy: options.lobby.originPolicy,
     logger
   }
+}
+
+/** `SCATTAFRASE_IMPORT_MAX_PHRASES`: a positive integer, capped at 50,000; anything else keeps the default (20,000). */
+export function importMaxFromEnv(value: string | undefined): number {
+  return importMaxPhrases(value !== undefined && /^\d{1,6}$/.test(value.trim()) ? Number(value.trim()) : undefined)
 }

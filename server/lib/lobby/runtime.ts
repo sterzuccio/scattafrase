@@ -85,6 +85,8 @@ export type LobbyRuntimeOptions = {
   clock: Clock
   publicUrl: string | null
   interfaces?: () => NetworkInterfaces
+  /** Interfaces whose addresses are advertised in join links and QR codes (defaults to `interfaces`); the origin policy always sees them all. */
+  advertisedInterfaces?: () => NetworkInterfaces
   hostname?: () => string
   /** Address the HTTP server binds to (HOST/NITRO_HOST). A loopback bind advertises no LAN address. */
   bindHost?: string | undefined
@@ -102,7 +104,8 @@ export function createLobbyRuntime(options: LobbyRuntimeOptions): LobbyRuntime {
   const interfaces = options.interfaces ?? (() => readInterfaces(osNetworkInterfaces))
   // Bound to loopback only: no phone can reach a LAN address, so none is advertised (the request origin is used).
   const loopbackBind = options.bindHost !== undefined && isLoopbackHostname(options.bindHost.trim())
-  const advertisedInterfaces = (): NetworkInterfaces => (loopbackBind ? {} : interfaces())
+  const advertiseFrom = options.advertisedInterfaces ?? interfaces
+  const advertisedInterfaces = (): NetworkInterfaces => (loopbackBind ? {} : advertiseFrom())
   const hostname = options.hostname ?? (() => osHostname())
   const content = createLiveCatalogs(options.contentRoots ?? [])
   const catalog = content.phrases

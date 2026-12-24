@@ -1,21 +1,28 @@
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { phraseFileKey, type ContentOriginView, type StoredPhrase, type StoredWheel } from '../../../shared/content/editor.ts'
+import type { ClassificationFile } from '../../../shared/content/catalog.ts'
+import { EMPTY_LOCATION_REVISION, phraseFileKey, type ContentOriginView, type StoredPhrase, type StoredWheel } from '../../../shared/content/editor.ts'
 import { EditorError } from './editor-errors.ts'
 import type { ContentRoot } from './live.ts'
 import { readEditorMeta, serializeEditorMeta, EDITOR_META_FILE, type EditorMeta } from './meta.ts'
-import { loadPhraseCatalog } from './phrases.ts'
+import { CLASSIFICATION_FILE, OVERRIDES_FILE, isEmptyClassification, isEmptyOverrides, serializeClassification, serializeOverrides, type OverridesFile } from './classification.ts'
+import { catalogFromState, loadPhraseState, type PhraseState } from './phrases.ts'
 import { phraseFilePath, readRootContent, serializePhraseFile, serializeWheelFile, wheelFilePath, type PhraseFile, type RootContent, type WheelFile } from './store.ts'
 import { loadWheelCatalog } from './wheels.ts'
 import { journalPending, type FileChange } from './atomic.ts'
 
 /**
  * Snapshot of the editable content and the working copy of one editor
- * operation. The working copy starts from the content the game uses
- * today; when the data directory is not yet the source of a kind, the bundled
- * examples of that kind are copied first (same bytes and ids, never
- * over a file already present, no duplicate id).
+ * operation.
+ *
+ * Phrases: the official catalogs are never copied into the data
+ * directory any more. The working copy holds only the local layer: data
+ * phrase files (customizations of official ids and personal content) and the
+ * `.editor/` sidecars (metadata, classification, override bases). Wheels keep
+ * the earlier behaviour: when the data directory is not yet their source, the
+ * bundled wheels are copied first (same bytes and ids, never over a file
+ * already present).
  */
 
 export type Kind = 'phrases' | 'wheels'
@@ -29,16 +36,28 @@ export type KindSnapshot<F> = {
   files: F[]
 }
 
+export type PhraseSnapshot = {
+  origin: ContentOriginView
+  /** Legacy flag of the metadata (no effect on phrases since the 2.1 line). */
+  managed: boolean
+  /** Data phrase files (valid or not). */
+  files: PhraseFile[]
+  /** Official layer + local overlay. */
+  state: PhraseState
+}
+
 export type Snapshot = {
   dataDir: string | null
   meta: EditorMeta | null
   metaError: string | null
+  /** Sidecar errors: writes are refused until they are fixed (never overwritten blindly). */
+  sidecarErrors: string[]
   pending: boolean
-  phrases: KindSnapshot<PhraseFile>
+  phrases: PhraseSnapshot
   wheels: KindSnapshot<WheelFile>
   data: RootContent
   examples: RootContent
-  /** Revision of the whole editable state (imports and restores). */
+  /** Revision of the whole editable state (imports, restores, classification, toggles). */
   revision: string
 }
 
@@ -51,29 +70,32 @@ export function takeSnapshot(roots: readonly ContentRoot[]): Snapshot {
   const meta = metaRead?.ok ? metaRead.meta : null
   const metaError = metaRead && !metaRead.ok ? metaRead.reason : null
   const data = dataRoot ? readRootContent(dataRoot.dir) : EMPTY
-  const examples = examplesRoot ? readRootContent(examplesRoot.dir) : EMPTY
-  const phraseOrigin = loadPhraseCatalog(roots, meta?.managed.phrases ? { pinned: 'data' } : {}).origin
+  const examples = examplesRoot ? readRootContent(examplesRoot.dir, { phrases: false }) : EMPTY
+  const state = loadPhraseState(roots, { phraseFiles: data.phraseFiles })
+  const phraseOrigin = catalogFromState(state).origin
   const wheelOrigin = loadWheelCatalog(roots, meta?.managed.wheels ? { pinned: 'data' } : {}).origin
-  const phrases: KindSnapshot<PhraseFile> = {
-    origin: phraseOrigin,
-    managed: Boolean(meta?.managed.phrases) || phraseOrigin === 'data',
-    files: phraseOrigin === 'examples' ? examples.phraseFiles : data.phraseFiles
-  }
+  const phrases: PhraseSnapshot = { origin: phraseOrigin, managed: Boolean(meta?.managed.phrases), files: data.phraseFiles, state }
   const wheels: KindSnapshot<WheelFile> = {
     origin: wheelOrigin,
     managed: Boolean(meta?.managed.wheels) || wheelOrigin === 'data',
     files: wheelOrigin === 'examples' ? examples.wheelFiles : data.wheelFiles
   }
+  const sidecarErrors = [state.classification.reason, state.overrides.reason].filter((reason): reason is string => reason !== null)
   const hash = createHash('sha256')
-  for (const [label, kind] of [['phrases', phrases], ['wheels', wheels]] as const) {
-    hash.update(`${label}:${kind.origin}\n`)
-    for (const file of kind.files) hash.update(`${file.path}:${file.revision}\n`)
-  }
+  hash.update(`phrases:${phrases.origin}\n`)
+  for (const file of data.phraseFiles) hash.update(`${file.path}:${file.revision}\n`)
+  hash.update(`classification:${serializeClassification(state.classification.value)}\n`)
+  hash.update(`overrides:${serializeOverrides(state.overrides.value)}\n`)
+  for (const catalog of state.official.catalogs) hash.update(`official:${catalog.id}:${catalog.status}:${catalog.phrases}\n`)
+  hash.update(`wheels:${wheels.origin}\n`)
+  for (const file of wheels.files) hash.update(`${file.path}:${file.revision}\n`)
   hash.update(meta ? serializeEditorMeta(meta) : `meta-error:${metaError ?? 'none'}`)
+  for (const error of sidecarErrors) hash.update(`sidecar-error:${error}\n`)
   return {
     dataDir: dataRoot?.dir ?? null,
     meta,
     metaError,
+    sidecarErrors,
     pending: dataRoot ? journalPending(dataRoot.dir) : false,
     phrases,
     wheels,
@@ -83,13 +105,21 @@ export function takeSnapshot(roots: readonly ContentRoot[]): Snapshot {
   }
 }
 
+/** Revision of a place `language/difficulty`: the data file, or the official marker, or null (nothing there). */
+export function locationRevision(snapshot: Snapshot, key: string): string | null {
+  // Same rule as the view: only a readable data file has a revision (an unreadable one is never written).
+  const file = snapshot.phrases.files.find((item) => item.key === key && item.phrases)
+  if (file) return file.revision
+  return snapshot.phrases.state.overlay.phrases.some((phrase) => phraseFileKey(phrase.language, phrase.difficulty) === key) ? EMPTY_LOCATION_REVISION : null
+}
+
 export type WorkingPhraseFile = {
   key: string
   language: string
   difficulty: string
   path: string
   phrases: StoredPhrase[]
-  /** Bytes to copy unchanged (examples being copied), null otherwise. */
+  /** Bytes to copy unchanged (never used for phrases since the 2.1 line), null otherwise. */
   copyBytes: string | null
   /** Revision shown to the editor (null for a file that does not exist yet). */
   revision: string | null
@@ -111,6 +141,13 @@ export type Working = {
   dataDir: string
   meta: EditorMeta
   metaTouched: boolean
+  classification: ClassificationFile
+  classificationTouched: boolean
+  /** The classification file exists in the data directory (removed when it becomes empty). */
+  classificationExists: boolean
+  overrides: OverridesFile
+  overridesTouched: boolean
+  overridesExists: boolean
   phrases: Map<string, WorkingPhraseFile>
   wheels: Map<string, WorkingWheel>
   /** Every phrase/wheel file path present in the data directory (valid or not): never overwritten by a copy. */
@@ -118,32 +155,43 @@ export type Working = {
   /** Data files the editor cannot read: never written by an edit. */
   invalidPaths: Set<string>
   deletedPaths: Set<string>
-  /** Kinds whose examples are copied by this operation. */
+  /** Kinds whose examples are copied by this operation (wheels only). */
   bootstrapped: Kind[]
+  /** Extra files written by the same atomic commit (e.g. the state of a chunked import). */
+  extraChanges: FileChange[]
 }
 
 /** A write interrupted after its journal: completed forward at the next start of the server. */
 export const INTERRUPTED_WRITE_MESSAGE = 'Un salvataggio interrotto verrà completato al prossimo avvio del server: riavvia il server prima di altre modifiche.'
 
-/** Preconditions shared by every write: data directory, readable metadata, no pending journal. */
+/** Preconditions shared by every write: data directory, readable metadata and sidecars, no pending journal. */
 export function requireWritable(snapshot: Snapshot): { dataDir: string; meta: EditorMeta } {
   if (snapshot.pending) throw new EditorError('CONTENT_UNAVAILABLE', { message: INTERRUPTED_WRITE_MESSAGE })
   if (!snapshot.dataDir || !snapshot.meta) throw new EditorError('CONTENT_UNAVAILABLE')
+  if (snapshot.sidecarErrors.length > 0) throw new EditorError('CONTENT_UNAVAILABLE', { issues: snapshot.sidecarErrors.map((message) => ({ path: 'data/.editor', message })) })
   return { dataDir: snapshot.dataDir, meta: snapshot.meta }
 }
 
 export function openWorking(snapshot: Snapshot, kinds: readonly Kind[]): Working {
   const { dataDir, meta } = requireWritable(snapshot)
+  const state = snapshot.phrases.state
   const working: Working = {
     dataDir,
     meta: structuredClone(meta),
     metaTouched: false,
+    classification: structuredClone(state.classification.value),
+    classificationTouched: false,
+    classificationExists: existsSync(join(dataDir, CLASSIFICATION_FILE)),
+    overrides: structuredClone(state.overrides.value),
+    overridesTouched: false,
+    overridesExists: existsSync(join(dataDir, OVERRIDES_FILE)),
     phrases: new Map(),
     wheels: new Map(),
     dataPaths: new Set([...snapshot.data.phraseFiles, ...snapshot.data.wheelFiles].map((file) => file.path)),
     invalidPaths: new Set([...snapshot.data.phraseFiles, ...snapshot.data.wheelFiles].filter((file) => file.error !== null).map((file) => file.path)),
     deletedPaths: new Set(),
-    bootstrapped: []
+    bootstrapped: [],
+    extraChanges: []
   }
 
   for (const file of snapshot.data.phraseFiles) {
@@ -153,32 +201,20 @@ export function openWorking(snapshot: Snapshot, kinds: readonly Kind[]): Working
     if (file.wheel && !working.wheels.has(file.id)) working.wheels.set(file.id, { id: file.id, path: file.path, wheel: structuredClone(file.wheel), copyBytes: null, revision: file.revision, existsInData: true, touched: false })
   }
 
-  for (const kind of kinds) {
-    if (working.meta.managed[kind]) continue
-    const origin = snapshot[kind].origin
-    if (origin === 'examples') {
+  if (kinds.includes('wheels') && !working.meta.managed.wheels) {
+    if (snapshot.wheels.origin === 'examples') {
       const conflicts: string[] = []
-      if (kind === 'phrases') {
-        const ids = new Set([...working.phrases.values()].flatMap((file) => file.phrases.map((phrase) => phrase.id)))
-        for (const file of snapshot.examples.phraseFiles) {
-          if (!file.phrases) continue
-          if (working.dataPaths.has(file.path)) conflicts.push(file.path)
-          for (const phrase of file.phrases) if (ids.has(phrase.id)) conflicts.push(`${file.path} (${phrase.id})`)
-          working.phrases.set(file.key, { key: file.key, language: file.language, difficulty: file.difficulty, path: file.path, phrases: structuredClone(file.phrases), copyBytes: file.bytes, revision: file.revision, existsInData: false, touched: false })
-        }
-      } else {
-        for (const file of snapshot.examples.wheelFiles) {
-          if (!file.wheel) continue
-          if (working.dataPaths.has(file.path) || working.wheels.has(file.id)) conflicts.push(file.path)
-          working.wheels.set(file.id, { id: file.id, path: file.path, wheel: structuredClone(file.wheel), copyBytes: file.bytes, revision: file.revision, existsInData: false, touched: false })
-        }
+      for (const file of snapshot.examples.wheelFiles) {
+        if (!file.wheel) continue
+        if (working.dataPaths.has(file.path) || working.wheels.has(file.id)) conflicts.push(file.path)
+        working.wheels.set(file.id, { id: file.id, path: file.path, wheel: structuredClone(file.wheel), copyBytes: file.bytes, revision: file.revision, existsInData: false, touched: false })
       }
       if (conflicts.length > 0) {
         throw new EditorError('BOOTSTRAP_CONFLICT', { issues: conflicts.map((path) => ({ path: `data/${path}`, message: 'già presente nella directory dati' })) })
       }
-      working.bootstrapped.push(kind)
+      working.bootstrapped.push('wheels')
     }
-    working.meta.managed[kind] = true
+    working.meta.managed.wheels = true
     working.metaTouched = true
   }
   return working
@@ -196,6 +232,7 @@ export function phraseFileOf(working: Working, language: string, difficulty: str
   return file
 }
 
+/** Local record of an id in the working copy (data files only). */
 export function findPhrase(working: Working, id: string): { file: WorkingPhraseFile; index: number } | null {
   for (const file of working.phrases.values()) {
     const index = file.phrases.findIndex((phrase) => phrase.id === id)
@@ -204,7 +241,7 @@ export function findPhrase(working: Working, id: string): { file: WorkingPhraseF
   return null
 }
 
-/** Files to write: edited files, copies of the examples, deletions and the metadata. */
+/** Files to write: edited files, wheel copies, deletions, metadata and sidecars. */
 export function collectChanges(working: Working): FileChange[] {
   const changes: FileChange[] = []
   for (const file of working.phrases.values()) {
@@ -221,6 +258,15 @@ export function collectChanges(working: Working): FileChange[] {
   }
   for (const path of working.deletedPaths) if (working.dataPaths.has(path)) changes.push({ path, content: null })
   if (working.metaTouched) changes.push({ path: EDITOR_META_FILE, content: serializeEditorMeta(working.meta) })
+  if (working.classificationTouched) {
+    if (!isEmptyClassification(working.classification)) changes.push({ path: CLASSIFICATION_FILE, content: serializeClassification(working.classification) })
+    else if (working.classificationExists) changes.push({ path: CLASSIFICATION_FILE, content: null })
+  }
+  if (working.overridesTouched) {
+    if (!isEmptyOverrides(working.overrides)) changes.push({ path: OVERRIDES_FILE, content: serializeOverrides(working.overrides) })
+    else if (working.overridesExists) changes.push({ path: OVERRIDES_FILE, content: null })
+  }
+  changes.push(...working.extraChanges)
   for (const change of changes) {
     if (change.content !== null && working.invalidPaths.has(change.path)) throw new EditorError('FILE_INVALID', { issues: [{ path: `data/${change.path}`, message: 'file presente ma non leggibile' }] })
   }

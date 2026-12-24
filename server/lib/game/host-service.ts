@@ -1,4 +1,7 @@
-import { sourcesOf } from '../../../shared/game/languages.ts'
+import { categoryTagOf, poolFilterOf, poolKey, storedPoolFields } from '../../../shared/game/pool.ts'
+import { summarizeCatalog } from './audience-summary.ts'
+import type { PoolAvailability, PoolFilter } from '../../../shared/content/catalog.ts'
+import type { PhraseFilter } from './phrase-draw.ts'
 import type { Clock } from '../../../shared/clock.ts'
 import type { HostCatalog, UndoView } from '../../../shared/game/contract.ts'
 import type { RoundConfig } from '../../../shared/game/intents.ts'
@@ -124,7 +127,6 @@ export function createHostService(options: { db: SqliteDatabase; clock: Clock; r
       `SELECT 1 FROM actions WHERE game_id = ? AND rowid > ? AND action_type IN (${ENGINE_ACTIONS.map(() => '?').join(', ')}) LIMIT 1`
     ),
     resetRoundScores: db.prepare('UPDATE players SET round_score = 0 WHERE game_id = ?'),
-    gameUsage: db.prepare('SELECT phrase_id AS phraseId FROM phrase_usage WHERE game_id = ? AND use_count > 0'),
     hintUsage: db.prepare('SELECT hint_id AS hintId, use_count AS count FROM hint_usage WHERE game_id = ? AND phrase_id = ?'),
     useHint: db.prepare(
       `INSERT INTO hint_usage (game_id, phrase_id, hint_id, use_count, first_used_at, last_used_at) VALUES (?, ?, ?, 1, ?, ?)
@@ -232,7 +234,7 @@ export function createHostService(options: { db: SqliteDatabase; clock: Clock; r
       const first = firstTurnPlayer(players, ordinal)
       if (first === null) throw new LobbyError('NO_ACTIVE_PLAYERS')
 
-      const filter = { additionalSources: config.additionalSources, language: config.language, difficulty: config.difficulty, tag: config.tag, allowRepeat: config.allowRepeat }
+      const filter: PhraseFilter = { ...poolFilterOf(config), allowRepeat: config.allowRepeat }
       phrases.validateSources(filter)
       const timedRules = config.mode === 'timed' ? resolveTimedRules(config.timed) : null
       // Timed: a whole run needs enough new phrases; otherwise the Host widens the filters or allows repeats (anti-repetition).
@@ -242,11 +244,13 @@ export function createHostService(options: { db: SqliteDatabase; clock: Clock; r
       const reveal = config.mode === 'reveal_rounds'
       // Flash modes: the server draws the flashed tiles now (Flash replays them, Flash Progressive reveals them step by step).
       const flash = isFlashMode(config.mode) ? resolveFlashConfig(config.mode, config.flash) : null
-      const timedConfig: TimedStoredConfig | null = timedRules ? { ...timedRules, ...filter } : null
+      const timedConfig: TimedStoredConfig | null = timedRules
+        ? { ...timedRules, language: config.language, difficulty: config.difficulty, additionalSources: config.additionalSources, tag: config.tag, ...storedPoolFields(config), allowRepeat: config.allowRepeat }
+        : null
 
       const roundId = newId()
       const startedAt = now()
-      const category = categoryLabel(config.tag ?? phrase.tags[0] ?? '')
+      const category = categoryLabel(categoryTagOf(config, phrase.tags))
       sql.insertRound.run(
         roundId,
         gameId,
@@ -278,7 +282,7 @@ export function createHostService(options: { db: SqliteDatabase; clock: Clock; r
         timedConfig ? timedConfig.durationSeconds * 1000 : null
       )
       db.prepare('UPDATE rounds SET phrase_language=?, sources_json=? WHERE id=?')
-        .run(phrase.language, JSON.stringify(sourcesOf(filter)), roundId)
+        .run(phrase.language, JSON.stringify(filter.sources), roundId)
       // The active bonus set is fixed at round start; every instance of an active type starts available.
       for (const type of wheelSetup?.activeBonusTypes ?? []) sql.insertActiveBonus.run(roundId, type)
       // A new manche starts every round balance from zero; game totals are kept.
@@ -296,6 +300,7 @@ export function createHostService(options: { db: SqliteDatabase; clock: Clock; r
           language: phrase.language,
           difficulty: phrase.difficulty,
           tag: config.tag,
+          ...(config.audience !== undefined || config.tags?.length ? { audience: config.audience ?? 'classic', ageBand: filter.ageBand, tags: filter.tags } : {}),
           allowRepeat: config.allowRepeat,
           wheelId: wheelSetup?.wheel.id ?? null,
           revealPrize: reveal ? (config.revealPrize ?? DEFAULT_REVEAL_PRIZE) : null,
@@ -372,26 +377,34 @@ export function createHostService(options: { db: SqliteDatabase; clock: Clock; r
   }
 
   return {
+    /**
+     * A whole sequence (automatic Host, plans) must be playable from the game's
+     * current usage: every row needs an eligible pool (NO_PHRASES) and, unless it
+     * allows repeats, enough distinct unplayed solutions for all the rows that
+     * share the same pool (PHRASES_EXHAUSTED). Audience, age band, sources and
+     * categories are part of the pool, so Junior/Family/Custom rows are checked
+     * against their own content, never against Classic.
+     */
     validateSequence(gameId: string, rows: RoundConfig[]) {
       const needs = new Map<string, number>()
       for (const row of rows) {
         roundWheel(row)
-        const filter = { additionalSources: row.additionalSources, language: row.language, difficulty: row.difficulty, tag: row.tag, allowRepeat: row.allowRepeat }
-        phrases.validateSources(filter)
-        const count = phrases.unusedCount(gameId, filter)
-        if (!count) throw new LobbyError('NO_PHRASES')
+        const pool = poolFilterOf(row)
+        phrases.validateSources(pool)
+        if (!phrases.eligibleCount(pool)) throw new LobbyError('NO_PHRASES')
         const amount = row.mode === 'timed' ? resolveTimedRules(row.timed).phraseLimit : 1
-        // Check the whole source as well as each selected category. Actual draws
-        // still run through the live catalog (different tags may overlap).
-        for (const tag of row.tag === null ? [null] : [null, row.tag]) {
-          const key = JSON.stringify([sourcesOf(filter).map(s => s.language + '/' + s.difficulty).sort(), tag])
+        // Check the whole source selection as well as the selected categories.
+        // Actual draws still run through the live catalog (different pools may overlap).
+        for (const checked of pool.tags.length === 0 ? [pool] : [{ ...pool, tags: [] }, pool]) {
+          const key = poolKey(checked)
           const total = (needs.get(key) ?? 0) + amount
           needs.set(key, total)
-          if (!row.allowRepeat && total > phrases.unusedCount(gameId, { ...filter, tag })) throw new LobbyError('PHRASES_EXHAUSTED')
+          if (!row.allowRepeat && total > phrases.unusedCount(gameId, checked)) throw new LobbyError('PHRASES_EXHAUSTED')
         }
-        if (amount > count) throw new LobbyError('PHRASES_EXHAUSTED')
       }
     },
+    /** Exact counts of a selection for the Host (`POST /api/session/availability`): counts only, never text. */
+    availability: (gameId: string, filter: PoolFilter): PoolAvailability => phrases.availability(gameId, filter),
     startGame: (gameId: string, expectedRevision: number, config: RoundConfig) => startRound(gameId, expectedRevision, config, true),
     startNextRound: (gameId: string, expectedRevision: number, config: RoundConfig) => startRound(gameId, expectedRevision, config, false),
 
@@ -569,20 +582,7 @@ export function createHostService(options: { db: SqliteDatabase; clock: Clock; r
     hintUsage,
 
     catalogView(gameId: string): HostCatalog {
-      const used = new Set((sql.gameUsage.all(gameId) as Array<{ phraseId: string }>).map((row) => row.phraseId))
-      const sources = new Map<string, HostCatalog['sources'][number]>()
-      for (const phrase of catalog.phrases) {
-        const key = `${phrase.language}/${phrase.difficulty}`
-        const source = sources.get(key) ?? { language: phrase.language, difficulty: phrase.difficulty, total: 0, unusedInGame: 0, tags: [], countsByTag: Object.create(null) }
-        source.total += 1
-        if (!used.has(phrase.id)) source.unusedInGame += 1
-        for (const tag of new Set(phrase.tags)) {
-          const counts = source.countsByTag[tag] ??= { total: 0, unusedInGame: 0 }
-          counts.total += 1
-          if (!used.has(phrase.id)) counts.unusedInGame += 1
-        }
-        sources.set(key, source)
-      }
+      const summary = summarizeCatalog(catalog.phrases, phrases.usedKeys(gameId))
       return {
         origin: catalog.origin,
         wheels: wheels.wheels.map((wheel) => ({
@@ -592,9 +592,8 @@ export function createHostService(options: { db: SqliteDatabase; clock: Clock; r
           bonusTypes: wheelBonusTypes(wheel),
           defaultActiveBonusTypes: defaultActiveBonusTypes(wheel)
         })),
-        sources: [...sources.values()]
-          .map((source) => ({ ...source, tags: Object.keys(source.countsByTag).sort((a, b) => a.localeCompare(b, 'it')) }))
-          .sort((a, b) => a.language.localeCompare(b.language) || a.difficulty.localeCompare(b.difficulty))
+        sources: summary.sources,
+        audiences: summary.audiences
       }
     }
   }

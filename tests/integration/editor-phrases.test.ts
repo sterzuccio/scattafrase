@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { EditorMutationResponse } from '../../shared/content/editor'
+import { EMPTY_LOCATION_REVISION, type EditorMutationResponse } from '../../shared/content/editor'
+import { applyEditorDelta } from '../../shared/content/editor-delta'
 import { useTempDirs } from '../support/temp-dir'
 import { http, type LobbyTestServer } from '../support/lobby-server'
 import { createPhrase, draftOf, fileRevision, findPhrase, getContent, phraseDraft, post, readData, readExample, startEditorServer } from '../support/editor'
@@ -21,43 +22,45 @@ async function start(dataDir = temp.create()): Promise<{ server: LobbyTestServer
 
 const exampleIds = () => (JSON.parse(readExample('phrases/it/facile.json')) as Array<{ id: string }>).map((phrase) => phrase.id)
 
-describe('bundled examples bootstrap', () => {
-  it('shows the examples first, then copies them unchanged before the first edit', async () => {
+describe('official layer (INT-2): never copied into the data directory', () => {
+  it('shows the official records, then writes only the personal record on the first edit', async () => {
     const { server, dataDir } = await start()
     const initial = await getContent(server)
     expect(initial.phrases).toMatchObject({ origin: 'examples', managed: false })
     expect(initial.phrases.files.flatMap((file) => file.phrases.map((phrase) => phrase.id))).toEqual(exampleIds())
+    expect(initial.phrases.files.flatMap((file) => file.phrases.map((phrase) => phrase.origin))).toEqual(exampleIds().map(() => 'official'))
+    expect(fileRevision(initial, 'it/facile')).toBe(EMPTY_LOCATION_REVISION)
     expect(existsSync(join(dataDir, 'phrases'))).toBe(false)
 
     const { id, view } = await createPhrase(server, 'en', 'hard', phraseDraft({ text: 'Break a leg', tags: ['idioms'] }))
     expect(id).toBe('en-hard-000001')
-    expect(view.phrases).toMatchObject({ origin: 'data', managed: true })
-    // The example file is copied byte for byte: same ids, same revision, nothing lost or duplicated.
-    expect(readData(dataDir, 'phrases/it/facile.json')).toBe(readExample('phrases/it/facile.json'))
-    expect(fileRevision(view, 'it/facile')).toBe(fileRevision(initial, 'it/facile'))
+    expect(view.phrases).toMatchObject({ origin: 'data', managed: false })
+    // Nothing official is copied: the data directory holds only the new personal record.
+    expect(existsSync(join(dataDir, 'phrases', 'it'))).toBe(false)
+    expect((JSON.parse(readData(dataDir, 'phrases/en/hard.json')) as Array<{ id: string }>).map((phrase) => phrase.id)).toEqual([id])
     const ids = view.phrases.files.flatMap((file) => file.phrases.map((phrase) => phrase.id))
     expect(ids.sort()).toEqual([...exampleIds(), id].sort())
+    expect(findPhrase(view, id)?.phrase).toMatchObject({ origin: 'personal', catalog: 'personal', audience: 'classic', classification: null })
     expect(server.runtime.lobby.catalog.origin).toBe('data')
     expect(server.runtime.lobby.catalog.byId(id)?.text).toBe('BREAK A LEG')
-
-    // A second edit does not copy again.
-    await createPhrase(server, 'en', 'hard', phraseDraft({ text: 'Piece of cake', tags: ['idioms'] }))
-    expect(readData(dataDir, 'phrases/it/facile.json')).toBe(readExample('phrases/it/facile.json'))
-    expect(JSON.parse(readData(dataDir, '.editor/meta.json')).managed).toEqual({ phrases: true, wheels: false })
+    expect(server.runtime.lobby.catalog.byId(exampleIds()[0]!)).toMatchObject({ origin: 'official', catalog: 'classic-it' })
+    expect(existsSync(join(dataDir, '.editor', 'meta.json'))).toBe(false)
   })
 
-  it('never copies over a file already in the data directory', async () => {
+  it('never writes over an unreadable data file', async () => {
     const dataDir = temp.create()
     const { mkdirSync, writeFileSync } = await import('node:fs')
     mkdirSync(join(dataDir, 'phrases', 'it'), { recursive: true })
     writeFileSync(join(dataDir, 'phrases', 'it', 'facile.json'), '{ broken')
     const { server } = await start(dataDir)
     const view = await getContent(server)
-    expect(view.phrases.origin).toBe('examples')
-    const result = await post(server, 'phrases/create', { language: 'en', difficulty: 'hard', revision: null, phrase: phraseDraft() })
-    expect(result).toMatchObject({ status: 409, body: { error: { code: 'BOOTSTRAP_CONFLICT' } } })
+    expect(view.issues.map((issue) => issue.file)).toContain('data/phrases/it/facile.json')
+    const result = await post(server, 'phrases/create', { language: 'it', difficulty: 'facile', revision: fileRevision(view, 'it/facile'), phrase: phraseDraft() })
+    expect(result).toMatchObject({ status: 409, body: { error: { code: 'FILE_INVALID' } } })
     expect(readFileSync(join(dataDir, 'phrases', 'it', 'facile.json'), 'utf8')).toBe('{ broken')
-    expect(existsSync(join(dataDir, 'phrases', 'en'))).toBe(false)
+    // Another place is still editable.
+    expect((await post(server, 'phrases/create', { language: 'en', difficulty: 'hard', revision: null, phrase: phraseDraft() })).status).toBe(200)
+    expect(readFileSync(join(dataDir, 'phrases', 'it', 'facile.json'), 'utf8')).toBe('{ broken')
   })
 })
 
@@ -95,7 +98,8 @@ describe('phrase and hint editing', () => {
     expect(findPhrase(moved.body.content, created.id)?.key).toBe('it/difficile')
     expect(server.runtime.lobby.catalog.byId(created.id)).toMatchObject({ language: 'it', difficulty: 'difficile' })
     const ids = (path: string) => (JSON.parse(readData(dataDir, path)) as Array<{ id: string }>).map((phrase) => phrase.id)
-    expect(ids('phrases/it/facile.json')).not.toContain(created.id)
+    // The emptied personal file is removed (the official records were never copied there).
+    expect(existsSync(join(dataDir, 'phrases', 'it', 'facile.json'))).toBe(false)
     expect(ids('phrases/it/difficile.json')).toEqual([created.id])
   })
 
@@ -170,14 +174,21 @@ describe('persistence', () => {
     servers.splice(servers.indexOf(first.server), 1)
     const second = await start(dataDir)
     const after = await getContent(second.server)
-    expect(after).toEqual(before)
+    // Same content; a new process gives a new view version (a page opened before never applies its changes blindly).
+    expect({ ...after, version: '' }).toEqual({ ...before, version: '' })
+    expect(after.version).not.toBe(before.version)
     expect(second.server.runtime.lobby.catalog.byId(created.id)?.text).toBe('DOPO IL RIAVVIO')
     expect(readdirSync(join(dataDir, 'backups', 'content'))).toHaveLength(1)
   })
 
-  it('answers every mutation with the fresh view', async () => {
+  it('answers a mutation with the changes only, which rebuild the fresh view from the one the page holds', async () => {
     const { server } = await start()
-    const result = await post<EditorMutationResponse>(server, 'phrases/create', { language: 'it', difficulty: 'facile', revision: fileRevision(await getContent(server), 'it/facile'), phrase: phraseDraft() })
-    expect(result.body.content).toEqual(await getContent(server))
+    const held = await getContent(server)
+    const result = await http<EditorMutationResponse>(server, 'POST', '/api/editor/phrases/create', { body: { language: 'it', difficulty: 'facile', revision: fileRevision(held, 'it/facile'), phrase: phraseDraft() } })
+    expect(result.status).toBe(200)
+    expect(result.body).not.toHaveProperty('content')
+    expect(result.body.delta.base).toBe(held.version)
+    expect(result.body.delta.phrases.inserts.map((item) => item.phrase.id)).toEqual([result.body.id])
+    expect(applyEditorDelta(held, result.body.delta)).toEqual(await getContent(server))
   })
 })

@@ -4,7 +4,27 @@
 
 [Overview](README.md) · [Installation](INSTALL.md) · [Backups and updates](OPERATIONS.md) · [Italian README](../../README.md)
 
-Version **2.0.0-rc.2**
+Version **2.3.0-rc.1**
+
+## The simplest way to start
+
+Pick the row for the computer that will act as the server. The TV and phones install nothing: they open a page in the browser, on the same Wi‑Fi or wired network. The desktop packages (macOS, Windows, Linux) and Docker are experimental: which one to download and how to open it is explained in [DOWNLOADS.md](DOWNLOADS.md).
+
+- **Mac with an Apple chip**: open the `.dmg` file, drag ScattaFrase to Applications and open it. If macOS says it cannot verify the developer, open *System Settings → Privacy & Security* and press **Open Anyway**. Allow incoming connections when asked, otherwise phones cannot join.
+- **64-bit Windows**: extract the ZIP folder and open `ScattaFrase.exe`. If "Windows protected your PC" appears, press *More info → Run anyway*. In the firewall prompt allow private-network access.
+- **64-bit Linux**: extract the archive and start `ScattaFrase` (or `ScattaFrase.desktop`). A control panel opens in the browser.
+- **NAS, mini PC or Raspberry Pi 4/5**: use Docker (the step-by-step instructions come with the Docker package).
+- **Source package** (needs Node.js 24): see [INSTALL.md](INSTALL.md).
+
+**The simplest sequence to try it on a TV and phones**
+
+1. Connect the computer, TV and phones to the same network.
+2. Start ScattaFrase and press **New game**: the host opens in the browser.
+3. Press **Open the board** and move the window to the TV (or open the Board address from the TV's browser).
+4. Each player scans the QR with their phone and types a name.
+5. Choose audience, language and mode, then press **START GAME**.
+
+Closing the browser does not stop the game: to stop it use **Quit ScattaFrase** (or Ctrl+C in the terminal).
 
 ## Play your first round
 
@@ -21,7 +41,7 @@ Set **Interface language** on each browser. It remembers your choice when local 
 
 Under **Phrase languages**, choose **Add language** to mix sources. In Timed, the board and phones only learn the first language when the clock starts. Skipping may change language too.
 
-The sample installation contains Italian phrases. To use English, first add or import English content under **Content**. With Italian menus, set **Lingue delle frasi** as follows.
+The official Italian, English, Spanish, French and German catalogs are included: you only add or import content for your own phrases. With Italian menus, set **Lingue delle frasi** as follows.
 
 | Goal | Selection |
 |---|---|
@@ -145,10 +165,48 @@ For installation, start-up, busy port and data folder problems see [INSTALL.md](
 
 **Host**: whoever runs the game; sees the solution and judges answers. **Board**: the read-only TV display. **Player**: someone playing from their phone. **Server**: the computer or Raspberry Pi running ScattaFrase. **Lobby**: the phase before the start where players join. **Game code**: the 6 characters shown with the QR. **Round**: one phrase in one mode. **Data folder**: the server folder holding games, content, settings and backups.
 
+## Audience, catalogs and your own content
+
+Before the game choose the **audience**:
+
+- **Classic**: official catalogs in Italian, English, Spanish, French and German (5,800 solutions), available offline from the first start. Choose one or more languages, several categories and several difficulties per language.
+- **Junior**: 1,500 Italian solutions for children and teens. Choose a band: Little ones (6–8), Junior (9–11), Teens (12–14) or All. Bands are indicative. The game never asks for children's ages, names or other data.
+- **Family**: the 1,301 Junior cards suited to adults and children playing together, plus your own content explicitly classified as Family. The **Birthday** preset prepares a ready evening that you can edit.
+- **Custom**: only the content you created or imported.
+
+For now Junior and Family are in Italian only, whatever the interface language. This applies to your own phrases too: in the editor a phrase in another language cannot be classified Junior or Family, and a Junior phrase cannot change language while it stays Junior. If a saved phrase is classified Junior but is not in Italian, the editor flags it: it is kept and can be played in Custom, but it never appears in Junior or Family. The game shows how many phrases are still usable after each filter. If a **Timed** length (5, 10, 15 or 20 phrases) is not possible, it is disabled with the reason and some suggestions: the setup never changes by itself.
+
+In the editor each phrase shows whether it is **official**, **modified** or **personal**. You can edit an official phrase (your version is kept across updates), restore the official version, hide and show a phrase, switch a whole catalog off and classify your own content by audience. Unclassified personal content stays in Classic and never appears in Junior or Family. To import, choose a single file (up to 20,000 solutions): the game shows a preview, makes a backup and applies everything with one confirmation, or nothing at all.
+
+## Update from an earlier version
+
+Your data (games, phrases, edits, hidden phrases, history) lives in a folder separate from the game: replacing the game does not touch it. Make a backup before updating (see below). When the new version opens the same data, even data coming from 2.0.0-rc.2, the game makes a safety copy by itself, adapts the data and keeps phrases, hidden phrases, history and customisations. If the adaptation fails, the data stays as it was. An older version does not open newer data: the game stops with a message and changes nothing.
+
+## Backup and restore for everyone
+
+- **Mac app**: press **More…** then **Create a backup**; **Manage data…** shows the copies. **Windows and Linux**: the control panel has a backup section (create, verify, restore). **Docker and source package**: commands in [OPERATIONS.md](OPERATIONS.md#2-full-backup).
+- Always copy a backup **together with its `.sha256` file**, to a USB stick or another computer.
+- Restore with the game stopped. A restore first saves the current state as a safety copy.
+- The **Content** editor also keeps automatic backups of phrases and wheels only (see "Manage content" above).
+
+## What has been checked and what has not
+
+- **Tested automatically**: the official catalogs (5,800 Classic solutions and 1,500 Junior, 1,301 of them Family) in all six modes, with the screen in the five languages; all-or-nothing import; backup and restore; updating from 2.0.0-rc.2 data.
+- **Tested in emulation or in a container**: Windows (with Wine), Linux and Docker.
+- **Not yet tested on real devices**: Windows and Linux on physical PCs, Docker on a NAS and Raspberry Pi, the app on other Macs, VoiceOver and other screen readers, Safari on iPhone and iPad. Until then treat these combinations as experimental.
+- The apps have no paid signature: the operating system may ask for consent on first launch (see above).
+
+## If installation goes wrong
+
+- **Phones cannot join**: they must be on the same network as the computer (not mobile data, not a guest network that isolates devices). Allow the incoming connection if the system asks, and turn VPNs off.
+- **The QR shows the wrong address**: choose the right network from the **Network** menu of the app or panel, then reopen the board.
+- **The system blocks the app** (macOS or Windows): expected, since there is no paid signature; see above for how to allow it.
+- **"Port in use"** or other start-up errors: [INSTALL.md](INSTALL.md).
+
 ## How many players?
 
 ScattaFrase does not enforce a maximum number of players. 2 to 32 players were tried on the same computer (plus a continuous 30-minute game with 16 players, with no losses or slowdowns): the server copes easily.
 
-The practical limit is the Board: on a Full HD TV names stay readable up to **16 players** (recommended); from 17 to 20 names are shortened and above 20 the Board is no longer readable (on 4K screens about 20 fit).
+The practical limit is the Board: on a Full HD TV names stay readable up to **16 players** (recommended); from 17 to 20 the player cards take three rows and the phrase gets smaller, and above 20 the Board is no longer readable (on 4K screens about 20 fit).
 
 Joining has a per-network-address limit: 40 at once, then 1 per second. Phones behind the same router, extender or shared network count as one address, so a large group may have to wait a few seconds. The tests ran on the computer itself, not with real phones on Wi-Fi: a weak or crowded network can slow phones down even when the server is idle.

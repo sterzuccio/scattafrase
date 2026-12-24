@@ -1,0 +1,33 @@
+#include <windows.h>
+
+1 ICON "ScattaFrase.ico"
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 2,1,0,0
+ PRODUCTVERSION 2,1,0,0
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+ FILEFLAGS VS_FF_PRERELEASE
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "ScattaFrase project"
+      VALUE "FileDescription", "ScattaFrase launcher"
+      VALUE "FileVersion", "2.1.0.0"
+      VALUE "InternalName", "ScattaFrase"
+      VALUE "LegalCopyright", "Licensed under the PolyForm Noncommercial License 1.0.0"
+      VALUE "OriginalFilename", "ScattaFrase.exe"
+      VALUE "ProductName", "ScattaFrase"
+      VALUE "ProductVersion", "2.1.0 (experimental private build 2.1-B)"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 0x04B0
+  END
+END

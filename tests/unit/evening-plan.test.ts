@@ -6,6 +6,7 @@ import example from '../../examples/presets/serata_classica.json'
 const catalog: HostCatalog = {
   origin: 'examples',
   sources: [{ language: 'it', difficulty: 'facile', total: 2, unusedInGame: 1, tags: [], countsByTag: {} }],
+  audiences: Object.fromEntries(['classic', 'junior', 'family', 'custom'].map(a => [a, { available: a === 'classic', total: 0, unusedInGame: 0, languages: [], ageBands: [], tags: [] }])) as unknown as HostCatalog['audiences'],
   wheels: [{ id: 'standard', name: 'Ruota', sectors: 24, bonusTypes: [], defaultActiveBonusTypes: [] }]
 }
 describe('evening plan', () => {

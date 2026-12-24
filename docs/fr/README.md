@@ -10,7 +10,7 @@ Un jeu de mots multijoueur hors ligne pour la télévision, l'ordinateur et le s
 
 [![Release](https://img.shields.io/github/v/release/sterzuccio/scattafrase?include_prereleases&sort=semver&label=release)](https://github.com/sterzuccio/scattafrase/releases) [![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Licence: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-blue)](../../LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
 
-> **Version candidate 2.0.0-rc.2** — [télécharger la pré-version](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2). Ce n'est pas encore la version stable.
+> **Pré-version de test.** La version publiée aujourd'hui est la [2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2) (paquet source uniquement). Cette version du dépôt est la **2.3.0-rc.1**, en préparation : ce n'est pas la version stable.
 
 ScattaFrase est un projet indépendant avec son propre design. Il n'est affilié à aucune émission de télévision, chaîne ou titulaire de marque, et n'est ni parrainé ni approuvé par eux. Le nom reste italien dans toutes les langues.
 
@@ -25,6 +25,7 @@ ScattaFrase est un projet indépendant avec son propre design. Il n'est affilié
 - Six modes de jeu, interface en cinq langues (italien, anglais, français, espagnol, allemand) et effets sonores synthétisés qui fonctionnent hors ligne.
 - L'état du jeu est décidé par le serveur : roue, lettres et scores ne dépendent pas des téléphones, et la solution n'arrive au Board et aux joueurs qu'une fois trouvée.
 - Parties et sessions persistantes : après un rechargement de page ou un redémarrage du serveur, le joueur revient comme le même joueur.
+- **Catalogues hors ligne** : Classique en cinq langues, Junior et Famille en italien, Personnalisé pour vos propres phrases (7 300 phrases et 29 200 indices).
 - Éditeur **Contenus** pour phrases, indices et roues, avec import, export, sauvegarde et restauration.
 - Données séparées de l'application, sauvegarde complète, mise à jour et retour arrière ; service systemd facultatif sous Linux.
 
@@ -60,16 +61,27 @@ Captures réelles avec des données d'exemple (interface en italien).
 
 ## Téléchargement
 
-**La deuxième version candidate publique est disponible : [ScattaFrase 2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2)** (pré-version, pas encore la version stable).
+**Quel téléchargement choisir** (version **2.3.0-rc.1**). La télé et les téléphones n'utilisent qu'un navigateur : le choix concerne l'ordinateur qui sert de serveur.
 
-- Paquet officiel : [`scattafrase-2.0.0-rc.2.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.2/scattafrase-2.0.0-rc.2.tar.gz) et [`SHA256SUMS`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.2/SHA256SUMS). C'est un paquet de sources à installer avec les scripts fournis, pas un installateur exécutable.
+| Vous avez… | Fichier | Node.js nécessaire ? |
+|---|---|---|
+| Un Mac à puce Apple (macOS 14 ou plus récent) | `scattafrase-2.3.0-rc.1-macos-arm64.dmg` / `.zip` | Non |
+| Un PC Windows 64 bits | `scattafrase-2.3.0-rc.1-windows-x64.zip` | Non |
+| Un PC Linux 64 bits | `scattafrase-2.3.0-rc.1-linux-x64.tar.gz` | Non |
+| Un NAS, un mini-PC ou un ordinateur avec Docker (Intel/AMD) | `scattafrase-2.3.0-rc.1-docker-amd64.tar.gz` | Non (Docker requis) |
+| Un Raspberry Pi 4/5 en 64 bits ou un NAS ARM avec Docker | `scattafrase-2.3.0-rc.1-docker-arm64.tar.gz` | Non (Docker requis) |
+| À l'aise avec le terminal | `scattafrase-2.3.0-rc.1.tar.gz` | Oui, Node.js 24 LTS |
+
+- **Disponibilité réelle.** Les fichiers de la 2.3.0-rc.1 apparaissent sur la [page des versions](https://github.com/sterzuccio/scattafrase/releases) seulement après la publication, et seulement ceux qui ont réussi la qualification : la liste jointe à la version fait foi. Tant qu'elle n'est pas publiée, la version disponible est la [2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2), qui ne contient que le paquet source.
+- Les paquets portables et les images Docker sont **expérimentaux** ; les paquets macOS et Windows **ne sont ni signés ni notarisés** et le système affiche un avertissement la première fois. Instructions, vérification de l'empreinte et avertissements : [guide des téléchargements](DOWNLOADS.md).
 - Les téléchargements automatiques « Source code » de GitHub contiennent tout le dépôt et ne sont **pas** le paquet officiel.
 - Vérification : `sha256sum --check --ignore-missing SHA256SUMS` (macOS : `shasum -a 256 --check --ignore-missing SHA256SUMS`).
-- Installation : extraire l'archive, puis `./bootstrap/install.sh` et `./bootstrap/start.sh` (voir [Installation](#installation)).
 
-Il s'agit d'une version candidate : signalez problèmes et suggestions avec les [formulaires](https://github.com/sterzuccio/scattafrase/issues/new/choose).
+Les instructions du paquet source sont dans la section suivante. C'est une pré-version de test : signalez problèmes et suggestions via les [formulaires](https://github.com/sterzuccio/scattafrase/issues/new/choose).
 
 ## Installation
+
+Cette section concerne le **paquet source** (Node.js requis). Pour l'application macOS, les paquets Windows et Linux et Docker, qui n'exigent pas Node.js, voir le [guide des téléchargements](DOWNLOADS.md).
 
 Installez le jeu **uniquement sur l'ordinateur qui fera office de serveur** : la télévision et les téléphones n'ont besoin que d'un navigateur.
 
@@ -119,7 +131,14 @@ Sur l'ordinateur serveur, `localhost` convient ; les autres appareils ont besoin
 
 ## Catalogue disponible
 
-Le catalogue fourni est **uniquement italien** : 3 000 phrases avec quatre indices chacune, en 30 catégories et trois niveaux de difficulté. La page **Contenus** permet d'ajouter ses propres phrases et roues, y compris dans d'autres langues ; le catalogue italien est le seul distribué. Informations et périmètre des droits : [catalogue](https://github.com/sterzuccio/scattafrase/blob/main/docs/content/README.md).
+7 300 phrases et 29 200 indices (quatre par phrase), tous inclus et disponibles hors ligne :
+
+- **Classique** : 5 800 phrases en cinq langues (italien 3 000, anglais 1 000, espagnol, français et allemand 600 chacun).
+- **Junior** : 1 500 phrases **uniquement en italien**, en trois tranches d'âge.
+- **Famille** : 1 301 phrases italiennes adaptées (choisies parmi Junior), avec le préréglage Anniversaire.
+- **Personnalisé** : uniquement le contenu que vous créez ou importez.
+
+La **langue de l'interface** (cinq langues) est indépendante de la **langue des phrases** ; Junior et Famille sont pour l'instant uniquement en italien. Informations et périmètre des droits : [catalogue](https://github.com/sterzuccio/scattafrase/blob/main/docs/content/README.md).
 
 ## Documentation
 
@@ -133,20 +152,21 @@ La documentation est disponible en cinq langues.
 | Español | [README](../es/README.md) | [INSTALL](../es/INSTALL.md) | [OPERATIONS](../es/OPERATIONS.md) | [USER_GUIDE](../es/USER_GUIDE.md) |
 | Deutsch | [README](../de/README.md) | [INSTALL](../de/INSTALL.md) | [OPERATIONS](../de/OPERATIONS.md) | [USER_GUIDE](../de/USER_GUIDE.md) |
 
-Autres documents : [Dépendances](../DEPENDENCIES.md) · [Licences tierces](../THIRD_PARTY_LICENSES.md) · [Changelog](../../CHANGELOG.md).
+Autres documents : [Quel téléchargement choisir](DOWNLOADS.md) · [Dépendances](../DEPENDENCIES.md) · [Licences tierces](../THIRD_PARTY_LICENSES.md) · [Changelog](../../CHANGELOG.md).
 
 ## Plateformes et limites connues
 
-| Plateforme | État |
-|---|---|
-| macOS sur Apple Silicon (arm64) | vérifiée en exécution |
-| Linux x64 (conteneur) | vérifiée en exécution |
-| Raspberry Pi 4 et 5 avec Raspberry Pi OS 64 bits | prise en charge sur le papier, **pas encore validée** sur matériel physique |
-| Windows 10/11 natif | scripts `.cmd` et PowerShell exécutés sur un runner Windows Server hébergé, **pas sur un poste Windows 10/11 ni sur un réseau physique** ; `--no-check` n'est plus nécessaire depuis 2.0.0-rc.2 (2.0.0-rc.1 l'exigeait) |
-| macOS sur Intel | **pas encore validé** |
-| Raspberry Pi OS 32 bits, armv7, Pi 3 ou antérieur | non pris en charge |
+| Plateforme | Comment | État des essais |
+|---|---|---|
+| macOS Apple Silicon | application (DMG ou ZIP) | tests automatiques ; ni signée ni notarisée ; non essayée sur d'autres Mac physiques |
+| Windows 10/11 x64 | ZIP portable, ou paquet source | test natif sur un runner Windows Server hébergé ; non signé ; **pas sur un PC Windows 10/11 physique** |
+| Linux x64 | tar.gz portable, ou paquet source | testé sur un runner Ubuntu hébergé ; pas sur un PC Linux physique |
+| Docker amd64 et arm64 | archive chargée en local, sans registre | chargée et testée dans un conteneur ; pas sur de vrais NAS |
+| Raspberry Pi 4 et 5 (64 bits) | Docker arm64, ou paquet source | **non testé sur du matériel physique** |
+| macOS sur Intel | paquet source | **pas encore validé** sur un Mac physique |
+| Raspberry Pi OS 32 bits, armv7, Pi 3 ou antérieurs | — | non pris en charge |
 
-Une soirée complète avec une vraie télévision et de vrais téléphones n'a pas encore été validée. Les retours de ceux qui essaient ces configurations sont les bienvenus. Aucun installateur ni image Docker n'est disponible.
+Un fichier n'est disponible que s'il figure dans la liste jointe à la version. Une soirée complète avec une vraie télé et de vrais téléphones n'a pas encore été validée : les retours de ceux qui essaient ces configurations sont les bienvenus. Gros imports : jusqu'à 20 000 solutions avec 768 MiB de mémoire pour le serveur ; en dessous d'environ 700 MiB, les très gros fichiers ne sont pas garantis (le jeu les refuse avant de commencer).
 
 ## Signalements et suggestions
 

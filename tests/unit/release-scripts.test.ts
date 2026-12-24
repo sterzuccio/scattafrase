@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,6 +10,7 @@ import { scanFiles } from '../../scripts/release/public-hygiene.mjs'
 /** Offline tests of the release process helpers: no network, no push, no tag on any real repository. */
 
 const SHA = 'a'.repeat(40)
+const root0 = fileURLToPath(new URL('../..', import.meta.url))
 const checker = fileURLToPath(new URL('../../scripts/release/release-check.mjs', import.meta.url))
 const temp = mkdtempSync(join(tmpdir(), 'release-scripts-'))
 afterAll(() => rmSync(temp, { recursive: true, force: true }))
@@ -98,6 +99,14 @@ describe('public hygiene scan', () => {
   })
 })
 
+describe('public hygiene scan: public identifiers', () => {
+  it('does not treat a Windows assembly publicKeyToken as a secret but still flags real ones', () => {
+    const manifest = '<assemblyIdentity name="Microsoft.Windows.Common-Controls" version="6.0.0.0" publicKeyToken="6595b64144ccf1df" language="*"/>'
+    expect(scanFiles([{ path: 'desktop/windows/launcher/app.manifest', content: Buffer.from(manifest) }])).toEqual([])
+    expect(scanFiles([{ path: 'app/x.ts', content: Buffer.from(`const apiToken = 'abcd1234efgh5678ijkl'`) }])).toHaveLength(1)
+  })
+})
+
 describe('release preflight against a temporary repository with a local bare remote', () => {
   const origin = join(temp, 'origin.git')
   const work = join(temp, 'work')
@@ -141,5 +150,181 @@ describe('release preflight against a temporary repository with a local bare rem
     expect(result.status).toBe(1)
     expect(result.stderr).toContain('ancestor')
     git(work, 'checkout', 'main')
+  })
+})
+
+describe('optional asset groups (desktop and Docker downloads)', () => {
+  const V = '2.3.0-rc.1'
+  type Group = 'macos' | 'windows' | 'linux' | 'docker-arm64' | 'docker-amd64'
+  const ALL: Group[] = ['macos', 'windows', 'linux', 'docker-arm64', 'docker-amd64']
+  const dist = (names: string[]) => {
+    const dir = mkdtempSync(join(temp, 'dist-'))
+    for (const name of names) writeFileSync(join(dir, name), `content of ${name}`)
+    return dir
+  }
+  const base: [string, string] = [`scattafrase-${V}.tar.gz`, `scattafrase-${V}.cdx.json`]
+  const groupFiles = lib.groupAssetNames(V) as Record<Group, string[]>
+  const linuxFile = groupFiles.linux[0] as string
+  const withGroups = (groups: Group[]) => [...base, ...groups.flatMap((group) => groupFiles[group])]
+  const env = (dir: string, extra: Record<string, string> = {}) => ({ VERSION: V, SHA, DIST_DIR: dir, ...extra })
+
+  it('names the exact files of the 2.3.0-rc.1 downloads', () => {
+    expect(groupFiles).toEqual({
+      macos: [`scattafrase-${V}-macos-arm64.dmg`, `scattafrase-${V}-macos-arm64.zip`],
+      windows: [`scattafrase-${V}-windows-x64.zip`],
+      linux: [`scattafrase-${V}-linux-x64.tar.gz`],
+      'docker-arm64': [`scattafrase-${V}-docker-arm64.tar.gz`],
+      'docker-amd64': [`scattafrase-${V}-docker-amd64.tar.gz`]
+    })
+    expect(lib.expectedAssets(V, [])).toEqual([`scattafrase-${V}.tar.gz`, 'SHA256SUMS', `scattafrase-${V}.cdx.json`])
+    expect(lib.expectedAssets(V, ALL)).toHaveLength(3 + 6)
+  })
+
+  it('keeps the historical releases (no groups) verifiable with their own names', () => {
+    for (const old of ['2.0.0-rc.1', '2.0.0-rc.2']) {
+      expect(() => lib.checkAssetNames(old, [`scattafrase-${old}.tar.gz`, 'SHA256SUMS', `scattafrase-${old}.cdx.json`])).not.toThrow()
+    }
+  })
+
+  it('parses group lists strictly', () => {
+    expect(lib.parseGroups('')).toEqual([])
+    expect(lib.parseGroups('linux, macos')).toEqual(['macos', 'linux'])
+    expect(() => lib.parseGroups('macos,macos')).toThrow(/twice/)
+    expect(() => lib.parseGroups('macos,android')).toThrow(/Unknown asset group/)
+  })
+
+  it('refuses a missing, an extra and a renamed file', () => {
+    const names = [...withGroups(['macos', 'linux']), 'SHA256SUMS']
+    expect(() => lib.checkAssetNames(V, names, ['macos', 'linux'])).not.toThrow()
+    expect(() => lib.checkAssetNames(V, names.filter((name) => !name.endsWith('.dmg')), ['macos', 'linux'])).toThrow(/exactly/)
+    expect(() => lib.checkAssetNames(V, [...names, `scattafrase-${V}-windows-x64.zip`], ['macos', 'linux'])).toThrow(/exactly/)
+    expect(() => lib.checkAssetNames(V, [...names, 'notes.txt'], ['macos', 'linux'])).toThrow(/exactly/)
+    expect(() => lib.checkAssetNames(V, names.map((name) => name.replace('x64', 'x86')), ['macos', 'linux'])).toThrow(/exactly/)
+  })
+
+  it('releases only the requested groups whose jobs all succeeded', () => {
+    const resolved = lib.resolveGroups(['macos', 'windows', 'linux'], { macos: 'success', windows: 'failure', linux: 'skipped', 'docker-arm64': 'success' })
+    expect(resolved.included).toEqual(['macos'])
+    expect(resolved.dropped).toEqual([{ group: 'windows', result: 'failure' }, { group: 'linux', result: 'skipped' }])
+    expect(lib.resolveGroups(['linux'], {}).dropped).toEqual([{ group: 'linux', result: 'missing' }])
+  })
+
+  it('assembles, verifies, prunes and cross-checks through the release-check commands', () => {
+    const dir = dist(withGroups(ALL))
+    const digests = mkdtempSync(join(temp, 'digests-'))
+    const groups = 'macos,windows,linux,docker-arm64,docker-amd64'
+    const sums = (file: string, ...names: string[]) => spawnSync(process.execPath, [checker, 'digest', join(digests, file), ...names.map((name) => join(dir, name))], { encoding: 'utf8' })
+    expect(sums('source.sums', ...base).status).toBe(0)
+    for (const group of ALL) expect(sums(`${group}.sums`, ...groupFiles[group]).status, group).toBe(0)
+    expect(run(temp, 'cross-check', env(dir, { DIGESTS_DIR: digests, ASSET_GROUPS: groups })).status).toBe(0)
+    expect(run(temp, 'assemble', env(dir, { ASSET_GROUPS: groups })).status).toBe(0)
+    const sumsText = readFileSync(join(dir, 'SHA256SUMS'), 'utf8')
+    for (const name of withGroups(ALL)) expect(sumsText).toContain(`  ${name}\n`)
+    expect(run(temp, 'verify-assets', env(dir, { ASSET_GROUPS: groups })).status).toBe(0)
+
+    // a group that failed its test is removed, and the rest is rebuilt without it
+    const pruned = run(temp, 'prune', env(dir, { ASSET_GROUPS: 'macos,linux,docker-arm64,docker-amd64' }))
+    expect(pruned.status, pruned.stderr).toBe(0)
+    expect(run(temp, 'assemble', env(dir, { ASSET_GROUPS: 'macos,linux,docker-arm64,docker-amd64' })).status).toBe(0)
+    expect(readFileSync(join(dir, 'SHA256SUMS'), 'utf8')).not.toContain('windows')
+    expect(run(temp, 'verify-assets', env(dir, { ASSET_GROUPS: 'macos,linux,docker-arm64,docker-amd64' })).status).toBe(0)
+    // the same directory is not valid for the full list any more
+    expect(run(temp, 'verify-assets', env(dir, { ASSET_GROUPS: groups })).stderr).toContain('exactly')
+  })
+
+  it('rejects a file changed after its job, an unexpected file and a wrong checksum', () => {
+    const dir = dist(withGroups(['linux']))
+    const digests = mkdtempSync(join(temp, 'digests-'))
+    spawnSync(process.execPath, [checker, 'digest', join(digests, 'all.sums'), ...[...base, ...groupFiles.linux].map((name) => join(dir, name))])
+    const groups = { ASSET_GROUPS: 'linux' }
+    expect(run(temp, 'cross-check', env(dir, { DIGESTS_DIR: digests, ...groups })).status).toBe(0)
+    writeFileSync(join(dir, linuxFile), 'tampered after the build job')
+    const changed = run(temp, 'cross-check', env(dir, { DIGESTS_DIR: digests, ...groups }))
+    expect(changed.status).toBe(1)
+    expect(changed.stderr).toContain('changed between the build job and the release job')
+    writeFileSync(join(dir, linuxFile), `content of ${linuxFile}`)
+    expect(run(temp, 'assemble', env(dir, groups)).status).toBe(0)
+    writeFileSync(join(dir, 'extra-installer.exe'), 'x')
+    expect(run(temp, 'verify-assets', env(dir, groups)).stderr).toContain('exactly')
+    rmSync(join(dir, 'extra-installer.exe'))
+    writeFileSync(join(dir, base[1]), 'sbom changed')
+    expect(run(temp, 'verify-assets', env(dir, groups)).stderr).toContain('Checksum mismatch')
+    expect(run(temp, 'assemble', env(dir, { ASSET_GROUPS: 'macos' })).stderr).toContain('Missing asset')
+  })
+
+  it('writes the 2.3.0-rc.1 notes with only the groups that are released', () => {
+    const out = join(temp, 'notes.md')
+    const some = run(root0, 'notes', { VERSION: V, SHA, OUT: out, ASSET_GROUPS: 'macos,linux' })
+    expect(some.status, some.stderr).toBe(0)
+    const text = readFileSync(out, 'utf8')
+    expect(text).not.toMatch(/^# /)
+    expect(text).toContain(`scattafrase-${V}-macos-arm64.dmg`)
+    expect(text).toContain(`scattafrase-${V}-linux-x64.tar.gz`)
+    expect(text).not.toContain(`scattafrase-${V}-windows-x64.zip`)
+    expect(text).not.toContain(`scattafrase-${V}-docker-arm64.tar.gz`)
+    expect(text).toContain('Not attached to this release')
+    expect(text).toContain('7,300 phrases')
+    expect(text).toContain('29,200 hints')
+    expect(text).toContain('PolyForm Noncommercial')
+    expect(text).toContain('not signed and not notarized')
+    expect(text).toContain('Junior and Family are Italian only')
+    expect(text).not.toContain('{{')
+    const title = run(root0, 'title', { VERSION: V })
+    expect(title.stdout.trim()).toBe(`ScattaFrase v${V} — Multilingual catalogs, Junior & Family`)
+    const all = run(root0, 'notes', { VERSION: V, SHA, OUT: out, ASSET_GROUPS: 'macos,windows,linux,docker-arm64,docker-amd64' })
+    expect(all.status).toBe(0)
+    expect(readFileSync(out, 'utf8')).not.toContain('Not attached to this release')
+  })
+})
+
+describe('standalone asset verification (qualification of a published release)', () => {
+  const V = '2.3.0-rc.1'
+  const name = `scattafrase-${V}-linux-x64.tar.gz`
+  const data = Buffer.from('package bytes')
+  const sums = lib.buildChecksums({ [name]: data, [`scattafrase-${V}.tar.gz`]: Buffer.from('src') })
+  it('accepts a listed file with a matching pin, or unpinned only when allowed', async () => {
+    const { verifyStandalone } = await import('../../scripts/release/qualify-standalone.mjs')
+    const pins = { pins: { [V]: { assets: { [name]: lib.sha256(data) } } } }
+    expect(verifyStandalone({ version: V, files: { [name]: data }, sumsText: sums, pins })[0]).toContain('pinned digest')
+    expect(() => verifyStandalone({ version: V, files: { [name]: data }, sumsText: sums, pins: { pins: {} } })).toThrow(/no pinned digest/)
+    expect(verifyStandalone({ version: V, files: { [name]: data }, sumsText: sums, pins: { pins: {} }, allowUnpinned: true })[0]).toContain('UNPINNED')
+  })
+  it('refuses a changed file, a wrong pin and a file the release does not authorise', async () => {
+    const { verifyStandalone } = await import('../../scripts/release/qualify-standalone.mjs')
+    expect(() => verifyStandalone({ version: V, files: { [name]: Buffer.from('other') }, sumsText: sums, pins: {}, allowUnpinned: true })).toThrow(/differs from SHA256SUMS/)
+    expect(() => verifyStandalone({ version: V, files: { [name]: data }, sumsText: sums, pins: { pins: { [V]: { assets: { [name]: 'a'.repeat(64) } } } } })).toThrow(/pinned value/)
+    expect(() => verifyStandalone({ version: V, files: { 'installer.exe': data }, sumsText: sums, pins: {}, allowUnpinned: true })).toThrow(/not an asset/)
+  })
+})
+
+describe('release and standalone workflows', () => {
+  // Development tree: the public workflows live in the export overlay; public tree: in .github/workflows.
+  const overlay = join(root0, 'export/overlay/.github/workflows')
+  const dir = existsSync(join(overlay, 'release.yml')) ? overlay : join(root0, '.github/workflows')
+  const release = readFileSync(join(dir, 'release.yml'), 'utf8')
+  const standalone = readFileSync(join(dir, 'qualify-standalone.yml'), 'utf8')
+  it('pin every action to a commit, use standard runners and never push or log in to a registry', () => {
+    for (const text of [release, standalone]) {
+      for (const match of text.matchAll(/uses: ([^\s]+)/g)) expect(match[1], match[1]).toMatch(/@[0-9a-f]{40}$/)
+      expect(text).not.toMatch(/docker (push|login)|buildx build[^\n]*--push|ghcr\.io|self-hosted|docker\.io\/library/)
+      for (const match of text.matchAll(/runs-on: ([^\n]+)/g)) expect(match[1], match[1]).toMatch(/^(ubuntu-latest|ubuntu-24\.04-arm|macos-14|windows-latest|\$\{\{ matrix\.os \}\})$/)
+    }
+  })
+  it('attests only inside the approved release job and builds optional groups with read-only tokens', () => {
+    expect(release.match(/attest-build-provenance/g)).toHaveLength(1)
+    expect(release).toContain('environment: release')
+    expect((release.match(/contents: write/g) ?? []).length).toBe(1)
+    expect(standalone).not.toMatch(/contents: write|attestations: write|environment:/)
+  })
+  it('defines OUT_DIR in every job that writes to it', () => {
+    const jobs = release.split(/\n(?=  [a-z0-9-]+:\n)/).slice(1)
+    const writers = jobs.filter((job) => job.includes('$OUT_DIR') || job.includes('env.OUT_DIR'))
+    expect(writers.length).toBeGreaterThanOrEqual(5)
+    for (const job of writers) {
+      const name = job.slice(0, job.indexOf(':')).trim()
+      const defined = job.indexOf('echo "OUT_DIR=')
+      expect(defined, name).toBeGreaterThan(-1)
+      expect(defined, name).toBeLessThan(job.indexOf('$OUT_DIR'))
+    }
   })
 })

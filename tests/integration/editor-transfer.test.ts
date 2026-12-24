@@ -27,9 +27,11 @@ async function exportBundle(server: LobbyTestServer, cookie?: string): Promise<{
 }
 
 const preview = (server: LobbyTestServer, body: unknown) => post<ImportPreview>(server, 'import/preview', body)
-const commit = (server: LobbyTestServer, body: Record<string, unknown>) => post<ImportCommitResponse>(server, 'import/commit', { confirm: true, ...body })
+const commit = (server: LobbyTestServer, body: Record<string, unknown>) => post<ImportCommitResponse & { content: EditorContentView }>(server, 'import/commit', { confirm: true, ...body })
 const allPhraseIds = (view: EditorContentView) => view.phrases.files.flatMap((file) => file.phrases.map((phrase) => phrase.id)).sort()
 const listing = (dir: string) => (existsSync(dir) ? readdirSync(dir, { recursive: true }).map(String).sort() : [])
+/** Content written to the data directory (database, server lock/socket files and the installation record of the first start excluded). */
+const written = (dir: string) => listing(dir).filter((entry) => !entry.startsWith('scattafrase.sqlite') && !entry.startsWith('.server.') && entry !== '.editor/notices.json' && !(entry === '.editor' && listing(dir).every((item) => !item.startsWith('.editor/') || item === '.editor/notices.json')))
 
 const phrase = (id: string, text: string, extra: Record<string, unknown> = {}) => ({ id, text, tags: ['t'], hints: [{ id: 'h1', text: 'Aiuto.', enabled: true }], enabled: true, notes: null, ...extra })
 const bundle = (phrases: unknown[], wheels: unknown[] = [], version = 1) => ({ format: 'scattafrase-content', version, exportedAt: '2026-10-11T00:00:00.000Z', phrases: [{ language: 'zz', difficulty: 'imp', phrases }], wheels })
@@ -61,14 +63,15 @@ describe('import', () => {
     expect(report.body.errors.map((error) => error.path)).toEqual(['phrases[0].phrases[1].text', 'phrases[0].phrases[2].tags'])
     expect(await commit(server, { source: bad, strategy: 'replace', revision: view.revision })).toMatchObject({ status: 422, body: { error: { code: 'IMPORT_INVALID' } } })
     // Nothing was written: no data file, no backup.
-    expect(listing(dataDir).filter((entry) => !entry.startsWith('scattafrase.sqlite') && entry !== '.server.lock')).toEqual([])
+    expect(written(dataDir)).toEqual([])
   })
 
   it('refuses malformed sources and unsupported versions', async () => {
     const { server } = await start()
     const { revision } = await getContent(server)
-    expect((await preview(server, { source: bundle([], [], 2) })).body).toMatchObject({ valid: false, kind: null })
-    expect(await commit(server, { source: bundle([], [], 2), strategy: 'keep', revision })).toMatchObject({ status: 422, body: { error: { code: 'IMPORT_UNSUPPORTED' } } })
+    // Versions 1 and 2 are read; anything else is unsupported.
+    expect((await preview(server, { source: bundle([], [], 3) })).body).toMatchObject({ valid: false, kind: null })
+    expect(await commit(server, { source: bundle([], [], 3), strategy: 'keep', revision })).toMatchObject({ status: 422, body: { error: { code: 'IMPORT_UNSUPPORTED' } } })
     expect(await commit(server, { source: { format: 'other' }, strategy: 'keep', revision })).toMatchObject({ status: 422, body: { error: { code: 'IMPORT_UNSUPPORTED' } } })
     expect(await commit(server, { source: 42, strategy: 'keep', revision })).toMatchObject({ status: 422, body: { error: { code: 'IMPORT_UNSUPPORTED' } } })
     expect((await preview(server, { source: { format: 'scattafrase-content', version: 1, phrases: 'no', wheels: [] } })).body.valid).toBe(false)
@@ -87,7 +90,7 @@ describe('import', () => {
       { kind: 'phrase', id: 'it-easy-000001' },
       { kind: 'wheel', id: 'standard' }
     ])
-    expect(listing(dataDir).filter((entry) => !entry.startsWith('scattafrase.sqlite') && entry !== '.server.lock')).toEqual([])
+    expect(written(dataDir)).toEqual([])
 
     const kept = await commit(server, { source, strategy: 'keep', revision: report.body.revision })
     expect(kept.status).toBe(200)
@@ -133,14 +136,16 @@ describe('import', () => {
 })
 
 describe('import size limit', () => {
-  it('lets a full default catalogue export (a 2.6 MB pretty-printed file, about 1.5 MB as the compact request body) be imported again', async () => {
-    const { EDITOR_IMPORT_BODY_LIMIT_BYTES } = await import('../../server/lib/editor/http')
-    const panel = readFileSync(new URL('../../app/components/content/ContentTransferPanel.vue', import.meta.url), 'utf8')
-    const fileLimit = Number(/const MAX_FILE_BYTES = (\d+) \* 1024 \* 1024/.exec(panel)?.[1]) * 1024 * 1024
-    expect(fileLimit).toBeGreaterThanOrEqual(4 * 1024 * 1024)
-    expect(EDITOR_IMPORT_BODY_LIMIT_BYTES).toBeGreaterThanOrEqual(3 * 1024 * 1024)
-    // The browser limit applies to the file, the server limit to the compact JSON body (about 56% of the exported file).
-    expect(fileLimit).toBeGreaterThanOrEqual(EDITOR_IMPORT_BODY_LIMIT_BYTES)
+  it('keeps the single-request body under 4 MiB and moves large files to the chunked import (64 MiB, 1 MiB parts)', async () => {
+    const { EDITOR_IMPORT_BODY_LIMIT_BYTES, EDITOR_IMPORT_PART_BODY_LIMIT_BYTES } = await import('../../server/lib/editor/http')
+    const { EDITOR_LIMITS } = await import('../../shared/content/editor')
+    expect(EDITOR_IMPORT_BODY_LIMIT_BYTES).toBe(4 * 1024 * 1024)
+    expect(EDITOR_LIMITS.importFileBytesMax).toBe(64 * 1024 * 1024)
+    // One part in base64 plus its envelope fits the part route, which stays far below 4 MiB.
+    expect(Math.ceil((EDITOR_LIMITS.importPartBytesMax * 4) / 3) + 200).toBeLessThan(EDITOR_IMPORT_PART_BODY_LIMIT_BYTES)
+    expect(EDITOR_IMPORT_PART_BODY_LIMIT_BYTES).toBeLessThan(4 * 1024 * 1024)
+    expect(EDITOR_LIMITS.importPhrasesMax).toBe(20_000)
+    expect(EDITOR_LIMITS.importPhrasesHardMax).toBe(50_000)
   })
 })
 
@@ -192,4 +197,44 @@ it('preserves personal IT content through mixed imports, distinct German sharp S
   expect(copy.runtime.lobby.catalog.byId(german.id)?.text).toBe('WEIẞE STRAẞE')
   source.phrases[1]!.phrases[0]!.id = personal.id
   expect((await preview(server,{source})).body.valid).toBe(false)
+})
+
+describe('chunked import over HTTP (AD-6)', () => {
+  it('start -> parts -> finish -> commit (idempotent) -> status, with the editor authentication', async () => {
+    const { createHash } = await import('node:crypto')
+    const { server, dataDir } = await start()
+    const groups = [{ language: 'zz', difficulty: 'http', phrases: Array.from({ length: 2500 }, (_, index) => phrase(`zz-http-${index}`, `Frase numero ${'abcdefghij'[index % 10]}${'abcdefghij'[Math.floor(index / 10) % 10]}${'abcdefghij'[Math.floor(index / 100) % 10]}${'abcdefghij'[Math.floor(index / 1000) % 10]}`, { hints: [1, 2, 3, 4].map((n) => ({ id: `h${n}`, text: `Aiuto numero ${n} – città`, enabled: true })) })) }]
+    const file = Buffer.from(`${JSON.stringify({ ...bundle([]), phrases: groups }, null, 2)}\n`, 'utf8')
+    const partBytes = 1024 * 1024
+    const parts = Math.ceil(file.length / partBytes)
+    expect(parts).toBeGreaterThan(1)
+    const sha = (data: Uint8Array) => createHash('sha256').update(data).digest('hex')
+    const started = await post<{ importId: string; state: string }>(server, 'import/start', { bytes: file.length, sha256: sha(file), parts })
+    expect(started).toMatchObject({ status: 200, body: { state: 'receiving' } })
+    const { importId } = started.body
+    for (let index = 0; index < parts; index += 1) {
+      const data = file.subarray(index * partBytes, (index + 1) * partBytes)
+      expect((await post(server, 'import/part', { importId, index, sha256: sha(data), data: data.toString('base64') })).status).toBe(200)
+    }
+    const finished = await post<{ state: string; analysis: { phrases: { new: number } } }>(server, 'import/finish', { importId })
+    expect(finished.body).toMatchObject({ state: 'ready', analysis: { phrases: { new: 2500 } } })
+    expect(await post(server, 'import/commit', { importId, policy: 'replace' })).toMatchObject({ status: 400, body: { error: { code: 'CONFIRMATION_REQUIRED' } } })
+    const committed = await post<{ import: { state: string; result: { applied: { phrasesAdded: number } } } }>(server, 'import/commit', { importId, policy: 'replace', confirm: true })
+    expect(committed.body.import).toMatchObject({ state: 'committed', result: { applied: { phrasesAdded: 2500 } } })
+    const again = await post<{ import: unknown }>(server, 'import/commit', { importId, policy: 'keep', confirm: true })
+    expect(again.body.import).toEqual(committed.body.import)
+    expect(readdirSync(join(dataDir, 'backups', 'content'))).toHaveLength(1)
+    expect(server.runtime.lobby.catalog.byId('zz-http-0')?.text).toBe('FRASE NUMERO AAAA')
+    const status = await fetch(`${server.url}/api/editor/import/status`)
+    expect(((await status.json()) as { import: { state: string } }).import.state).toBe('committed')
+    const local = await fetch(`${server.url}/api/editor/export/local`)
+    expect(local.headers.get('content-disposition')).toContain('scattafrase-content-local.json')
+    expect((JSON.parse(await local.text()) as { phrases: Array<{ phrases: unknown[] }> }).phrases.flatMap((group) => group.phrases)).toHaveLength(2500)
+  })
+
+  it('protects the chunked routes with the editor password', async () => {
+    const { server } = await start({ SCATTAFRASE_EDITOR_PASSWORD: PASSWORD })
+    expect((await post(server, 'import/start', { bytes: 10, sha256: 'a'.repeat(64), parts: 1 })).status).toBe(401)
+    expect((await fetch(`${server.url}/api/editor/import/status`)).status).toBe(401)
+  })
 })

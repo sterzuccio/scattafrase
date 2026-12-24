@@ -1,0 +1,52 @@
+# ScattaFrase su Docker Compose. L'immagine è locale (docker load dell'archivio della release, oppure
+# docker/build-images.mjs): non viene mai scaricata da un registro. Guida completa: docs/DOCKER.md
+#
+#   cp docker/.env.example docker/.env     (poi modificare SCATTAFRASE_PUBLIC_URL)
+#   docker compose -f docker/compose.yaml --env-file docker/.env up -d
+name: scattafrase
+
+services:
+  scattafrase:
+    image: ${SCATTAFRASE_IMAGE:-scattafrase:2.3.0-rc.1}
+    pull_policy: never # solo immagine locale: mai un registry
+    # Nome fisso: il blocco della cartella dati registra il nome della macchina; un nome diverso viene trattato come
+    # "in uso" (fail-closed), quindi il nome non deve cambiare a ogni ricreazione del contenitore.
+    hostname: scattafrase
+    init: true # processo 1 minimale: raccoglie i processi figli e inoltra i segnali
+    restart: unless-stopped
+    ports:
+      # Predefinito: tutte le interfacce dell'host (serve ai telefoni). Per limitare a un solo indirizzo LAN,
+      # SCATTAFRASE_BIND=192.168.1.20 in .env; per il solo computer stesso, SCATTAFRASE_BIND=127.0.0.1.
+      - "${SCATTAFRASE_BIND:-0.0.0.0}:${SCATTAFRASE_PORT:-8080}:3000"
+    environment:
+      # OBBLIGATORIA: indirizzo con cui i telefoni raggiungono il computer che ospita Docker (IP LAN dell'host e porta
+      # pubblicata), ad es. http://192.168.1.20:8080. Compare nei link e nel QR e fa da origine fidata (difesa dal
+      # DNS rebinding). Dentro il contenitore l'IP dell'host non è noto: non si può indovinare.
+      SCATTAFRASE_PUBLIC_URL: ${SCATTAFRASE_PUBLIC_URL:?Impostare SCATTAFRASE_PUBLIC_URL in docker/.env, es. http://192.168.1.20:8080 (IP LAN del computer con Docker e porta pubblicata, vedi docs/DOCKER.md)}
+      # Facoltativa (minimo 10 caratteri). Senza password l'editor /contenuti resta CHIUSO: dietro Docker nessuna richiesta
+      # arriva dalla "macchina del server". Con la password l'editor funziona dalla LAN, con login.
+      SCATTAFRASE_EDITOR_PASSWORD: ${SCATTAFRASE_EDITOR_PASSWORD:-}
+      TZ: ${TZ:-Europe/Rome}
+    volumes:
+      # Volume con nome (predefinito). Alternativa con cartella dell'host: sostituire con
+      #   - ./dati:/data        e aggiungere sotto "user: <uid>:<gid>" uguali al proprietario della cartella
+      # (la cartella deve esistere ed essere scrivibile da quell'utente; NON usare NFS/SMB: vedi docs/DOCKER.md).
+      - scattafrase-data:/data
+    # user: "1000:1000" # predefinito dell'immagine; cambiarlo solo insieme a una cartella dell'host con altro proprietario
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+    mem_limit: 768m # circa 3 volte il consumo misurato a riposo; adatto a un Raspberry Pi 4 da 4 GB
+    memswap_limit: 768m
+    pids_limit: 256
+    # HEALTHCHECK ereditato dall'immagine: /api/health deve rispondere status "ready".
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
+
+volumes:
+  scattafrase-data:

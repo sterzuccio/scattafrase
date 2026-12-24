@@ -57,6 +57,8 @@ export function seedRound(db: Db, gameId: string, input: SeedRoundInput): { roun
   }
   const roundId = randomUUID()
   const ordinal = input.ordinal ?? 1
+  // BEGIN IMMEDIATE: a deferred transaction that reads and then writes fails at once (SQLITE_BUSY_SNAPSHOT, no waiting) when the
+  // server commits in between; an immediate one takes the write lock first and waits for it within the busy timeout.
   db.transaction(() => {
     db.prepare('DELETE FROM rounds WHERE game_id = ? AND ordinal = ?').run(gameId, ordinal)
     db.prepare(
@@ -88,7 +90,7 @@ export function seedRound(db: Db, gameId: string, input: SeedRoundInput): { roun
     db.prepare(
       "UPDATE games SET status = 'playing', current_round_id = ?, planned_rounds = ?, show_hints = ?, vowel_cost = ?, revision = revision + 1 WHERE id = ?"
     ).run(roundId, input.plannedRounds ?? null, input.showHints ? 1 : 0, input.vowelCost ?? 500, gameId)
-  })()
+  }).immediate()
   return { roundId }
 }
 
@@ -98,6 +100,8 @@ export function updateRound(
   gameId: string,
   change: { showHints?: boolean; selectedHintId?: string | null; revealLetters?: string; clearRound?: boolean }
 ): void {
+  // BEGIN IMMEDIATE: a deferred transaction that reads and then writes fails at once (SQLITE_BUSY_SNAPSHOT, no waiting) when the
+  // server commits in between; an immediate one takes the write lock first and waits for it within the busy timeout.
   db.transaction(() => {
     const game = db.prepare('SELECT current_round_id FROM games WHERE id = ?').get(gameId) as { current_round_id: string | null }
     if (change.showHints !== undefined) db.prepare('UPDATE games SET show_hints = ? WHERE id = ?').run(change.showHints ? 1 : 0, gameId)
@@ -116,7 +120,7 @@ export function updateRound(
     }
     if (change.clearRound) db.prepare('UPDATE games SET current_round_id = NULL WHERE id = ?').run(gameId)
     db.prepare('UPDATE games SET revision = revision + 1 WHERE id = ?').run(gameId)
-  })()
+  }).immediate()
 }
 
 /** Sets a player's bonus quantity by registry id (grants belong to the engine; tests seed inventories directly). */

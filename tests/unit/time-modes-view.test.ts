@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { emptyAudienceSummaries } from '../../shared/game/pool'
 import { buildTimeModePayload, defaultTimeModeSetup, flashDisplayPhrase, flashEventText, flashStatusText, lastSolvedText, timedEventText, timedStatusText, timedSummaryText } from '../../app/composables/timeModes'
 import type { FlashView, TimedView } from '../../shared/game/contract'
 import { letterIndexes, maskPhrase } from '../../shared/game/phrase'
@@ -158,7 +159,7 @@ describe('role projections of the time modes', () => {
       joinUrl: 'u',
       joinUrlSource: 'lan',
       boardUrl: 'b',
-      catalog: { origin: 'examples', sources: [], wheels: [] },
+      catalog: { origin: 'examples', sources: [], audiences: emptyAudienceSummaries(), wheels: [] },
       undo: { available: false, label: null },
       hintUsage: new Map()
     })

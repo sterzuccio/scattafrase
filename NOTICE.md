@@ -34,13 +34,14 @@ The copyright holder retains the right to distribute the same original software 
 |---|---|---|
 | Original code (`app/`, `server/`, `shared/`, `modules/`, `database/`, `bootstrap/`, `packaging/`, `scripts/`, `tests/`) | PolyForm Noncommercial 1.0.0 | covered |
 | Original documentation (`README.md`, `docs/`) | PolyForm Noncommercial 1.0.0 | covered, unless a file states otherwise |
-| Original phrase and hint catalogue and example content (`examples/`, `docs/content/`) | PolyForm Noncommercial 1.0.0, for the original material only | covered for original material; see "Content scope" below |
+| Original phrase and hint catalogue and example content (`examples/`, `catalogs/`, `docs/content/`) | PolyForm Noncommercial 1.0.0, for the original material only | covered for original material; see "Content scope" below |
+| Official catalogs (`catalogs/`: Classic in five languages, Junior and Family metadata, categories, lineage and checksums) | PolyForm Noncommercial 1.0.0, for the original material only | covered for original material; facts, public-domain material and third-party material inside them are not claimed |
 | Original interface translations (`app/i18n/`, `docs/en`, `docs/fr`, `docs/es`, `docs/de`) | PolyForm Noncommercial 1.0.0 | covered |
 | Fonts (Inter, Rajdhani) | **Not** covered: SIL Open Font License 1.1, owned by their authors | third-party |
 | Icons (Lucide, Feather-derived icons) | **Not** covered: ISC and MIT, owned by their authors | third-party |
 | Audio | The repository contains no audio files and no audio samples; board sounds are synthesised at run time by original code (Web Audio oscillators in `app/components/board/BoardSound.vue`) | covered as code |
 | Names, logos and trademarks (including the name ScattaFrase) | No trademark license is granted | not covered |
-| Dependencies and tools (npm packages) | Not relicensed; each keeps its own license | third-party |
+| Dependencies and tools (npm packages), the Node.js runtime embedded in the desktop packages and the base image of the Docker images | Not relicensed; each keeps its own license | third-party |
 
 ### Content scope
 

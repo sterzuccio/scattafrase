@@ -15,7 +15,21 @@ Ejecuta los comandos en la carpeta de la aplicación instalada. Usa `npm.cmd` en
 
 La comprobación verifica versión, esquema y base de datos. Si el servidor está parado, arranca uno temporal en `127.0.0.1`, lo prueba y lo detiene. **Esto puede migrar la base de datos.** Al volver a una versión anterior, haz la comprobación desde la carpeta antigua. Una parada normal consolida el WAL de SQLite y libera el bloqueo. `SCATTAFRASE_LOG_LEVEL` regula los registros de la terminal y systemd.
 
-Solo se admite un servidor por carpeta de datos. Tras un fallo el inicio suele recuperar `.server.lock`. Elimina un bloqueo persistente solo tras confirmar que no hay servidor, instalación, migración ni restauración en curso. Si se interrumpió la recuperación, realiza las mismas comprobaciones y ejecuta `rmdir .server.lock.reclaim` en la carpeta de datos. Si no está vacía, detente e inspecciónala.
+Solo se admite un servidor por carpeta de datos. El servidor en marcha mantiene abierto también `.server.sock`, que el sistema solo cierra cuando el proceso termina: un servidor lento, suspendido u ocupado nunca se sustituye, y tras un fallo el siguiente inicio recupera el bloqueo de inmediato. No se admiten carpetas de datos en sistemas de archivos de red (NFS, SMB); un bloqueo de otro equipo o de un formato anterior espera una comprobación manual. Tras un fallo el inicio suele recuperar `.server.lock`. Elimina un bloqueo persistente solo tras confirmar que no hay servidor, instalación, migración ni restauración en curso. Si se interrumpió la recuperación, realiza las mismas comprobaciones y ejecuta `rmdir .server.lock.reclaim` en la carpeta de datos. Si no está vacía, detente e inspecciónala.
+
+**Cuando el bloqueo sigue activo y hay que quitarlo a mano.** ScattaFrase sustituye un bloqueo solo cuando puede demostrar que el servidor anterior ha terminado; ante la duda, no arranca. Nunca bastan el tiempo transcurrido, la hora guardada en el bloqueo ni un reinicio que no se pueda comprobar. Por eso el rechazo puede continuar aunque no haya ningún servidor en marcha, en particular:
+
+- tras un cierre inesperado de una versión 2.0.x, si se arranca la nueva versión sin reiniciar el ordenador;
+- tras un reinicio, si la carpeta de datos está en una carpeta compartida o montada desde otra máquina o una máquina virtual (por ejemplo, una carpeta del Mac montada en Docker Desktop);
+- si el número de proceso guardado en el bloqueo se ha asignado a otro programa Node.js en marcha.
+
+Antes de quitar `.server.lock` a mano:
+
+1. Comprobar que ningún servidor ScattaFrase usa la carpeta, **en cada ordenador, contenedor o máquina virtual que la vea**: `node bootstrap/scripts/desktop-cli.mjs status --data-dir <carpeta>`, `systemctl status scattafrase`, `docker ps`, la aplicación de escritorio cerrada. En Linux y macOS, con el servidor parado, `lsof <carpeta>/.server.sock` no debe mostrar ningún proceso.
+2. Comprobar que no hay ninguna instalación, actualización, migración o restauración en curso.
+3. Solo entonces quitar `.server.lock` (y `.server.sock`, si existe) de la carpeta de datos y volver a arrancar.
+
+Las carpetas de datos en sistemas de archivos de red (NFS, SMB, AFP) no son compatibles: en Linux el bloqueo nunca se recupera automáticamente; en macOS y Windows el bloqueo solo protege frente a arranques en el mismo ordenador, así que no se debe usar la misma carpeta de red desde dos ordenadores.
 
 ## 2. Copia completa
 
@@ -50,6 +64,12 @@ La restauración mueve archivos por etapas. Ante `annullato (rolled back): i dat
 ## 4. Actualizar
 
 Crea una copia y guarda el archivo y la huella fuera del equipo. Detén el servidor. Extrae la versión nueva junto a la anterior. Sigue [Instalación](INSTALL.md) con **la misma carpeta de datos**. Guarda también la copia `pre-migration` fuera del equipo. Inicia la versión nueva, ejecuta `npm run check` y regenera la unidad de servicio si existe.
+
+### De 2.0.0-rc.2 a 2.3.0-rc.1
+
+Haz primero una copia completa y cópiala, con su archivo `.sha256`, fuera del ordenador. El esquema de la base de datos sigue en 12: la actualización no aplica migraciones y por tanto no crea una copia `pre-migration`. Los catálogos oficiales, Clásico (5.800 frases), Junior (1.500 frases italianas) y Familia (1.301 frases italianas aptas), aparecen en el primer inicio sin modificar tus frases, cambios, exclusiones, historial ni preferencias; si no los quieres, desactívalos en Contenido → Catálogos. Para volver atrás, inicia la carpeta de la versión anterior sobre los mismos datos (el esquema es el mismo) o restaura la copia hecha antes de actualizar. Con los paquetes para ordenador y con Docker, actualizar es sustituir el paquete o la imagen: consulta [DOWNLOADS.md](DOWNLOADS.md).
+
+**Importaciones grandes y memoria.** Una importación de hasta 20.000 soluciones está cualificada con 768 MiB de memoria disponibles para el servidor. Con menos de unos 700 MiB no se garantiza importar archivos muy grandes: el juego lo rechaza antes de empezar y no modifica ningún dato.
 
 ### De 2.0.0-rc.1 a 2.0.0-rc.2
 
@@ -96,3 +116,7 @@ Detén el servidor y mueve toda la carpeta con `config.env` y `backups/`. Usa la
 ## Actualizar con un catálogo personal
 
 Antes de actualizar un catálogo personal, crea una copia de seguridad y expórtalo. Importa por separado los archivos de nivel de `examples/phrases/it`. Revisa los conflictos y conserva los registros existentes para mantener tus cambios. Un archivo de importación admite como máximo 4 MB (el catálogo completo, unos 2,6 MB, cabe); si es mayor se rechaza con HTTP 413 `IMPORT_TOO_LARGE`. Tras cinco contraseñas erróneas el editor permite un intento cada 30 segundos por dirección e indica la espera real (`Retry-After`).
+
+### Paso a la 2.1: catálogos oficiales
+
+En el primer arranque de la 2.1 los cinco catálogos Clásico oficiales (italiano, inglés, español, francés, alemán) están activos aunque la carpeta de datos ya contenga frases tuyas, escritas a mano o con el editor. La actualización no modifica ni borra nada: frases personales, cambios, frases desactivadas o eliminadas, identificadores, historial de partidas y preferencias se mantienen, y un segundo arranque da el mismo resultado. Tus frases sin clasificar siguen en el público Clásico. Junior y Familia solo se usan si los eliges explícitamente en la configuración de la partida. Si no quieres un catálogo oficial, desactívalo en Contenido → Catálogos: seguirá desactivado en las actualizaciones posteriores.

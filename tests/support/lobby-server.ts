@@ -8,6 +8,8 @@ import type { LobbyHandshakeAuth, LobbySnapshot } from '../../shared/lobby/contr
 import { REALTIME_PATH, type ClientToServerEvents, type ServerToClientEvents } from '../../shared/realtime/contract'
 import { readMigrationDirectory } from '../../server/lib/db/migrations'
 import { readCookie, sessionCookieOptions } from '../../server/lib/lobby/cookies'
+import { availabilityRoute } from '../../server/lib/game/availability-route'
+import { upgradeNoticeRoute } from '../../server/lib/content/upgrade-notice-route'
 import {
   createGameRoute,
   historyRoute, plansRoute,
@@ -156,7 +158,9 @@ export async function startLobbyTestServer(options: {
     else if (req.method === 'POST' && path === '/api/lobby/join') response = joinRoute(runtime.lobby, logger, request, body)
     else if (req.method === 'POST' && path === '/api/session/transfer') response = transferRoute(runtime.lobby, logger, request, body)
     else if (path === '/api/session/plans' && (req.method === 'GET' || req.method === 'POST')) response = plansRoute(runtime.lobby, logger, request, req.method === 'POST' ? { body } : undefined)
+    else if (req.method === 'POST' && path === '/api/session/availability') response = availabilityRoute(runtime.lobby, logger, request, body)
     else if (req.method === 'GET' && path === '/api/session/history') response = historyRoute(runtime.lobby, logger, request)
+    else if (path === '/api/session/notice' && (req.method === 'GET' || req.method === 'POST')) response = upgradeNoticeRoute(runtime.lobby, runtime.notices, logger, request, req.method === 'POST' ? { body } : undefined)
     else if (req.method === 'GET' && path === '/api/session/host') response = hostSessionRoute(runtime.lobby, logger, request)
     else if (req.method === 'GET' && path === '/api/session/player') response = playerSessionRoute(runtime.lobby, logger, request)
     else if (req.method === 'GET' && path.startsWith('/api/lobby/')) {

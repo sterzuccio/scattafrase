@@ -216,7 +216,7 @@ function nameFinding(path: string): string | null {
   if (segments[0]?.toLowerCase() === 'data') return 'user data directory'
   if (PRIVATE_NAME_PATTERNS.some((pattern) => pattern.test(lower))) return 'private or local file'
   if (lower === '.ds_store' || lower === 'thumbs.db' || name.startsWith('._')) return 'OS metadata'
-  if (name === '.server.lock' || name === '.restore-in-progress') return 'runtime state'
+  if (name === '.server.lock' || name === '.server.sock' || name === '.server.lock.reclaim' || name === '.restore-in-progress') return 'runtime state'
   if (/\.(log|tmp|tsbuildinfo)$/i.test(name)) return 'log, temporary or build cache file'
   for (const segment of segments.slice(0, -1)) {
     const lowerSegment = segment.toLowerCase()

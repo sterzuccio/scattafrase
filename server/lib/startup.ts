@@ -1,6 +1,8 @@
-import { readInterfaces } from './lobby/public-url.ts'
+import { readInterfaces, type NetworkInterfaces } from './lobby/public-url.ts'
 import { accessSync, constants, existsSync, mkdirSync, statSync } from 'node:fs'
 import { networkInterfaces as osNetworkInterfaces } from 'node:os'
+import { networkPreferenceReader } from './lobby/network-preference.ts'
+import { scaledRateLimits } from './lobby/rate-limit.ts'
 import { join } from 'node:path'
 import { systemClock, type Clock } from '../../shared/clock.ts'
 import { loadServerConfig, type AppMode, type LoadedConfig, type ServerConfig } from './config.ts'
@@ -11,11 +13,23 @@ import { migrateWithBackup } from './ops/migrate.ts'
 import { checkReleaseEnvironment, isReleaseInstall } from './ops/operator.ts'
 import { acquireServerLock, ServerLockError } from './ops/server-lock.ts'
 import { recoverPendingCommit } from './content/atomic.ts'
+import { createUpgradeNotices, hasPreviousInstallation, type UpgradeNotices } from './content/upgrade-notice.ts'
 import { createLobbyRuntime, type LobbyRuntime, type LobbyRuntimeOptions } from './lobby/runtime.ts'
 import type { EditorTestHooks } from './content/editor-service.ts'
 import type { EditorRuntime } from './editor/http.ts'
 import { createEditorRuntime } from './editor/runtime.ts'
 import { createLogger, type LogSink, type Logger } from './logger.ts'
+
+
+/**
+ * Addresses this server may advertise in join links and QR codes. `SCATTAFRASE_ADVERTISE_LAN=0` (container images) turns
+ * the autodetection off: inside a container the interfaces are the container's own, which no phone can reach, so links
+ * come only from SCATTAFRASE_PUBLIC_URL or the address the Host page was opened with.
+ */
+function advertisedLan(env: Record<string, string | undefined>, read?: () => NetworkInterfaces): () => NetworkInterfaces {
+  if (env.SCATTAFRASE_ADVERTISE_LAN === '0') return () => ({})
+  return networkPreferenceReader(env.SCATTAFRASE_NETWORK_PREFERENCE_FILE, read)
+}
 
 export type StartupStage = 'config' | 'data-dir' | 'database' | 'migrations'
 
@@ -53,6 +67,8 @@ export type ServerRuntime = {
   lobby: LobbyRuntime
   /** Content editor. */
   editor: EditorRuntime
+  /** One-time information notices for the Host (upgrade). */
+  notices: UpgradeNotices
   close(): void
 }
 
@@ -127,6 +143,8 @@ export function startServerRuntime(options: StartupOptions): ServerRuntime {
   }
 
   const databaseExisted = config.databasePath !== ':memory:' && existsSync(config.databasePath)
+  // New installation or upgrade, judged before this start creates anything (database, backups).
+  const previousInstallation = hasPreviousInstallation(config.dataDir, databaseExisted)
   let db: SqliteDatabase
   try {
     db = openDatabase(config.databasePath)
@@ -166,7 +184,12 @@ export function startServerRuntime(options: StartupOptions): ServerRuntime {
       { origin: 'data' as const, dir: config.dataDir },
       { origin: 'examples' as const, dir: join(options.cwd, 'examples') }
     ]
-    lobby = createLobbyRuntime({ db, clock, publicUrl: config.publicUrl, contentRoots, bindHost: options.env.NITRO_HOST ?? options.env.HOST, ...options.lobby })
+    // QA only: a packaged install (release marker) always runs the ordinary limits, whatever its environment says.
+    const packaged = isReleaseInstall(options.cwd)
+    const rateLimitScale = scaledRateLimits(packaged ? undefined : options.env.SCATTAFRASE_RATE_LIMIT_SCALE)
+    if (packaged && options.env.SCATTAFRASE_RATE_LIMIT_SCALE !== undefined) log.warn('SCATTAFRASE_RATE_LIMIT_SCALE ignored: packaged installs keep the ordinary rate limits')
+    if (rateLimitScale.scale !== 1) log.warn('rate limits scaled (development checkout, load and QA runs only)', { scale: rateLimitScale.scale })
+    lobby = createLobbyRuntime({ db, clock, publicUrl: config.publicUrl, advertisedInterfaces: advertisedLan(options.env, options.lobby?.interfaces), rateLimits: rateLimitScale.rules, contentRoots, bindHost: options.env.NITRO_HOST ?? options.env.HOST, ...options.lobby })
     for (const issue of lobby.catalog.issues) log.warn('content issue', { file: issue.file, path: issue.path, issue: issue.message })
     log.info('phrase catalog loaded', { origin: lobby.catalog.origin, phrases: lobby.catalog.phrases.length })
     for (const issue of lobby.wheels.issues) log.warn('content issue', { file: issue.file, path: issue.path, issue: issue.message })
@@ -197,6 +220,7 @@ export function startServerRuntime(options: StartupOptions): ServerRuntime {
     throw new StartupError('migrations', `Inizializzazione dell'editor dei contenuti non riuscita: ${errorMessage(error)}`, { cause: error })
   }
   log.info('content editor ready', { access: config.editorPasswordDigest ? 'password' : 'server machine only' })
+  const notices = createUpgradeNotices({ dataDir: config.dataDir, previousInstallation, clock, logger })
 
   log.info('server ready', { mode: config.mode, schemaVersion, database: config.databasePath })
 
@@ -207,6 +231,7 @@ export function startServerRuntime(options: StartupOptions): ServerRuntime {
     schemaVersion,
     lobby,
     editor,
+    notices,
     close: () => {
       closeDatabase(db)
       releaseLock()

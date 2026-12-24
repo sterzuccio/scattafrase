@@ -4,17 +4,25 @@
 //   node scripts/release/release-check.mjs preflight   (env VERSION, SHA; needs git history of the main branch;
 //                                                         TAG_LOOKUP=gh + REPOSITORY + GH_TOKEN check remote tags through the API)
 //   node scripts/release/release-check.mjs consistency (env VERSION)
-//   node scripts/release/release-check.mjs assemble    (env VERSION, DIST_DIR) builds SHA256SUMS and the SBOM asset
-//   node scripts/release/release-check.mjs verify-assets (env VERSION, DIST_DIR)
-//   node scripts/release/release-check.mjs notes       (env VERSION, SHA, OUT)
+//   node scripts/release/release-check.mjs assemble    (env VERSION, DIST_DIR, ASSET_GROUPS) builds SHA256SUMS and the SBOM asset
+//   node scripts/release/release-check.mjs verify-assets (env VERSION, DIST_DIR, ASSET_GROUPS)
+//   node scripts/release/release-check.mjs groups      (env REQUESTED_GROUPS, GROUP_RESULTS="group=result,...") prints the groups to release
+//   node scripts/release/release-check.mjs digest <out.sums> <file...>   records the SHA-256 of the files a build job produced
+//   node scripts/release/release-check.mjs cross-check (env VERSION, DIST_DIR, DIGESTS_DIR, ASSET_GROUPS) every asset must match the digest its own job recorded
+//   node scripts/release/release-check.mjs prune       (env VERSION, DIST_DIR, ASSET_GROUPS) deletes the files of groups that are not released
+//   node scripts/release/release-check.mjs title       (env VERSION) prints the release title (first heading of the notes)
+//   node scripts/release/release-check.mjs notes       (env VERSION, SHA, OUT, ASSET_GROUPS)
+//
+// ASSET_GROUPS is a comma list of the optional asset groups (macos, windows, linux, docker-arm64, docker-amd64); empty = source only.
+// Every file of the release is named in advance (lib.mjs): a missing, extra or renamed file fails the check.
 //
 // Values arrive through the environment only, never through shell interpolation.
 import { execFileSync, spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { basename, join, resolve } from 'node:path'
 import {
-  assetNames, buildChecksums, checkAssetNames, checkCommit, checkPrereleaseFlag, checkTagAbsent, ReleaseCheckError,
-  renderNotes, validateSha, validateVersion, verifyChecksums, versionProblems
+  assetNames, buildChecksums, checkAssetNames, checkCommit, checkPrereleaseFlag, checkTagAbsent, expectedAssets, groupAssetNames, parseChecksums, parseGroups, ReleaseCheckError,
+  renderNotes, resolveGroups, sha256, validateSha, validateVersion, verifyChecksums, versionProblems
 } from './lib.mjs'
 
 // RELEASE_REPO_ROOT lets the offline tests run the checks against a temporary repository.
@@ -54,6 +62,12 @@ function remoteTags(version) {
   return git('ls-remote', '--tags', remoteName, `refs/tags/v${version}`).split('\n').filter(Boolean).map((line) => line.split('\t')[1]?.replace('refs/tags/', ''))
 }
 
+/** A release may carry its own notes (scripts/release/notes/<version>.md); otherwise the generic template is used. */
+function notesTemplate(version) {
+  const own = join('scripts/release/notes', `${version}.md`)
+  return read(existsSync(join(root, own)) ? own : 'scripts/release/notes-template.md')
+}
+
 const commands = {
   inputs() {
     const version = validateVersion(env('VERSION'))
@@ -89,29 +103,94 @@ const commands = {
   assemble() {
     const version = validateVersion(env('VERSION'))
     const dist = resolve(env('DIST_DIR'))
+    const groups = parseGroups(process.env.ASSET_GROUPS)
     const names = assetNames(version)
     if (!existsSync(join(dist, names.archive))) throw new ReleaseCheckError(`Missing ${names.archive}; run npm run release:pack first.`)
-    copyFileSync(join(root, 'docs/sbom/scattafrase.cdx.json'), join(dist, names.sbom))
-    const files = { [names.archive]: readFileSync(join(dist, names.archive)), [names.sbom]: readFileSync(join(dist, names.sbom)) }
+    if (!existsSync(join(dist, names.sbom))) copyFileSync(join(root, 'docs/sbom/scattafrase.cdx.json'), join(dist, names.sbom))
+    const files = {}
+    for (const name of expectedAssets(version, groups)) {
+      if (name === names.sums) continue
+      if (!existsSync(join(dist, name))) throw new ReleaseCheckError(`Missing asset ${name}.`)
+      files[name] = readFileSync(join(dist, name))
+    }
     writeFileSync(join(dist, names.sums), buildChecksums(files))
     console.log(`OK assemble: ${names.sums} lists ${Object.keys(files).join(', ')}`)
   },
   'verify-assets'() {
     const version = validateVersion(env('VERSION'))
     const dist = resolve(env('DIST_DIR'))
+    const groups = parseGroups(process.env.ASSET_GROUPS)
     const names = assetNames(version)
-    checkAssetNames(version, readdirSync(dist))
-    verifyChecksums(readFileSync(join(dist, names.sums), 'utf8'), {
-      [names.archive]: readFileSync(join(dist, names.archive)),
-      [names.sbom]: readFileSync(join(dist, names.sbom))
-    })
-    console.log('OK verify-assets: names and checksums match')
+    checkAssetNames(version, readdirSync(dist), groups)
+    const files = {}
+    for (const name of expectedAssets(version, groups)) if (name !== names.sums) files[name] = readFileSync(join(dist, name))
+    verifyChecksums(readFileSync(join(dist, names.sums), 'utf8'), files)
+    console.log(`OK verify-assets: names and checksums match (${Object.keys(files).length} files + ${names.sums})`)
+  },
+  groups() {
+    const requested = parseGroups(process.env.REQUESTED_GROUPS)
+    const results = {}
+    for (const entry of (process.env.GROUP_RESULTS ?? '').split(',').filter(Boolean)) {
+      const [group, result] = entry.split('=')
+      results[group] = result
+    }
+    const { included, dropped } = resolveGroups(requested, results)
+    for (const item of dropped) console.error(`::warning::Asset group ${item.group} is left out of the release (jobs: ${item.result}).`)
+    console.log(included.join(','))
+  },
+  digest() {
+    const [out, ...files] = process.argv.slice(3)
+    if (!out || files.length === 0) throw new ReleaseCheckError('Usage: release-check.mjs digest <out.sums> <file...>')
+    const data = Object.fromEntries(files.map((file) => [basename(file), readFileSync(file)]))
+    writeFileSync(resolve(out), buildChecksums(data))
+    console.log(`OK digest: ${Object.keys(data).join(', ')}`)
+  },
+  'cross-check'() {
+    const version = validateVersion(env('VERSION'))
+    const dist = resolve(env('DIST_DIR'))
+    const digests = resolve(env('DIGESTS_DIR'))
+    const groups = parseGroups(process.env.ASSET_GROUPS)
+    const recorded = new Map()
+    for (const file of readdirSync(digests).filter((name) => name.endsWith('.sums'))) {
+      for (const [name, hash] of parseChecksums(readFileSync(join(digests, file), 'utf8'))) {
+        if (recorded.has(name)) throw new ReleaseCheckError(`${name} was recorded by two jobs.`)
+        recorded.set(name, hash)
+      }
+    }
+    const expected = expectedAssets(version, groups).filter((name) => name !== assetNames(version).sums)
+    for (const name of expected) {
+      const hash = recorded.get(name)
+      if (!hash) throw new ReleaseCheckError(`${name} has no digest recorded by a build job.`)
+      if (!existsSync(join(dist, name))) throw new ReleaseCheckError(`${name} was built but is missing from the release assets.`)
+      if (sha256(readFileSync(join(dist, name))) !== hash) throw new ReleaseCheckError(`${name} changed between the build job and the release job.`)
+    }
+    console.log(`OK cross-check: ${expected.length} assets match the digests of their build jobs`)
+  },
+  prune() {
+    // Removes the files of groups that are not part of this release (a group that built but failed its test, for example).
+    const version = validateVersion(env('VERSION'))
+    const dist = resolve(env('DIST_DIR'))
+    const groups = parseGroups(process.env.ASSET_GROUPS)
+    const table = groupAssetNames(version)
+    const removed = []
+    for (const group of Object.keys(table).filter((name) => !groups.includes(name))) {
+      for (const file of table[group]) if (existsSync(join(dist, file))) { rmSync(join(dist, file)); removed.push(file) }
+    }
+    console.log(`OK prune: ${removed.length ? `removed ${removed.join(', ')}` : 'nothing to remove'}`)
+  },
+  title() {
+    // The release title is the first heading of the notes ("# ..."), which is then removed from the notes body.
+    const version = validateVersion(env('VERSION'))
+    const first = notesTemplate(version).split('\n')[0]
+    console.log(/^# (.+)$/.exec(first)?.[1].replace(/\{\{version\}\}/g, version) ?? `ScattaFrase v${version}`)
   },
   notes() {
     const version = validateVersion(env('VERSION'))
-    const body = renderNotes(read('scripts/release/notes-template.md'), { version, sha: validateSha(env('SHA')) })
-    writeFileSync(resolve(env('OUT')), body)
-    console.log('OK notes written')
+    const groups = parseGroups(process.env.ASSET_GROUPS)
+    const template = notesTemplate(version)
+    const body = renderNotes(template, { version, sha: validateSha(env('SHA')), groups })
+    writeFileSync(resolve(env('OUT')), body.replace(/^# .+\n+/, ''))
+    console.log(`OK notes written (${groups.length ? groups.join(', ') : 'source only'})`)
   }
 }
 

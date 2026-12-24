@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { emptyAudienceSummaries } from '../../shared/game/pool'
 import { HOST_GAME_INTENTS, HostGameIntentSchemas, RoundConfigSchema } from '../../shared/game/intents'
 import { indexesOfLetters, jokerTileNumbers, letterIndexes, maskPhrase, normalizePhraseText, phraseCells } from '../../shared/game/phrase'
 import { PLAYER_ACTIONS, authorizePlayerAction, playerAvailability, playerViewState, type PlayerAction, type PlayerActionContext } from '../../shared/game/player'
@@ -508,7 +509,7 @@ describe('Reveal Rounds projections', () => {
       joinUrl: 'http://192.168.1.10:3000/join',
       joinUrlSource: 'lan',
       boardUrl: 'http://192.168.1.10:3000/board',
-      catalog: { origin: 'none', sources: [], wheels: [] },
+      catalog: { origin: 'none', sources: [], audiences: emptyAudienceSummaries(), wheels: [] },
       undo: { available: false, label: null },
       hintUsage: new Map()
     })

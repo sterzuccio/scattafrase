@@ -35,6 +35,18 @@ export const DEFAULT_RATE_LIMITS = {
 
 export type RateLimitRuleName = keyof typeof DEFAULT_RATE_LIMITS
 
+/**
+ * Optional multiplier of every rule (`SCATTAFRASE_RATE_LIMIT_SCALE`, 1 to 50, default 1) for load and QA runs. The limits are
+ * per client IP and all the browsers of a parallel test run share one (loopback), so a parallel suite needs headroom that
+ * a living-room game never does. Anything but a number in range means 1: the defaults are never loosened by mistake.
+ */
+export function scaledRateLimits(raw: string | undefined): { scale: number; rules: Record<RateLimitRuleName, RateLimitRule> } {
+  const value = raw === undefined ? 1 : Number(raw)
+  const scale = Number.isFinite(value) && value >= 1 && value <= 50 ? value : 1
+  const rules = Object.fromEntries(Object.entries(DEFAULT_RATE_LIMITS).map(([name, rule]) => [name, { capacity: Math.round(rule.capacity * scale), refillPerSecond: rule.refillPerSecond * scale }])) as Record<RateLimitRuleName, RateLimitRule>
+  return { scale, rules }
+}
+
 export type RateLimiter = {
   /** Takes one token; false when the bucket is empty (request must be refused). */
   consume(rule: RateLimitRuleName, key: string): boolean

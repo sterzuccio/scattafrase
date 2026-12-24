@@ -155,6 +155,15 @@ export function letterBase(char: string, language = 'it'): string {
   return char.normalize('NFD').replace(COMBINING_MARK, '').normalize('NFC').toLocaleUpperCase('it-IT')
 }
 
+/**
+ * Canonical form of a solution or an answer: language-aware base letters and
+ * digits only. It is the key of the automatic judgement and of the in-game
+ * anti-repetition (`textKey`).
+ */
+export function canonicalAnswer(value: string, language = 'it'): string {
+  return Array.from(normalizeSpecial(value.normalize('NFC'), language), (c) => letterBase(c, language)).join('').replace(/[^\p{L}\p{N}]/gu, '')
+}
+
 /** `vowel` (A E I O U), `consonant` (other A–Z) or `other` (a letter no keyboard can call: only the Jolly reveals it). */
 export function letterKind(base: string, language = 'it'): 'vowel' | 'consonant' | 'other' {
   if (base.length !== 1) return 'other'

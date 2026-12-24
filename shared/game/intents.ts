@@ -1,4 +1,5 @@
-import { extraSources } from './languages.ts'
+import { extraSources, sourcesOf } from './languages.ts'
+import { hasDuplicateSource, poolFieldsShape } from './pool.ts'
 import { z } from 'zod'
 import { intentEnvelope } from '../lobby/contract.ts'
 import { GAME_MODES } from '../schemas/content.ts'
@@ -58,6 +59,8 @@ export const RoundConfigSchema = z.strictObject({
   additionalSources: extraSources,
   difficulty: contentId,
   tag: z.string().min(1).max(100).nullable(),
+  /** Pool: audience (default classic), age band (Junior/Family), categories (union, supersede `tag`). */
+  ...poolFieldsShape,
   /** "Consenti ripetizioni": explicit Host choice after PHRASES_EXHAUSTED. */
   allowRepeat: z.boolean(),
   plannedRounds: z.number().int().min(1).max(MAX_PLANNED_ROUNDS).nullable(),
@@ -73,10 +76,7 @@ export const RoundConfigSchema = z.strictObject({
   flash: FlashConfigSchema.optional(),
   /** Timed: duration, phrase limit, reveal interval, points, bonus, penalties, skip. */
   timed: TimedConfigSchema.optional()
-}).refine(row => {
-  const keys = [row.language, ...(row.additionalSources ?? []).map(s => s.language)]
-  return keys.length === new Set(keys).size
-}, 'Duplicate language')
+}).refine(row => !hasDuplicateSource(sourcesOf(row)), 'Duplicate source')
 export type RoundConfig = z.infer<typeof RoundConfigSchema>
 
 // Legacy games persist a single repeating configuration. A sequence owns its length.

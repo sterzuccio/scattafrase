@@ -1,137 +1,65 @@
 import type { Clock } from '../../../shared/clock.ts'
+import type { PersonalClassification } from '../../../shared/content/catalog.ts'
 import {
   CONTENT_BUNDLE_FILE_NAME,
   type BackupListResponse,
   type EditorMutationResponse,
-  type FieldIssue,
   type ImportCommitResponse,
-  type ImportPreview,
-  type StoredPhrase
+  type ImportPreview
 } from '../../../shared/content/editor.ts'
-import { catalogText } from '../../../shared/game/phrase.ts'
 import { PhraseFileSchema, WheelSchema } from '../../../shared/schemas/content.ts'
 import type { Logger } from '../logger.ts'
 import type { FileChange } from './atomic.ts'
 import { BACKUP_RETENTION, BackupMissingError, listBackups, listManagedFiles, loadBackup } from './backups.ts'
-import { buildBundle, parseImportSource, type ParsedImport } from './bundle.ts'
-import type { ChangeRecord, EditorActor, ImportCommitInput, ImportInput } from './editor-service.ts'
+import { buildBundle, parseImportSource, type ContentBundle, type ParsedImport } from './bundle.ts'
+import type { ChangeRecord, EditorActor, ExtraChanges, ImportCommitInput, ImportInput } from './editor-service.ts'
 import { EditorError, isEditorError, safeErrorMessage } from './editor-errors.ts'
+import { applyImportPlan, planImport, type ImportPlan } from './import-engine.ts'
 import type { LiveCatalogs } from './live.ts'
 import { EDITOR_META_FILE, EditorMetaSchema, emptyEditorMeta, retiredHintKey, serializeEditorMeta, type EditorMeta } from './meta.ts'
-import { findPhrase, openWorking, phraseFileOf, requireWritable, wheelPathFor, type Kind, type Snapshot, type Working } from './working.ts'
+import { catalogText } from '../../../shared/game/phrase.ts'
+import { openWorking, requireWritable, type Kind, type Snapshot, type Working } from './working.ts'
 
 /**
- * Import, export and restore of the content
- * editor. Import is all or nothing: the preview never writes, the commit
- * re-validates everything and applies one strategy to every id already
- * present; a retired id is never brought back. Restore puts back a validated
- * backup after backing up the current state; ids that disappear with it are
- * retired, so they are never reused for different content.
+ * Single-request import, export and restore of the content editor. Import
+ * is all or nothing: the preview never writes, the commit re-validates
+ * everything and applies one strategy to every id already present; a retired
+ * id is never brought back; identical records are not rewritten. Restore puts
+ * back a validated backup after backing up the current state; ids that
+ * disappear with it are retired, so they are never reused for different
+ * content. Large files use the chunked import (`editor-imports.ts`).
  */
 
 type TransferDeps = {
   snapshot(): Snapshot
-  commit(dataDir: string, changes: FileChange[], change: Omit<ChangeRecord, 'backupId'>, expectation: () => boolean): string
-  write(working: Working, change: Omit<ChangeRecord, 'backupId'>, expectation: () => boolean, baseline: Snapshot): void
+  commit(dataDir: string, changes: FileChange[], change: Omit<ChangeRecord, 'backupId'>, expectation: () => boolean, extra?: ExtraChanges): string
+  write(working: Working, change: Omit<ChangeRecord, 'backupId'>, expectation: () => boolean, baseline: Snapshot, extra?: ExtraChanges): string
   response(extra?: { id?: string; warnings?: string[] }): EditorMutationResponse
   clock: Clock
   live: LiveCatalogs
   log: Logger
+  maxPhrases: number
 }
 
-type Applied = ImportCommitResponse['applied']
-
-/** Retired ids and unwritable targets of an import, against the working copy. */
-function importProblems(working: Working, parsed: ParsedImport): FieldIssue[] {
-  const problems: FieldIssue[] = []
-  const retiredPhrases = new Set(working.meta.retired.phrases)
-  const retiredHints = new Set(working.meta.retired.hints)
-  const retiredWheels = new Set(working.meta.retired.wheels)
-  parsed.phraseGroups.forEach((group, groupIndex) => {
-    try {
-      phraseFileOf(working, group.language, group.difficulty)
-    } catch (error) {
-      if (!isEditorError(error)) throw error
-      problems.push({ path: `phrases[${groupIndex}]`, message: `Il file ${group.language}/${group.difficulty} della directory dati non è leggibile.` })
-    }
-    group.phrases.forEach((phrase, index) => {
-      if (retiredPhrases.has(phrase.id)) problems.push({ path: `phrases[${groupIndex}][${index}].id`, message: `Identificativo "${phrase.id}" ritirato: non si può riportare in vita.` })
-      for (const hint of phrase.hints) {
-        if (retiredHints.has(retiredHintKey(phrase.id, hint.id))) problems.push({ path: `phrases[${groupIndex}][${index}].hints`, message: `Suggerimento "${hint.id}" di "${phrase.id}" ritirato: non si può riportare in vita.` })
-      }
-    })
-  })
-  parsed.wheels.forEach((wheel, index) => {
-    if (retiredWheels.has(wheel.id)) problems.push({ path: `wheels[${index}].id`, message: `Ruota "${wheel.id}" ritirata: non si può riportare in vita.` })
-    else if (!working.wheels.has(wheel.id)) {
-      try {
-        wheelPathFor(working, wheel.id)
-      } catch (error) {
-        if (!isEditorError(error)) throw error
-        problems.push({ path: `wheels[${index}].id`, message: `Il file della ruota "${wheel.id}" nella directory dati non è leggibile.` })
-      }
-    }
-  })
-  return problems
-}
-
-function kindsOf(parsed: ParsedImport): Kind[] {
+export function kindsOf(parsed: ParsedImport): Kind[] {
   const kinds: Kind[] = []
-  if (parsed.phraseGroups.some((group) => group.phrases.length > 0)) kinds.push('phrases')
+  if (parsed.phraseGroups.some((group) => group.phrases.length > 0) || (parsed.hidden?.length ?? 0) > 0) kinds.push('phrases')
   if (parsed.wheels.length > 0) kinds.push('wheels')
   return kinds
 }
 
-/** Applies a validated import to the working copy with one strategy for every existing id. */
-function applyImport(working: Working, parsed: ParsedImport, strategy: 'replace' | 'keep'): Applied {
-  const applied: Applied = { phrasesAdded: 0, phrasesReplaced: 0, phrasesKept: 0, wheelsAdded: 0, wheelsReplaced: 0, wheelsKept: 0 }
-  for (const group of parsed.phraseGroups) {
-    if (group.phrases.length === 0) continue
-    const target = phraseFileOf(working, group.language, group.difficulty)
-    for (const phrase of group.phrases) {
-      const location = findPhrase(working, phrase.id)
-      if (!location) {
-        target.phrases.push(phrase)
-        target.touched = true
-        applied.phrasesAdded += 1
-        continue
-      }
-      if (strategy === 'keep') {
-        applied.phrasesKept += 1
-        continue
-      }
-      const original = location.file.phrases[location.index] as StoredPhrase
-      const kept = new Set(phrase.hints.map((hint) => hint.id))
-      for (const hint of original.hints) if (!kept.has(hint.id)) working.meta.retired.hints.push(retiredHintKey(phrase.id, hint.id))
-      working.metaTouched = true
-      if (location.file === target) {
-        target.phrases[location.index] = phrase
-      } else {
-        location.file.phrases.splice(location.index, 1)
-        location.file.touched = true
-        target.phrases.push(phrase)
-      }
-      target.touched = true
-      applied.phrasesReplaced += 1
-    }
-  }
-  for (const wheel of parsed.wheels) {
-    const entry = working.wheels.get(wheel.id)
-    if (entry) {
-      if (strategy === 'keep') {
-        applied.wheelsKept += 1
-        continue
-      }
-      entry.wheel = wheel
-      entry.touched = true
-      entry.copyBytes = null
-      applied.wheelsReplaced += 1
-    } else {
-      working.wheels.set(wheel.id, { id: wheel.id, path: wheelPathFor(working, wheel.id), wheel, copyBytes: null, revision: null, existsInData: false, touched: true })
-      applied.wheelsAdded += 1
-    }
-  }
-  return applied
+/** After the reload: what an applied import wrote is in force (or deliberately not drawn). */
+export function importExpectation(live: LiveCatalogs, plan: ImportPlan, policy: 'keep' | 'replace', current: Snapshot, working: Working): () => boolean {
+  const official = current.phrases.state.official
+  return () =>
+    plan.phrases.every((item) => {
+      if (item.status === 'retired' || item.status === 'unchanged' || (item.status === 'changed' && policy === 'keep') || item.retiredOfficial) return true
+      const loaded = live.phrases.byId(item.phrase.id)
+      const record = official.byId.get(item.phrase.id)
+      const enabledCatalog = record ? !working.classification.disabledCatalogs.includes(record.catalog) : true
+      if (!item.phrase.enabled || !enabledCatalog) return loaded === undefined
+      return loaded !== undefined && (loaded.text === catalogText(item.phrase.text, item.language) || loaded.text === record?.text)
+    }) && (policy === 'keep' || plan.hide.every((id) => live.phrases.byId(id) === undefined)) && plan.wheels.every((item) => item.status === 'unchanged' || (item.status === 'changed' && policy === 'keep') || live.wheels.byId(item.wheel.id)?.sectors.length === item.wheel.segments.length)
 }
 
 function idsOfFiles(files: ReadonlyArray<{ path: string; content: string }>): { phrases: Set<string>; hints: Set<string>; wheels: Set<string> } {
@@ -160,9 +88,10 @@ function idsOfFiles(files: ReadonlyArray<{ path: string; content: string }>): { 
 
 export function createTransferOperations(deps: TransferDeps) {
   const { snapshot, live } = deps
+  const limits = { phrases: deps.maxPhrases, hints: deps.maxPhrases * 4 }
 
-  const preview = (current: Snapshot, input: ImportInput): { preview: ImportPreview; parsed: ParsedImport } => {
-    const parsed = parseImportSource(input.source, input)
+  const preview = (current: Snapshot, input: ImportInput): { preview: ImportPreview; parsed: ParsedImport; plan: ImportPlan | null } => {
+    const parsed = parseImportSource(input.source, input, limits)
     const result: ImportPreview = {
       valid: false,
       kind: parsed.kind,
@@ -172,7 +101,7 @@ export function createTransferOperations(deps: TransferDeps) {
       conflicts: [],
       revision: current.revision
     }
-    if (parsed.unsupported) return { preview: result, parsed }
+    if (parsed.unsupported) return { preview: result, parsed, plan: null }
     const kinds = kindsOf(parsed)
     if (kinds.length === 0 && result.errors.length === 0) result.errors.push({ path: '', message: 'Il file non contiene frasi né ruote.' })
     let working: Working | null = null
@@ -182,28 +111,50 @@ export function createTransferOperations(deps: TransferDeps) {
       if (!isEditorError(error)) throw error
       result.errors.push(...(error.issues ?? [{ path: '', message: error.message }]))
     }
+    let plan: ImportPlan | null = null
     if (working) {
-      result.errors.push(...importProblems(working, parsed))
-      for (const group of parsed.phraseGroups) {
-        for (const phrase of group.phrases) {
-          result.phrases.total += 1
-          if (findPhrase(working, phrase.id)) {
-            result.phrases.existing += 1
-            result.conflicts.push({ kind: 'phrase', id: phrase.id })
-          } else result.phrases.new += 1
+      plan = planImport(current, working, parsed, { retired: 'error' })
+      result.errors.push(...plan.analysis.errors)
+      for (const item of plan.phrases) {
+        result.phrases.total += 1
+        if (item.status === 'new') result.phrases.new += 1
+        else if (item.status !== 'retired') {
+          result.phrases.existing += 1
+          result.conflicts.push({ kind: 'phrase', id: item.phrase.id })
         }
       }
-      for (const wheel of parsed.wheels) {
+      for (const item of plan.wheels) {
         result.wheels.total += 1
-        if (working.wheels.has(wheel.id)) {
+        if (item.status === 'new') result.wheels.new += 1
+        else {
           result.wheels.existing += 1
-          result.conflicts.push({ kind: 'wheel', id: wheel.id })
-        } else result.wheels.new += 1
+          result.conflicts.push({ kind: 'wheel', id: item.wheel.id })
+        }
       }
     }
     result.errors = result.errors.slice(0, 100)
+    result.conflicts = result.conflicts.slice(0, 1_000)
     result.valid = result.errors.length === 0
-    return { preview: result, parsed }
+    return { preview: result, parsed, plan }
+  }
+
+  /** Records shown by the editor, grouped by place; `localOnly`: customizations and personal content only. */
+  const exportGroups = (current: Snapshot, localOnly: boolean) => {
+    const groups = new Map<string, { language: string; difficulty: string; phrases: ContentBundle['phrases'][number]['phrases'] }>()
+    const classification: Record<string, PersonalClassification> = {}
+    for (const phrase of current.phrases.state.overlay.phrases) {
+      if (phrase.duplicate || (localOnly && phrase.origin === 'official')) continue
+      const key = `${phrase.language}/${phrase.difficulty}`
+      const group = groups.get(key) ?? { language: phrase.language, difficulty: phrase.difficulty, phrases: [] }
+      group.phrases.push(phrase.stored)
+      groups.set(key, group)
+      if (phrase.classification) classification[phrase.id] = phrase.classification
+      // Shipped Junior/Family records: their audience travels with the file, so it survives an import where the official catalog is absent.
+      else if (phrase.audience !== 'classic') classification[phrase.id] = { audience: phrase.audience, ageBand: phrase.ageBand, familyEligible: phrase.familyEligible }
+    }
+    const phrases = [...groups.values()].sort((a, b) => (a.language === b.language ? a.difficulty.localeCompare(b.difficulty) : a.language.localeCompare(b.language)))
+    const hidden = localOnly ? [] : current.phrases.state.overlay.hidden.map((record) => record.id)
+    return { phrases, classification, hidden }
   }
 
   return {
@@ -220,29 +171,33 @@ export function createTransferOperations(deps: TransferDeps) {
       if (parsed.unsupported) throw new EditorError('IMPORT_UNSUPPORTED', { issues: report.errors })
       if (!report.valid) throw new EditorError('IMPORT_INVALID', { issues: report.errors })
       const working = openWorking(current, kindsOf(parsed))
-      const applied = applyImport(working, parsed, input.strategy)
-      const imported = parsed.phraseGroups.flatMap((group) => group.phrases.map((phrase) => ({ phrase, language: group.language, difficulty: group.difficulty })))
-      const strategyKept = new Set(input.strategy === 'keep' ? report.conflicts.map((conflict) => `${conflict.kind}:${conflict.id}`) : [])
+      const plan = planImport(current, working, parsed, { retired: 'error' })
+      const policy = input.strategy
+      const result = applyImportPlan(working, plan, policy)
+      // Historical response shape: an identical record counts as replaced (replace) or kept (keep).
+      const applied: ImportCommitResponse['applied'] = {
+        phrasesAdded: result.phrasesAdded,
+        phrasesReplaced: result.phrasesReplaced + (policy === 'replace' ? result.phrasesUnchanged : 0),
+        phrasesKept: result.phrasesKept + (policy === 'keep' ? result.phrasesUnchanged : 0),
+        wheelsAdded: result.wheelsAdded,
+        wheelsReplaced: result.wheelsReplaced + (policy === 'replace' ? plan.wheels.filter((item) => item.status === 'unchanged').length : 0),
+        wheelsKept: result.wheelsKept - (policy === 'replace' ? plan.wheels.filter((item) => item.status === 'unchanged').length : 0)
+      }
       deps.write(
         working,
-        { operation: 'content:import', kind: 'content', itemId: null, actor, details: { strategy: input.strategy, source: parsed.kind ?? 'unknown', ...applied } },
-        () =>
-          imported.every(({ phrase, language, difficulty }) => {
-            if (strategyKept.has(`phrase:${phrase.id}`)) return true
-            const loaded = live.phrases.byId(phrase.id)
-            return phrase.enabled ? loaded?.language === language && loaded.difficulty === difficulty && loaded.text === catalogText(phrase.text, language) : loaded === undefined
-          }) && parsed.wheels.every((wheel) => strategyKept.has(`wheel:${wheel.id}`) || live.wheels.byId(wheel.id)?.sectors.length === wheel.segments.length),
+        { operation: 'content:import', kind: 'content', itemId: null, actor, details: { strategy: policy, source: parsed.kind ?? 'unknown', ...applied } },
+        importExpectation(live, plan, policy, current, working),
         current
       )
       return { ...deps.response(), applied }
     },
 
-    /** One versioned bundle of the content the game uses today. */
-    exportBundle(): { fileName: string; body: string } {
+    /** One versioned bundle of the content shown by the editor (v1, or v2 with classified personal records). */
+    exportBundle(options: { localOnly?: boolean } = {}): { fileName: string; body: string } {
       const current = snapshot()
-      const phrases = current.phrases.files.flatMap((file) => (file.phrases ? [{ language: file.language, difficulty: file.difficulty, phrases: file.phrases }] : []))
+      const { phrases, classification, hidden } = exportGroups(current, options.localOnly === true)
       const wheels = current.wheels.files.flatMap((file) => (file.wheel ? [file.wheel] : []))
-      return { fileName: CONTENT_BUNDLE_FILE_NAME, body: `${JSON.stringify(buildBundle(phrases, wheels, deps.clock.now()), null, 2)}\n` }
+      return { fileName: CONTENT_BUNDLE_FILE_NAME, body: `${JSON.stringify(buildBundle(phrases, wheels, deps.clock.now(), classification, hidden), null, 2)}\n` }
     },
 
     listBackups(): BackupListResponse {
@@ -266,12 +221,14 @@ export function createTransferOperations(deps: TransferDeps) {
       const restoredMeta: EditorMeta = metaFile ? EditorMetaSchema.parse(JSON.parse(metaFile.content)) : emptyEditorMeta()
       const restored = idsOfFiles(backup.files)
       const present = idsOfFiles(listManagedFiles(dataDir))
-      const examples = idsOfFiles(
-        [...current.examples.phraseFiles, ...current.examples.wheelFiles].flatMap((file) => (file.error === null ? [{ path: file.path, content: file.bytes }] : []))
-      )
+      const official = current.phrases.state.official
+      const examples = idsOfFiles(current.examples.wheelFiles.flatMap((file) => (file.error === null ? [{ path: file.path, content: file.bytes }] : [])))
+      for (const id of official.byId.keys()) examples.phrases.add(id)
+      for (const record of official.records) for (const hint of record.stored.hints) examples.hints.add(retiredHintKey(record.id, hint.id))
       // Ids that disappear with the restore are retired; ids it brings back are the same records again.
+      // Official ids are retired (hidden) only when the restored metadata says so.
       const retire = (kind: 'phrases' | 'hints' | 'wheels'): string[] => {
-        const ids = new Set([...meta.retired[kind], ...restoredMeta.retired[kind]])
+        const ids = new Set([...meta.retired[kind].filter((id) => kind !== 'phrases' || !official.byId.has(id)), ...restoredMeta.retired[kind]])
         for (const id of present[kind]) if (!restored[kind].has(id) && !examples[kind].has(id)) ids.add(id)
         for (const id of restored[kind]) ids.delete(id)
         return [...ids]
@@ -289,7 +246,7 @@ export function createTransferOperations(deps: TransferDeps) {
         dataDir,
         changes,
         { operation: 'content:restore', kind: 'content', itemId: input.id, actor, details: { files: backup.files.length } },
-        () => (!nextMeta.managed.phrases || live.phrases.origin === 'data') && (!nextMeta.managed.wheels || live.wheels.origin === 'data')
+        () => !nextMeta.managed.wheels || live.wheels.origin === 'data'
       )
       return deps.response()
     }

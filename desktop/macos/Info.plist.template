@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>it</string>
+  <key>CFBundleLocalizations</key><array><string>it</string><string>en</string><string>fr</string><string>es</string><string>de</string></array>
+  <key>CFBundleExecutable</key><string>ScattaFrase</string>
+  <key>CFBundleIdentifier</key><string>io.scattafrase.desktop</string>
+  <key>CFBundleName</key><string>ScattaFrase</string>
+  <key>CFBundleDisplayName</key><string>ScattaFrase</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundleShortVersionString</key><string>@SHORT_VERSION@</string>
+  <key>CFBundleVersion</key><string>@BUILD_VERSION@</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.word-games</string>
+  <key>LSArchitecturePriority</key><array><string>arm64</string></array>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSSupportsAutomaticTermination</key><false/>
+  <key>NSSupportsSuddenTermination</key><false/>
+  <key>NSHumanReadableCopyright</key><string>ScattaFrase @SHORT_VERSION@: pre-release sperimentale, non è una versione stabile. Licenza PolyForm Noncommercial 1.0.0.</string>
+</dict>
+</plist>

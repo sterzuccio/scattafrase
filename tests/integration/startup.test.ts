@@ -49,7 +49,7 @@ describe('startServerRuntime', () => {
     const { runtime, logs } = start()
     expect(runtime.schemaVersion).toBe(LATEST_VERSION)
     expect(runtime.db.pragma('journal_mode', { simple: true })).toBe('wal')
-    expect(logs.map((record) => record.message)).toEqual([...migrations.map(() => 'migration applied'), 'phrase catalog loaded', 'wheel catalog loaded', 'content editor ready', 'server ready'])
+    expect(logs.map((record) => record.message)).toEqual([...migrations.map(() => 'migration applied'), 'phrase catalog loaded', 'wheel catalog loaded', 'content editor ready', 'installation recorded', 'server ready'])
     expect(JSON.stringify(logs)).not.toContain(secret)
   })
 
@@ -109,5 +109,22 @@ describe('startServerRuntime', () => {
     const { runtime, logs } = start({ mode: 'development', env: { NUXT_SESSION_SECRET: 'change-me-with-a-long-random-value', SCATTAFRASE_DB: ':memory:' } })
     expect(runtime.config.sessionSecretSource).toBe('ephemeral-development')
     expect(logs[0]).toMatchObject({ level: 'warn', message: expect.stringMatching(/ephemeral development secret/) })
+  })
+})
+
+describe('QA rate-limit multiplier (2.1-B: packaged installs keep the ordinary limits)', () => {
+  it('a development checkout honours SCATTAFRASE_RATE_LIMIT_SCALE and says so', () => {
+    const { logs } = start({ env: { NUXT_SESSION_SECRET: secret, SCATTAFRASE_DATA_DIR: join(temp.create(), 'data'), SCATTAFRASE_RATE_LIMIT_SCALE: '10' } })
+    expect(logs.some((record) => record.message.startsWith('rate limits scaled'))).toBe(true)
+  })
+
+  it('a packaged install (RELEASE.json) ignores it and warns', () => {
+    const cwd = temp.create()
+    writeFileSync(join(cwd, 'RELEASE.json'), JSON.stringify({ name: 'scattafrase', version: 'test' }))
+    const dataDir = temp.create()
+    writeFileSync(join(dataDir, 'config.env'), `NUXT_SESSION_SECRET=${secret}\n`, { mode: 0o600 })
+    const { logs } = start({ cwd, env: { NUXT_SESSION_SECRET: secret, SCATTAFRASE_DATA_DIR: dataDir, SCATTAFRASE_RATE_LIMIT_SCALE: '10' } })
+    expect(logs.some((record) => record.message.startsWith('rate limits scaled'))).toBe(false)
+    expect(logs.some((record) => record.message.includes('SCATTAFRASE_RATE_LIMIT_SCALE ignored'))).toBe(true)
   })
 })

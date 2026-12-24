@@ -10,7 +10,7 @@ Gioco di parole multigiocatore offline per TV, computer e smartphone, da giocare
 
 [![Release](https://img.shields.io/github/v/release/sterzuccio/scattafrase?include_prereleases&sort=semver&label=release)](https://github.com/sterzuccio/scattafrase/releases) [![CI](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/ci.yml) [![CodeQL](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml/badge.svg)](https://github.com/sterzuccio/scattafrase/actions/workflows/codeql.yml) [![Node.js 24](https://img.shields.io/badge/node-24%20LTS-339933)](https://nodejs.org/) [![Licenza: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licenza-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE) ![5 languages](https://img.shields.io/badge/UI-it%20%7C%20en%20%7C%20fr%20%7C%20es%20%7C%20de-informational)
 
-> **Release candidate 2.0.0-rc.2** — [scarica la pre-release](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2). Non è ancora la versione stabile.
+> **Pre-release di collaudo.** La release pubblicata oggi è la [2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2) (solo pacchetto sorgente). Questa versione del repository è la **2.3.0-rc.1**, in preparazione: non è la versione stabile.
 
 ScattaFrase è un progetto indipendente con un proprio design: non è affiliato, sponsorizzato o approvato da programmi televisivi, emittenti o titolari di marchi.
 
@@ -25,6 +25,7 @@ ScattaFrase è un progetto indipendente con un proprio design: non è affiliato,
 - Sei modalità di gioco, interfaccia in cinque lingue (italiano, inglese, francese, spagnolo, tedesco), effetti sonori sintetizzati e funzionanti offline.
 - Stato del gioco deciso dal server: ruota, lettere e punteggi non dipendono dai telefoni e la soluzione arriva a Board e giocatori solo quando è stata indovinata.
 - Partite e sessioni persistenti: chi ricarica la pagina o ritrova il server riavviato rientra come lo stesso giocatore.
+- **Cataloghi offline**: Classico in cinque lingue, Junior e Famiglia in italiano, Personalizzato per le tue frasi (7.300 frasi e 29.200 indizi).
 - Editor **Contenuti** per frasi, suggerimenti e ruote, con import ed export, backup e ripristino.
 - Dati separati dall'applicazione, backup completo, aggiornamento e rollback; servizio systemd opzionale su Linux.
 
@@ -74,16 +75,27 @@ Schermate reali con dati di esempio (interfaccia in italiano).
 
 ## Download
 
-**Disponibile la seconda release candidate pubblica: [ScattaFrase 2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2)** (pre-release, non ancora la versione stabile).
+**Quale download scegliere** (versione **2.3.0-rc.1**). TV e telefoni usano solo il browser: la scelta riguarda il computer che fa da server.
 
-- Pacchetto ufficiale: [`scattafrase-2.0.0-rc.2.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.2/scattafrase-2.0.0-rc.2.tar.gz) e [`SHA256SUMS`](https://github.com/sterzuccio/scattafrase/releases/download/v2.0.0-rc.2/SHA256SUMS). È un pacchetto sorgente da installare con gli script inclusi, non un installer eseguibile.
+| Hai… | File | Serve Node.js? |
+|---|---|---|
+| Un Mac con chip Apple (macOS 14 o successivo) | `scattafrase-2.3.0-rc.1-macos-arm64.dmg` / `.zip` | No |
+| Un PC Windows a 64 bit | `scattafrase-2.3.0-rc.1-windows-x64.zip` | No |
+| Un PC Linux a 64 bit | `scattafrase-2.3.0-rc.1-linux-x64.tar.gz` | No |
+| Un NAS, un mini PC o un computer con Docker (Intel/AMD) | `scattafrase-2.3.0-rc.1-docker-amd64.tar.gz` | No (serve Docker) |
+| Un Raspberry Pi 4/5 a 64 bit o un NAS ARM con Docker | `scattafrase-2.3.0-rc.1-docker-arm64.tar.gz` | No (serve Docker) |
+| Familiarità con il terminale | `scattafrase-2.3.0-rc.1.tar.gz` | Sì, Node.js 24 LTS |
+
+- **Disponibilità reale.** I file della 2.3.0-rc.1 compaiono nella [pagina delle release](https://github.com/sterzuccio/scattafrase/releases) solo dopo la pubblicazione, e solo quelli che hanno superato la qualificazione: fa fede l'elenco allegato alla release. Finché non è pubblicata, la release disponibile è la [2.0.0-rc.2](https://github.com/sterzuccio/scattafrase/releases/tag/v2.0.0-rc.2), che contiene solo il pacchetto sorgente.
+- I pacchetti portatili e le immagini Docker sono **sperimentali**; i pacchetti per macOS e Windows **non sono firmati né notarizzati** e il sistema mostra un avviso al primo avvio. Istruzioni, verifica del checksum e avvertenze: [guida ai download](docs/DOWNLOADS.md).
 - I download automatici «Source code» di GitHub contengono l'intero repository e **non** sono il pacchetto ufficiale.
 - Verifica: `sha256sum --check --ignore-missing SHA256SUMS` (macOS: `shasum -a 256 --check --ignore-missing SHA256SUMS`).
-- Installazione: estrai l'archivio, poi `./bootstrap/install.sh` e `./bootstrap/start.sh` (vedi [Installazione](#installazione)).
 
-È una release candidate: segnala problemi e suggerimenti con le [segnalazioni](https://github.com/sterzuccio/scattafrase/issues/new/choose).
+Le istruzioni per il pacchetto sorgente sono nella sezione seguente. È una pre-release di collaudo: segnala problemi e suggerimenti con le [segnalazioni](https://github.com/sterzuccio/scattafrase/issues/new/choose).
 
 ## Installazione
+
+Questa sezione riguarda il **pacchetto sorgente** (serve Node.js). Per le app macOS, i pacchetti Windows e Linux e per Docker, che non richiedono Node.js, vedi la [guida ai download](docs/DOWNLOADS.md).
 
 Installa il gioco **solo sul computer che farà da server**: su TV e telefoni basta un browser.
 
@@ -133,7 +145,14 @@ Sul computer del server si può usare `localhost`; sugli altri dispositivi serve
 
 ## Catalogo disponibile
 
-Il catalogo fornito è **solo italiano**: 3.000 frasi, ciascuna con quattro suggerimenti, in 30 categorie e tre livelli di difficoltà. Con la pagina **Contenuti** si possono aggiungere frasi e ruote proprie, in altre lingue comprese; il catalogo italiano è l'unico distribuito. Informazioni e perimetro dei diritti: [catalogo](https://github.com/sterzuccio/scattafrase/blob/main/docs/content/README.md).
+7.300 frasi e 29.200 indizi (quattro per frase), tutti inclusi e disponibili offline:
+
+- **Classico**: 5.800 frasi in cinque lingue (italiano 3.000, inglese 1.000, spagnolo, francese e tedesco 600 ciascuna).
+- **Junior**: 1.500 frasi **solo italiane**, in tre fasce d'età.
+- **Famiglia**: 1.301 frasi italiane idonee (selezionate tra quelle Junior), con il preset Compleanno.
+- **Personalizzato**: solo i contenuti che crei o importi tu.
+
+La **lingua dell'interfaccia** (cinque lingue) è indipendente dalla **lingua delle frasi**; Junior e Famiglia sono per ora solo in italiano. Informazioni e perimetro dei diritti: [catalogo](https://github.com/sterzuccio/scattafrase/blob/main/docs/content/README.md).
 
 ## Documentazione
 
@@ -147,20 +166,21 @@ La documentazione è disponibile in cinque lingue.
 | Español | [README](docs/es/README.md) | [INSTALL](docs/es/INSTALL.md) | [OPERATIONS](docs/es/OPERATIONS.md) | [USER_GUIDE](docs/es/USER_GUIDE.md) |
 | Deutsch | [README](docs/de/README.md) | [INSTALL](docs/de/INSTALL.md) | [OPERATIONS](docs/de/OPERATIONS.md) | [USER_GUIDE](docs/de/USER_GUIDE.md) |
 
-Altri documenti: [Dipendenze](docs/DEPENDENCIES.md) · [Licenze di terze parti](docs/THIRD_PARTY_LICENSES.md) · [Changelog](CHANGELOG.md).
+Altri documenti: [Quale download scegliere](docs/DOWNLOADS.md) · [Dipendenze](docs/DEPENDENCIES.md) · [Licenze di terze parti](docs/THIRD_PARTY_LICENSES.md) · [Changelog](CHANGELOG.md).
 
 ## Piattaforme e limiti noti
 
-| Piattaforma | Stato |
-|---|---|
-| macOS su Apple Silicon (arm64) | verificata in esecuzione |
-| Linux x64 (container) | verificata in esecuzione |
-| Raspberry Pi 4 e 5 con Raspberry Pi OS a 64 bit | supportata sulla carta, **non ancora validata** su hardware fisico |
-| Windows 10/11 nativo | script `.cmd` e PowerShell provati su un runner Windows Server ospitato, **non su desktop Windows 10/11 né in rete fisica**; dalla 2.0.0-rc.2 non serve più `--no-check` (la 2.0.0-rc.1 lo richiedeva) |
-| macOS su Intel | **non ancora validato** |
-| Raspberry Pi OS a 32 bit, armv7, Pi 3 o precedenti | non supportati |
+| Piattaforma | Come | Stato delle prove |
+|---|---|---|
+| macOS Apple Silicon | app (DMG o ZIP) | prove automatiche; non firmata né notarizzata; nessuna prova su altri Mac fisici |
+| Windows 10/11 x64 | ZIP portatile, oppure pacchetto sorgente | prova nativa su un runner Windows Server ospitato; non firmato; **non su un PC Windows 10/11 fisico** |
+| Linux x64 | tar.gz portatile, oppure pacchetto sorgente | prova su runner Ubuntu ospitato; non su un PC Linux fisico |
+| Docker amd64 e arm64 | archivio caricato in locale, senza registro | caricato e provato in un contenitore; non su NAS reali |
+| Raspberry Pi 4 e 5 (64 bit) | Docker arm64, oppure pacchetto sorgente | **non provato su hardware fisico** |
+| macOS su Intel | pacchetto sorgente | **non ancora validato** su un Mac fisico |
+| Raspberry Pi OS a 32 bit, armv7, Pi 3 o precedenti | — | non supportati |
 
-Una serata completa con TV e telefoni reali non è ancora stata validata. Le segnalazioni di chi prova queste configurazioni sono benvenute. Non sono disponibili installer né immagini Docker.
+Un file è disponibile solo se compare nell'elenco allegato alla release. Una serata completa con TV e telefoni reali non è ancora stata validata: le segnalazioni di chi prova queste configurazioni sono benvenute. Importazioni grandi: fino a 20.000 soluzioni con 768 MiB di memoria al server; con meno di circa 700 MiB i file molto grandi non sono garantiti (il gioco li rifiuta prima di iniziare).
 
 ## Segnalazioni e suggerimenti
 

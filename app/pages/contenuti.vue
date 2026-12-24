@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { LockKeyhole, LogOut, MonitorSmartphone, TriangleAlert } from '@lucide/vue'
-import type { EditorContentView, EditorMutationResponse, EditorSessionResponse } from '#shared/content/editor'
+import type { EditorChangesResponse, EditorContentView, EditorMutationResponse, EditorSessionResponse, EditorViewDelta } from '#shared/content/editor'
+import { applyEditorDelta } from '#shared/content/editor-delta'
 import { editorApi, type EditorResult } from '../composables/contentEditor'
 
 const { t } = useI18n()
@@ -15,9 +16,10 @@ const { editorError, detail } = useEditorMessages()
  */
 useHead(() => ({ title: t('editor.title') + ' · ScattaFrase' }))
 
-type Tab = 'phrases' | 'wheels' | 'transfer' | 'backups'
+type Tab = 'phrases' | 'catalogs' | 'wheels' | 'transfer' | 'backups'
 const TABS: Array<{ value: Tab }> = [
   { value: 'phrases' },
+  { value: 'catalogs' },
   { value: 'wheels' },
   { value: 'transfer' },
   { value: 'backups' }
@@ -25,7 +27,8 @@ const TABS: Array<{ value: Tab }> = [
 
 const session = ref<EditorSessionResponse | null>(null)
 const sessionError = ref('')
-const content = ref<EditorContentView | null>(null)
+// Replaced whole on every change (never mutated in place): no deep proxies over thousands of records.
+const content = shallowRef<EditorContentView | null>(null)
 const loadError = ref('')
 const feedback = ref<{ tone: 'success' | 'error'; text: string } | null>(null)
 const tab = ref<Tab>('phrases')
@@ -54,6 +57,27 @@ async function loadContent(): Promise<void> {
   }
   if (result.code === 'EDITOR_LOCKED' || result.code === 'EDITOR_LOCAL_ONLY') await loadSession()
   else loadError.value = editorError(result)
+}
+
+/** Catches up from the version held: only the changes when the server can compute them, else the whole view. */
+async function refreshContent(): Promise<void> {
+  const held = content.value
+  if (!held) return loadContent()
+  const result = await editorApi<EditorChangesResponse>('POST', 'content/changes', { since: held.version })
+  if (!result.ok) return loadContent()
+  if ('content' in result.data) {
+    content.value = result.data.content
+    return
+  }
+  if (!applyChanges(result.data.delta)) await loadContent()
+}
+
+/** Applies the changes to the copy held; false when they belong to another version. */
+function applyChanges(delta: EditorViewDelta): boolean {
+  const held = content.value
+  const next = held ? applyEditorDelta(held, delta) : null
+  if (next) content.value = next
+  return next !== null
 }
 
 // Never inside a frame of another page, even when reached by client-side navigation (clickjacking).
@@ -92,19 +116,26 @@ async function logout(): Promise<void> {
   else await loadSession()
 }
 
-/** Runs a mutation: the response carries the fresh view; failures leave the current view and explain why. */
+/** Runs a mutation: the response carries the changes only; failures leave the current view and explain why. */
 async function run(operation: string, body: unknown, success: string): Promise<EditorResult<EditorMutationResponse>> {
   const result = await editorApi<EditorMutationResponse>('POST', operation, body)
   if (result.ok) {
-    content.value = result.data.content
+    // Changes computed from another version (another tab wrote in between): catch up first.
+    if (!applyChanges(result.data.delta)) await refreshContent()
     const warnings = result.data.warnings ?? []
     feedback.value = { tone: 'success', text: [success, ...warnings.map(detail)].join(' ') }
   } else {
     feedback.value = { tone: 'error', text: editorError(result) }
-    if (result.code === 'STALE_REVISION' || result.code === 'NOT_FOUND') await loadContent()
+    if (result.code === 'STALE_REVISION' || result.code === 'NOT_FOUND') await refreshContent()
     if (result.code === 'EDITOR_LOCKED' || result.code === 'EDITOR_LOCAL_ONLY') await loadSession()
   }
   return result
+}
+
+/** A chunked import is applied by the server on its own route: show the outcome and load the new content. */
+async function onImported(message: string): Promise<void> {
+  await refreshContent()
+  feedback.value = { tone: 'success', text: message }
 }
 
 function onTabKey(event: KeyboardEvent): void {
@@ -120,7 +151,7 @@ function onTabKey(event: KeyboardEvent): void {
 </script>
 
 <template>
-  <main id="main" class="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-5 p-4 sm:p-6">
+  <main id="main" class="mx-auto flex min-h-dvh w-full max-w-4xl flex-col gap-5 p-4 sm:p-6">
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <p class="text-xs font-medium uppercase tracking-widest text-sf-text-secondary">ScattaFrase</p>
@@ -183,7 +214,7 @@ function onTabKey(event: KeyboardEvent): void {
           <p v-for="item in content.issues" :key="item.file" class="break-all"><span class="font-mono">{{ item.file }}</span>: {{ detail(item.message) }}</p>
         </div>
 
-        <nav class="grid grid-cols-2 gap-1 rounded-[var(--sf-radius-md)] border border-sf-border bg-sf-surface-1 p-1 sm:grid-cols-4" role="tablist" :aria-label="$t('editor.sections')">
+        <nav class="grid grid-cols-2 gap-1 rounded-[var(--sf-radius-md)] border border-sf-border bg-sf-surface-1 p-1 sm:grid-cols-5" role="tablist" :aria-label="$t('editor.sections')">
           <button
             v-for="item in TABS"
             :id="`content-tab-${item.value}`"
@@ -205,8 +236,9 @@ function onTabKey(event: KeyboardEvent): void {
 
         <div :id="`content-panel-${tab}`" role="tabpanel" :aria-labelledby="`content-tab-${tab}`">
           <ContentPhrasesPanel v-if="tab === 'phrases'" :content="content" :run="run" />
+          <ContentCatalogsPanel v-else-if="tab === 'catalogs'" :content="content" :run="run" />
           <ContentWheelsPanel v-else-if="tab === 'wheels'" :content="content" :run="run" />
-          <ContentTransferPanel v-else-if="tab === 'transfer'" :content="content" :run="run" />
+          <ContentTransferPanel v-else-if="tab === 'transfer'" :content="content" :run="run" @done="onImported" />
           <ContentBackupsPanel v-else :content="content" :run="run" />
         </div>
       </template>

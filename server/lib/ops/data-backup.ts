@@ -3,6 +3,7 @@ import { closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readd
 import { basename, dirname, join } from 'node:path'
 import { z } from 'zod'
 import { CONTENT_SEGMENT_PATTERN } from '../../../shared/content/editor.ts'
+import { CLASSIFICATION_FILE, OVERRIDES_FILE } from '../content/classification.ts'
 import { EditorMetaSchema, EDITOR_META_FILE } from '../content/meta.ts'
 import { closeDatabase, openDatabase, type SqliteDatabase } from '../db/connection.ts'
 import { planMigrations, readAppliedMigrations, type Migration } from '../db/migrations.ts'
@@ -136,8 +137,11 @@ function newId(dir: string, now: number): string {
   return `${new Date(ms).toISOString().replace(/[-:.]/g, '')}-${randomBytes(3).toString('hex')}`
 }
 
+/** Editor sidecar files of the data directory that are content (never the import staging or the notices state). */
+const EDITOR_SIDECARS = [EDITOR_META_FILE, CLASSIFICATION_FILE, OVERRIDES_FILE]
+
 /** Archive paths a backup may hold; anything else in the managed folders is not ScattaFrase data. */
-const CONTENT_PATH = /^content\/(phrases\/[a-z0-9][a-z0-9_-]{0,63}\/[a-z0-9][a-z0-9_-]{0,63}\.json|(wheels|games|presets)\/[a-z0-9][a-z0-9_-]{0,63}\.json|\.editor\/meta\.json|backups\/content\/\d{8}T\d{9}Z-[0-9a-f]{6}\/[A-Za-z0-9_./-]+\.json)$/
+const CONTENT_PATH = /^content\/(phrases\/[a-z0-9][a-z0-9_-]{0,63}\/[a-z0-9][a-z0-9_-]{0,63}\.json|(wheels|games|presets)\/[a-z0-9][a-z0-9_-]{0,63}\.json|\.editor\/(?:meta|classification|overrides)\.json|backups\/content\/\d{8}T\d{9}Z-[0-9a-f]{6}\/[A-Za-z0-9_./-]+\.json)$/
 
 /** Managed content paths (relative to the data directory), in a stable order. */
 export function managedContentPaths(dataDir: string): string[] {
@@ -152,7 +156,8 @@ export function managedContentPaths(dataDir: string): string[] {
   for (const kind of ['wheels', 'games', 'presets']) {
     for (const file of entries(join(dataDir, kind))) if (file.isFile() && json(file.name)) out.push(`${kind}/${file.name}`)
   }
-  if (existsSync(join(dataDir, EDITOR_META_FILE)) && lstatSync(join(dataDir, EDITOR_META_FILE)).isFile()) out.push(EDITOR_META_FILE)
+  // Editor sidecars: metadata, classification of personal records and disabled catalogs, customizations of official records.
+  for (const sidecar of EDITOR_SIDECARS) if (existsSync(join(dataDir, sidecar)) && lstatSync(join(dataDir, sidecar)).isFile()) out.push(sidecar)
   const contentBackups = join(dataDir, 'backups', 'content')
   for (const backup of entries(contentBackups)) {
     if (!backup.isDirectory() || !/^\d{8}T\d{9}Z-[0-9a-f]{6}$/.test(backup.name)) continue
@@ -168,9 +173,15 @@ export function managedContentPaths(dataDir: string): string[] {
   return out.filter((path) => CONTENT_PATH.test(`content/${path}`)).sort()
 }
 
-/** Folders a restore replaces as a whole (the editor metadata file is replaced alone). */
+/** Folders a restore replaces as a whole (the editor sidecar files are replaced one by one). */
 const MANAGED_FOLDERS = ['phrases', 'wheels', 'games', 'presets', 'backups/content']
-const MANAGED_ITEMS = [...MANAGED_FOLDERS, EDITOR_META_FILE]
+const MANAGED_ITEMS = [...MANAGED_FOLDERS, ...EDITOR_SIDECARS]
+/**
+ * Sidecars that backups made by earlier versions do not hold (content classification, official customizations):
+ * a restore replaces them only when the archive has them, otherwise the current ones stay (disabled catalogs and
+ * personal audiences are never reset by an older backup).
+ */
+const OPTIONAL_SIDECARS: readonly string[] = [CLASSIFICATION_FILE, OVERRIDES_FILE]
 
 /** Temporary file of an interrupted content editor write (removed by the next server start). */
 const EDITOR_TEMP = /^\..+\.[0-9a-f]{16}\.tmp$/
@@ -527,7 +538,7 @@ function checkDatabaseBytes(bytes: Buffer, workDir: string, migrations: Migratio
   }
 }
 
-export type RestoreResult = { restored: DataBackupManifest; preRestoreBackup: CreatedBackup | null; /** Leftovers of earlier interrupted restores that were removed (names only). */ cleaned: string[]; /** Leftovers deliberately kept because the safety copy of the interrupted restore is not verifiable. */ keptLeftovers: string[] }
+export type RestoreResult = { restored: DataBackupManifest; preRestoreBackup: CreatedBackup | null; /** Leftovers of earlier interrupted restores that were removed (names only). */ cleaned: string[]; /** Leftovers deliberately kept because the safety copy of the interrupted restore is not verifiable. */ keptLeftovers: string[]; /** Current sidecars kept because the backup (made by an earlier version) does not hold them. */ keptCurrent: string[] }
 
 const TAG = '[0-9a-f]{12}'
 const SCRATCH_DIRS = new RegExp(`^\\.restore-(staging|previous)-${TAG}$`)
@@ -653,6 +664,8 @@ function restoreLocked(options: Parameters<typeof restoreDataBackup>[0]): Restor
   rmSync(marker, { force: true })
   writeDurable(marker, `${JSON.stringify({ tag, archive: basename(options.archivePath), preRestoreBackup: preRestoreBackup ? basename(preRestoreBackup.archive) : null })}\n`)
   fsyncDir(options.dataDir)
+  const keptCurrent = OPTIONAL_SIDECARS.filter((item) => !existsSync(join(staging, item)) && existsSync(join(options.dataDir, item)))
+  const swapped = MANAGED_ITEMS.filter((item) => !keptCurrent.includes(item))
   const moved: Array<{ from: string; to: string }> = []
   const move = (from: string, to: string) => {
     mkdirSync(dirname(to), { recursive: true })
@@ -661,9 +674,9 @@ function restoreLocked(options: Parameters<typeof restoreDataBackup>[0]): Restor
   }
   try {
     mkdirSync(previous, { recursive: true, mode: 0o700 })
-    for (const item of MANAGED_ITEMS) if (existsSync(join(options.dataDir, item))) move(join(options.dataDir, item), join(previous, item))
+    for (const item of swapped) if (existsSync(join(options.dataDir, item))) move(join(options.dataDir, item), join(previous, item))
     for (const suffix of ['', '-wal', '-shm']) if (existsSync(`${options.databasePath}${suffix}`)) move(`${options.databasePath}${suffix}`, `${previousDb}${suffix}`)
-    for (const item of MANAGED_ITEMS) if (existsSync(join(staging, item))) move(join(staging, item), join(options.dataDir, item))
+    for (const item of swapped) if (existsSync(join(staging, item))) move(join(staging, item), join(options.dataDir, item))
     if (verified.database) move(stagedDb, options.databasePath)
     fsyncDir(options.dataDir)
     fsyncDir(dbDir)
@@ -716,5 +729,5 @@ function restoreLocked(options: Parameters<typeof restoreDataBackup>[0]): Restor
       log(`Pulizia ripristino: ${name} non rimosso (${error instanceof Error ? error.message : String(error)}).`)
     }
   }
-  return { restored: verified.manifest, preRestoreBackup, cleaned, keptLeftovers }
+  return { restored: verified.manifest, preRestoreBackup, cleaned, keptLeftovers, keptCurrent }
 }

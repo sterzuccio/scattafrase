@@ -80,6 +80,7 @@ onMounted(() => {
   <main id="main" class="board-stage" :class="{ embedded: sessionCode }">
     <GameLocale class="fixed right-2 top-2 z-20 rounded-lg bg-sf-surface-1 px-2 opacity-70 hover:opacity-100 focus-within:opacity-100" />
     <BoardSound v-if="code && !connection.errorCode.value" ref="sound" />
+    <h1 v-if="!sessionCode && code && !connection.errorCode.value && (connection.final.value || (snapshot && snapshot.status !== 'lobby'))" class="sr-only">{{ $t('board') }}</h1>
     <section v-if="!code || connection.errorCode.value" class="mx-auto flex w-full max-w-xl flex-col gap-6 p-6" aria-labelledby="board-open-title">
       <h1 id="board-open-title" class="sf-display text-4xl">{{ $t('board') }}</h1>
       <p v-if="connection.errorCode.value" class="text-sf-danger" role="alert">{{ lobbyErrorMessage(connection.errorCode.value) }}</p>

@@ -15,7 +15,21 @@ Lancez les commandes depuis le dossier de l’application installée. Utilisez `
 
 Le contrôle vérifie la version, le schéma et la base. À l’arrêt, il lance un serveur temporaire sur `127.0.0.1`, le teste et l’arrête. **Cela peut migrer la base.** Lors d’un retour arrière, lancez le contrôle depuis l’ancien dossier. L’arrêt normal intègre le journal WAL à SQLite et libère le verrou. `SCATTAFRASE_LOG_LEVEL` règle les journaux du terminal et de systemd.
 
-Un seul serveur par dossier de données. Le démarrage reprend normalement `.server.lock` après un incident. Avant de retirer un verrou persistant, vérifiez l’absence de serveur, d’installation, de migration et de restauration en cours. Si la récupération a été interrompue, faites les mêmes contrôles puis lancez `rmdir .server.lock.reclaim` dans le dossier de données. Si ce dossier n’est pas vide, arrêtez et examinez-le.
+Un seul serveur par dossier de données. Le serveur en marche garde aussi `.server.sock` ouvert, et le système ne le ferme qu’à la fin du processus : un serveur lent, suspendu ou occupé n’est jamais remplacé, tandis qu’après un incident le démarrage suivant reprend le verrou aussitôt. Les dossiers de données sur un système de fichiers réseau (NFS, SMB) ne sont pas pris en charge ; un verrou venant d’un autre ordinateur ou d’un ancien format attend une vérification manuelle. Le démarrage reprend normalement `.server.lock` après un incident. Avant de retirer un verrou persistant, vérifiez l’absence de serveur, d’installation, de migration et de restauration en cours. Si la récupération a été interrompue, faites les mêmes contrôles puis lancez `rmdir .server.lock.reclaim` dans le dossier de données. Si ce dossier n’est pas vide, arrêtez et examinez-le.
+
+**Quand le verrou reste actif et doit être retiré à la main.** ScattaFrase ne remplace un verrou que s'il peut prouver que le serveur précédent est arrêté ; dans le doute, il refuse de démarrer. Ni le temps écoulé, ni l'heure inscrite dans le verrou, ni un redémarrage invérifiable ne suffisent. Le refus peut donc persister alors qu'aucun serveur ne tourne, en particulier :
+
+- après un arrêt brutal d'une version 2.0.x, si la nouvelle version est lancée sans redémarrer l'ordinateur ;
+- après un redémarrage, si le dossier de données se trouve sur un dossier partagé ou monté depuis une autre machine ou une machine virtuelle (par exemple un dossier du Mac monté dans Docker Desktop) ;
+- si le numéro de processus inscrit dans le verrou a été réattribué à un autre programme Node.js en cours d'exécution.
+
+Avant de retirer `.server.lock` à la main :
+
+1. Vérifier qu'aucun serveur ScattaFrase n'utilise le dossier, **sur chaque ordinateur, conteneur ou machine virtuelle qui le voit** : `node bootstrap/scripts/desktop-cli.mjs status --data-dir <dossier>`, `systemctl status scattafrase`, `docker ps`, application de bureau fermée. Sous Linux et macOS, serveur arrêté, `lsof <dossier>/.server.sock` ne doit afficher aucun processus.
+2. Vérifier qu'aucune installation, mise à jour, migration ou restauration n'est en cours.
+3. Seulement alors retirer `.server.lock` (et `.server.sock`, s'il existe) du dossier de données et redémarrer.
+
+Les dossiers de données sur des systèmes de fichiers réseau (NFS, SMB, AFP) ne sont pas pris en charge : sous Linux, le verrou n'y est jamais récupéré automatiquement ; sous macOS et Windows, le verrou ne protège que contre les démarrages sur le même ordinateur, il ne faut donc jamais utiliser le même dossier réseau depuis deux ordinateurs.
 
 ## 2. Sauvegarde complète
 
@@ -50,6 +64,12 @@ La restauration déplace les fichiers par étapes. Si `annullato (rolled back): 
 ## 4. Mise à jour
 
 Sauvegardez puis copiez l’archive et l’empreinte hors du serveur. Arrêtez le jeu. Extrayez la nouvelle version à côté de l’ancienne. Suivez [Installation](INSTALL.md) avec **le même dossier de données**. Copiez également la sauvegarde `pre-migration` sur un support externe. Démarrez la nouvelle version, lancez `npm run check` et régénérez l’unité de service éventuelle.
+
+### De 2.0.0-rc.2 à 2.3.0-rc.1
+
+Faites d'abord une sauvegarde complète et copiez-la, avec son fichier `.sha256`, hors de l'ordinateur. Le schéma de la base reste à 12 : la mise à jour n'applique aucune migration et ne crée donc pas de sauvegarde `pre-migration`. Les catalogues officiels, Classique (5 800 phrases), Junior (1 500 phrases italiennes) et Famille (1 301 phrases italiennes adaptées), apparaissent au premier démarrage sans modifier vos phrases, modifications, exclusions, historique ou préférences ; si vous n'en voulez pas, désactivez-les dans Contenu → Catalogues. Pour revenir en arrière, relancez le dossier de la version précédente sur les mêmes données (le schéma est le même) ou restaurez la sauvegarde faite avant la mise à jour. Avec les paquets pour ordinateur et avec Docker, mettre à jour revient à remplacer le paquet ou l'image : voir [DOWNLOADS.md](DOWNLOADS.md).
+
+**Gros imports et mémoire.** Un import jusqu'à 20 000 solutions est qualifié avec 768 MiB de mémoire disponibles pour le serveur. Avec moins d'environ 700 MiB, l'import de fichiers très volumineux n'est pas garanti : le jeu le refuse avant de commencer et ne modifie aucune donnée.
 
 ### De 2.0.0-rc.1 à 2.0.0-rc.2
 
@@ -96,3 +116,7 @@ Arrêtez le serveur et déplacez tout le dossier avec `config.env` et `backups/`
 ## Mise à jour avec un catalogue personnel
 
 Sauvegardez et exportez votre catalogue avant toute mise à jour. Importez séparément les fichiers par niveau depuis `examples/phrases/it`. Vérifiez les conflits et conservez les fiches existantes pour préserver vos modifications. Un fichier d’import peut peser 4 Mo au maximum (le catalogue complet, environ 2,6 Mo, convient) ; au-delà il est refusé avec HTTP 413 `IMPORT_TOO_LARGE`. Après cinq mots de passe erronés, l’éditeur autorise une tentative toutes les 30 secondes par adresse et indique l’attente réelle (`Retry-After`).
+
+### Passage à la 2.1 : catalogues officiels
+
+Au premier démarrage de la 2.1, les cinq catalogues Classique officiels (italien, anglais, espagnol, français, allemand) sont activés même si le dossier de données contient déjà vos propres phrases, écrites à la main ou avec l'éditeur. La mise à jour ne modifie et ne supprime rien : phrases personnelles, modifications, phrases désactivées ou supprimées, identifiants, historique des parties et préférences restent inchangés, et un second démarrage donne le même résultat. Vos phrases non classées restent dans le public Classique. Junior et Famille ne sont utilisés que si vous les choisissez explicitement dans la configuration de la partie. Si vous ne voulez pas d'un catalogue officiel, désactivez-le dans Contenu → Catalogues : il reste désactivé lors des mises à jour suivantes.

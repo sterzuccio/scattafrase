@@ -1,5 +1,4 @@
-import { normalizeSpecial } from '../../../shared/game/languages.ts'
-import { letterBase } from '../../../shared/game/phrase.ts'
+import { canonicalAnswer } from '../../../shared/game/phrase.ts'
 import { AutoConfigSchema, type AutoConfig } from '../../../shared/game/intents.ts'
 import { hiddenLetterIndexes } from '../../../shared/game/phrase.ts'
 import { pauseAllowed } from '../../../shared/game/pause.ts'
@@ -15,9 +14,8 @@ type Services = Pick<LobbyRuntime, 'service' | 'game' | 'controls' | 'player' | 
 type Row = { config_json: string; stage: string | null; due_ms: number | null; saved_at_ms: number | null }
 type Step = { key: string; delay: number }
 
-export function canonicalAnswer(value: string, language = 'it') {
-  return Array.from(normalizeSpecial(value.normalize('NFC'), language), c => letterBase(c, language)).join('').replace(/[^\p{L}\p{N}]/gu, '')
-}
+// Kept for existing importers: the pure implementation lives in shared/game/phrase.ts.
+export { canonicalAnswer }
 
 // Steps identify a phase, not a revision. Presence, saves and wrong buzzes
 // must not reset a competitive window. The existing engines own live clocks.

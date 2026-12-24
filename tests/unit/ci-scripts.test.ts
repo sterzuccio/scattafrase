@@ -322,7 +322,14 @@ describe('ci.yml, release.yml and the scripts agree', () => {
     expect(jobBlock(release, 'guard')).toContain('refs/heads/main')
     expect(jobBlock(release, 'build')).toContain('needs: guard')
     expect(jobBlock(release, 'build')).not.toMatch(/\n {4}if:/)
-    expect(jobBlock(release, 'release')).toContain('needs: build')
+    expect(jobBlock(release, 'release')).toContain('needs: [build, macos, build-windows, test-windows, linux, docker-arm64, docker-amd64]')
+    expect(jobBlock(release, 'release')).toContain("if: ${{ !cancelled() && needs.build.result == 'success' }}")
+    // every optional asset job is gated by the guard and by its own boolean input, and none can create a tag or a release
+    for (const job of ['macos', 'build-windows', 'linux', 'docker-arm64', 'docker-amd64']) {
+      expect(jobBlock(release, job)).toContain('needs: guard')
+      expect(jobBlock(release, job)).toMatch(/if: \$\{\{ inputs\.include-/)
+      expect(jobBlock(release, job)).not.toMatch(/contents: write|attestations: write|gh release|gh api/)
+    }
     expect(jobBlock(release, 'release')).toContain('environment: release')
   })
   describe('release workflow security', () => {
@@ -354,7 +361,7 @@ describe('ci.yml, release.yml and the scripts agree', () => {
 
     it('never checks out or runs anything chosen by an input: only the commit of the event', () => {
       const checkoutRefs = [...release.matchAll(/uses: actions\/checkout@[^\n]*\n\s+with:\n((?:\s+[a-z-]+:[^\n]*\n)+)/g)].map((m) => m[1])
-      expect(checkoutRefs.length).toBe(2)
+      expect(checkoutRefs.length).toBe(8) // build, release, five asset jobs and the Windows native test
       for (const block of checkoutRefs) {
         expect(block).toContain('ref: ${{ github.sha }}')
         expect(block).toContain('persist-credentials: false')

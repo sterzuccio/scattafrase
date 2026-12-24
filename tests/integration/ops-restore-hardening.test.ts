@@ -176,12 +176,12 @@ describe('restore leftovers (C-002)', () => {
   it('removes nothing while the restore is not completing (refused archive, marker present)', () => {
     const { dataDir, archive } = oldBackupThenNew()
     expect(killedRestore(dataDir, archive, 3).signal).toBe('SIGKILL')
-    const before = readdirSync(dataDir).filter((name) => name !== '.server.lock').sort()
+    const before = readdirSync(dataDir).filter((name) => name !== '.server.lock' && name !== '.server.sock').sort()
     const bad = join(dataDir, 'bad.tar.gz')
     writeFileSync(bad, 'garbage')
     writeFileSync(`${bad}.sha256`, `${'0'.repeat(64)}  bad.tar.gz\n`)
     expect(() => restore(dataDir, bad)).toThrow(DataBackupError)
-    expect(readdirSync(dataDir).filter((name) => name !== '.server.lock').sort()).toEqual([...before, 'bad.tar.gz', 'bad.tar.gz.sha256'].sort())
+    expect(readdirSync(dataDir).filter((name) => name !== '.server.lock' && name !== '.server.sock').sort()).toEqual([...before, 'bad.tar.gz', 'bad.tar.gz.sha256'].sort())
     expect(existsSync(join(dataDir, RESTORE_MARKER_FILE))).toBe(true)
   })
 

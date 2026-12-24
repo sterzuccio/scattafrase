@@ -44,6 +44,50 @@ export const assetNames = (version) => ({
   sbom: `scattafrase-${version}.cdx.json`
 })
 
+/**
+ * Optional asset groups of a release. The source package, SHA256SUMS and the SBOM are always present; every other
+ * file belongs to exactly one group and is attached only when its group was requested AND qualified. The list is
+ * explicit: any file that is not named here is refused (releases 2.0.0-rc.1 and 2.0.0-rc.2 have no groups).
+ */
+export const ASSET_GROUPS = ['macos', 'windows', 'linux', 'docker-arm64', 'docker-amd64']
+
+export const groupAssetNames = (version) => {
+  validateVersion(version)
+  const base = `scattafrase-${version}`
+  return {
+    macos: [`${base}-macos-arm64.dmg`, `${base}-macos-arm64.zip`],
+    windows: [`${base}-windows-x64.zip`],
+    linux: [`${base}-linux-x64.tar.gz`],
+    'docker-arm64': [`${base}-docker-arm64.tar.gz`],
+    'docker-amd64': [`${base}-docker-amd64.tar.gz`]
+  }
+}
+
+/** Parses a comma separated group list ("macos,linux"); unknown or repeated names fail; the result is in canonical order. */
+export function parseGroups(text) {
+  const names = String(text ?? '').split(',').map((item) => item.trim()).filter(Boolean)
+  for (const name of names) if (!ASSET_GROUPS.includes(name)) throw new ReleaseCheckError(`Unknown asset group: ${name}.`)
+  if (new Set(names).size !== names.length) throw new ReleaseCheckError('An asset group is listed twice.')
+  return ASSET_GROUPS.filter((name) => names.includes(name))
+}
+
+/** Every file of a release for the given groups (source package, SHA256SUMS and SBOM always included). */
+export function expectedAssets(version, groups = []) {
+  const table = groupAssetNames(version)
+  return [...Object.values(assetNames(version)), ...parseGroups(groups.join(',')).flatMap((group) => table[group])]
+}
+
+/**
+ * Which requested groups go into the release: only those whose jobs all succeeded. `results` maps a group to the
+ * combined result of its jobs ("success", "failure", "skipped", "cancelled"). Anything else is left out and reported.
+ */
+export function resolveGroups(requested, results) {
+  const wanted = parseGroups(requested.join(','))
+  const included = wanted.filter((group) => results[group] === 'success')
+  const dropped = wanted.filter((group) => !included.includes(group)).map((group) => ({ group, result: results[group] ?? 'missing' }))
+  return { included, dropped }
+}
+
 export const sha256 = (data) => createHash('sha256').update(data).digest('hex')
 
 /** Fails when the tag already exists locally or on the remote. */
@@ -103,19 +147,52 @@ export function verifyChecksums(sumsText, files) {
   for (const name of sums.keys()) if (!(name in files)) throw new ReleaseCheckError(`SHA256SUMS lists an unexpected file: ${name}.`)
 }
 
-/** Release asset names must match the version and prerelease/stable naming exactly. */
-export function checkAssetNames(version, names) {
-  const expected = Object.values(assetNames(version)).sort()
+/** Release asset names must match the version, the requested groups and the prerelease/stable naming exactly. */
+export function checkAssetNames(version, names, groups = []) {
+  const expected = expectedAssets(version, groups).sort()
   const actual = [...names].sort()
   if (expected.length !== actual.length || expected.some((name, index) => name !== actual[index])) {
     throw new ReleaseCheckError(`Release assets must be exactly: ${expected.join(', ')}.`)
   }
 }
 
-/** Fills {{version}}, {{tag}}, {{sha}}, {{archive}}, {{sbom}}, {{kind}} placeholders; unknown placeholders fail. */
-export function renderNotes(template, { version, sha }) {
+const GROUP_INFO = {
+  source: { en: 'Source package: any system with Node.js 24 LTS (Windows, macOS, Linux, Raspberry Pi)', it: 'Pacchetto sorgente: qualsiasi sistema con Node.js 24 LTS (Windows, macOS, Linux, Raspberry Pi)' },
+  macos: { en: 'macOS Apple Silicon app (DMG or ZIP): no Node.js needed, not signed or notarized', it: 'App per macOS Apple Silicon (DMG o ZIP): senza Node.js, non firmata né notarizzata' },
+  windows: { en: 'Windows x64 portable ZIP: no Node.js needed, not signed', it: 'ZIP portatile per Windows x64: senza Node.js, non firmato' },
+  linux: { en: 'Linux x64 portable tar.gz: no Node.js needed', it: 'tar.gz portatile per Linux x64: senza Node.js' },
+  'docker-arm64': { en: 'Docker image archive for arm64 (Raspberry Pi 4/5 64-bit, ARM NAS, Apple Silicon): loaded locally, no registry', it: 'Archivio immagine Docker arm64 (Raspberry Pi 4/5 a 64 bit, NAS ARM, Apple Silicon): si carica in locale, senza registro' },
+  'docker-amd64': { en: 'Docker image archive for amd64 (PC, mini PC, NAS x86-64): loaded locally, no registry', it: 'Archivio immagine Docker amd64 (PC, mini PC, NAS x86-64): si carica in locale, senza registro' }
+}
+
+/** Markdown for the notes: the attached files, the bilingual "which download" table and the exclusion statement. */
+export function describeAssets(version, groups = []) {
+  const selected = parseGroups(groups.join(','))
+  const table = groupAssetNames(version)
   const names = assetNames(version)
-  const values = { version, tag: tagName(version), sha, archive: names.archive, sbom: names.sbom, kind: isPrerelease(version) ? 'pre-release (release candidate)' : 'stable release' }
+  const assets = [
+    `- \`${names.archive}\` (source package / pacchetto sorgente)`,
+    ...selected.flatMap((group) => table[group].map((file) => `- \`${file}\``)),
+    `- \`${names.sums}\` (SHA-256 of every file above / SHA-256 di ogni file)`,
+    `- \`${names.sbom}\` (CycloneDX SBOM)`
+  ].join('\n')
+  const rows = ['source', ...selected].map((group) => `| ${GROUP_INFO[group].en} | ${GROUP_INFO[group].it} |`)
+  const choose = `| Choose / Scegli | |\n|---|---|\n${rows.join('\n')}`
+  const excludedGroups = ASSET_GROUPS.filter((group) => !selected.includes(group))
+  const excluded = excludedGroups.length
+    ? `**Not attached to this release / Non allegati a questa release:** ${excludedGroups.map((group) => group).join(', ')}. ${excludedGroups.length === ASSET_GROUPS.length ? 'Only the source package is available. / È disponibile solo il pacchetto sorgente.' : 'They were not requested or did not pass qualification; use the source package or another download. / Non sono stati richiesti o non hanno superato la qualificazione: usa il pacchetto sorgente o un altro download.'}`
+    : ''
+  return { assets, choose, excluded }
+}
+
+/** Fills {{version}}, {{tag}}, {{sha}}, {{archive}}, {{sbom}}, {{sums}}, {{kind}}, {{assets}}, {{choose}}, {{excluded}}; unknown placeholders fail. */
+export function renderNotes(template, { version, sha, groups = [] }) {
+  const names = assetNames(version)
+  const described = describeAssets(version, groups)
+  const values = {
+    version, tag: tagName(version), sha, archive: names.archive, sbom: names.sbom, sums: names.sums, kind: isPrerelease(version) ? 'pre-release (release candidate)' : 'stable release',
+    assets: described.assets, choose: described.choose, excluded: described.excluded
+  }
   return template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (!(key in values)) throw new ReleaseCheckError(`Unknown placeholder in the release notes template: ${key}`)
     return values[key]
