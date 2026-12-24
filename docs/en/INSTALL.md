@@ -4,7 +4,7 @@
 
 [Overview](README.md) · [Playing](USER_GUIDE.md) · [Operations](OPERATIONS.md)
 
-> Prefer not to install Node.js? The desktop packages and the Docker images need no Node.js: see [DOWNLOADS.md](DOWNLOADS.md).
+> Prefer not to install Node.js? The desktop packages and the Docker images need no Node.js: see [DOWNLOADS.md](DOWNLOADS.md) and, for Docker, [DOCKER.md](DOCKER.md) (the image downloads from the registry without an account).
 
 ## 1. Requirements
 

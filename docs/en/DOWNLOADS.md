@@ -13,8 +13,8 @@ The TV and the phones only use a browser: the choice is about the computer that 
 | A Mac with an Apple chip (M1 or later), macOS 14 or later | [`scattafrase-2.3.0-rc.1-macos-arm64.dmg`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-macos-arm64.dmg) (or `.zip`) | No |
 | A 64-bit Windows PC | [`scattafrase-2.3.0-rc.1-windows-x64.zip`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-windows-x64.zip) | No |
 | A 64-bit Linux PC | [`scattafrase-2.3.0-rc.1-linux-x64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-linux-x64.tar.gz) | No |
-| A NAS, mini PC or computer with Docker (Intel/AMD) | [`scattafrase-2.3.0-rc.1-docker-amd64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-amd64.tar.gz) | No (Docker needed) |
-| A 64-bit Raspberry Pi 4/5, an ARM NAS or a Mac with Docker | [`scattafrase-2.3.0-rc.1-docker-arm64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-arm64.tar.gz) | No (Docker needed) |
+| A NAS, mini PC, 64-bit Raspberry Pi 4/5 or computer with Docker | no file: Docker downloads the image `ghcr.io/sterzuccio/scattafrase:2.3.0-rc.1` (see [Docker](#docker)) | No (Docker needed) |
+| A machine with Docker but no Internet | [`scattafrase-2.3.0-rc.1-docker-amd64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-amd64.tar.gz) (Intel/AMD) or [`scattafrase-2.3.0-rc.1-docker-arm64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-arm64.tar.gz) (ARM) | No (Docker needed) |
 | Comfort with the terminal, or a system not listed above | [`scattafrase-2.3.0-rc.1.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1.tar.gz) (source package) | Yes, Node.js 24 LTS |
 
 Each release page lists the files that are **really attached**: a file that is not in the list is not available for that release. GitHub's automatic "Source code" downloads are not official packages.
@@ -35,7 +35,7 @@ Put the file and the `SHA256SUMS` of the same release in one folder.
 - macOS: `shasum -a 256 --check --ignore-missing SHA256SUMS`
 - Windows PowerShell: `Get-FileHash .\scattafrase-2.3.0-rc.1-windows-x64.zip -Algorithm SHA256` and compare it with the matching line of `SHA256SUMS`.
 
-**If the hash does not match, do not open the file.** Where the repository supports it, each file also has a provenance attestation: `gh attestation verify <file> --repo sterzuccio/scattafrase`.
+**If the hash does not match, do not open the file.** The release's `scattafrase-*` files also have a provenance attestation (the `SHA256SUMS` file does not): `gh attestation verify <file> --repo sterzuccio/scattafrase`.
 
 ## macOS (Apple Silicon)
 
@@ -63,32 +63,26 @@ Your data is in `%LOCALAPPDATA%\ScattaFrase Desktop`. To update, replace the pro
 
 Your data is in `~/.local/share/scattafrase-desktop` (or `$XDG_DATA_HOME/scattafrase-desktop`).
 
-## Docker (no registry)
+## Docker
 
-The images are **not on any registry**: you load them from a file. You need Docker Engine or Docker Desktop with Compose v2 and a 64-bit system (Raspberry Pi: 64-bit Raspberry Pi OS; 32-bit is not supported). Choose the archive for the machine's architecture: the other one cannot run.
-
-```sh
-sha256sum --check --ignore-missing SHA256SUMS
-docker load -i scattafrase-2.3.0-rc.1-docker-amd64.tar.gz     # or ...-docker-arm64.tar.gz
-docker image ls scattafrase                                  # scattafrase:2.3.0-rc.1 must appear
-```
-
-Then download the repository's [`docker/`](https://github.com/sterzuccio/scattafrase/tree/main/docker) folder (you need `compose.yaml` and `.env.example`) and start:
+**From the registry (recommended).** The image `ghcr.io/sterzuccio/scattafrase:2.3.0-rc.1` is on GitHub Container Registry: it downloads without an account or login, and Docker picks the amd64 or arm64 version by itself. You need Docker Engine or Docker Desktop with Compose v2 and a 64-bit system (Raspberry Pi: a 64-bit system; 32-bit is not supported). In an empty folder, with the local network address of the computer instead of `192.168.1.20`:
 
 ```sh
-cp docker/.env.example docker/.env
-# edit docker/.env: SCATTAFRASE_PUBLIC_URL=http://<LAN-IP-of-the-computer>:8080
-docker compose -f docker/compose.yaml --env-file docker/.env up -d
+curl -fsSL -o compose.yaml https://raw.githubusercontent.com/sterzuccio/scattafrase/main/docker/compose.ghcr.yaml
+echo "SCATTAFRASE_PUBLIC_URL=http://192.168.1.20:8080" > .env
+docker compose up -d
 ```
 
-- `SCATTAFRASE_PUBLIC_URL` is mandatory: it is the address shown in the links and the QR (for example `http://192.168.1.20:8080`).
+Commands for Windows PowerShell, NAS, Raspberry Pi, updates, backups and troubleshooting: [Docker guide](DOCKER.md).
+
+**Without Internet (archive).** For an offline machine, download the archive for its architecture (see the table above) and load it with `docker load`; then start with `docker/compose.yaml`, which never downloads anything. The steps are in the [Docker guide](DOCKER.md#14-offline-install-without-a-registry).
+
+- `SCATTAFRASE_PUBLIC_URL` is required: it is the address shown in links and the QR code (for example `http://192.168.1.20:8080`).
 - Open the Board at `…/board`, the Host at `…/host`, players at `…/join`.
-- The **Content** editor stays closed until you set `SCATTAFRASE_EDITOR_PASSWORD` (at least 10 characters).
-- Data lives in a named Docker volume (`scattafrase-data`). Do not use network folders (NFS, SMB) for the data.
-- Stop without losing data: `docker compose -f docker/compose.yaml stop`. The `down -v` command **also deletes the data**: make a backup first.
+- The **Contents** editor stays closed until you set `SCATTAFRASE_EDITOR_PASSWORD` (at least 10 characters).
+- Data lives in a named Docker volume (the same for registry and archive). Do not use network folders (NFS, SMB) for the data.
+- Stop without losing data: `docker compose stop`. The command `docker compose down -v` **also deletes the data**: you do not need it to update.
 - Never expose the port to the Internet.
-
-Full guide (backup, restore, Raspberry Pi, NAS; in Italian): [DOCKER.md](../DOCKER.md).
 
 ## Updating and backups
 

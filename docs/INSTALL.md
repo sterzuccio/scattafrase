@@ -8,7 +8,7 @@ Versione: **2.3.0-rc.1**. Per usare il gioco una volta installato: [`USER_GUIDE.
 
 Le operazioni quotidiane (avvio e arresto, backup, ripristino, aggiornamento, rollback, avvio automatico, Board a schermo intero) sono in [`OPERATIONS.md`](OPERATIONS.md).
 
-> Non vuoi installare Node.js? I pacchetti per computer e le immagini Docker non lo richiedono: vedi [DOWNLOADS.md](DOWNLOADS.md).
+> Non vuoi installare Node.js? I pacchetti per computer e le immagini Docker non lo richiedono: vedi [DOWNLOADS.md](DOWNLOADS.md) e, per Docker, [DOCKER.md](DOCKER.md) (l'immagine si scarica dal registro senza account).
 
 ## 1. Cosa serve
 

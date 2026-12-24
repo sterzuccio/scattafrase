@@ -4,7 +4,7 @@
 
 [Überblick](README.md) · [Spielanleitung](USER_GUIDE.md) · [Betrieb](OPERATIONS.md)
 
-> Lieber ohne Node.js? Die Desktop-Pakete und die Docker-Images brauchen es nicht: siehe [DOWNLOADS.md](DOWNLOADS.md).
+> Lieber ohne Node.js? Die Desktop-Pakete und die Docker-Images brauchen es nicht: siehe [DOWNLOADS.md](DOWNLOADS.md) und für Docker [DOCKER.md](DOCKER.md) (das Image lädt ohne Konto aus der Registry).
 
 ## 1. Voraussetzungen
 

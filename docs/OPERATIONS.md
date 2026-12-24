@@ -2,7 +2,7 @@
 
 **Italiano** · [English](en/OPERATIONS.md) · [Français](fr/OPERATIONS.md) · [Español](es/OPERATIONS.md) · [Deutsch](de/OPERATIONS.md)
 
-Operazioni su un'installazione da pacchetto di release (vedi [`INSTALL.md`](INSTALL.md)). Tutti i comandi si danno dalla cartella dell'applicazione, per esempio `~/scattafrase/scattafrase-2.3.0-rc.1`. Per l'uso del gioco (partite, modalità, Contenuti) vedi [`USER_GUIDE.md`](USER_GUIDE.md).
+Operazioni su un'installazione da pacchetto di release (vedi [`INSTALL.md`](INSTALL.md)). Tutti i comandi si danno dalla cartella dell'applicazione, per esempio `~/scattafrase/scattafrase-2.3.0-rc.1`. Per l'uso del gioco (partite, modalità, Contenuti) vedi [`USER_GUIDE.md`](USER_GUIDE.md). Con Docker avvio, backup, ripristino, aggiornamento e rollback si fanno con i comandi di [`DOCKER.md`](DOCKER.md); formato e regole dei backup sono quelli descritti qui.
 
 Se la directory dati non è quella predefinita, aggiungere `--data-dir <percorso>` a ogni comando (con `npm run`, dopo `--`: `npm run backup -- --data-dir <percorso>`), oppure impostare `SCATTAFRASE_DATA_DIR`.
 

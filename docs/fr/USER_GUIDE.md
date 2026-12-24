@@ -13,7 +13,7 @@ Choisissez la ligne qui correspond à l’ordinateur qui fera office de serveur.
 - **Mac à puce Apple** : ouvrez le fichier `.dmg`, glissez ScattaFrase dans Applications puis ouvrez-le. Si macOS dit qu’il ne peut pas vérifier le développeur, ouvrez *Réglages Système → Confidentialité et sécurité* et appuyez sur **Ouvrir quand même**. Autorisez les connexions entrantes quand on vous le demande, sinon les téléphones ne peuvent pas entrer.
 - **Windows 64 bits** : extrayez le dossier ZIP et ouvrez `ScattaFrase.exe`. Si « Windows a protégé votre PC » apparaît, appuyez sur *Informations complémentaires → Exécuter quand même*. Dans la fenêtre du pare-feu, autorisez l’accès au réseau privé.
 - **Linux 64 bits** : extrayez l’archive et lancez `ScattaFrase` (ou `ScattaFrase.desktop`). Un panneau de contrôle s’ouvre dans le navigateur.
-- **NAS, mini-PC ou Raspberry Pi 4/5** : utilisez Docker (les instructions pas à pas accompagnent le paquet Docker).
+- **NAS, mini-PC ou Raspberry Pi 4/5** : utilisez Docker : l’image se télécharge sans compte et Docker choisit tout seul la bonne version. Pas à pas : [DOCKER.md](DOCKER.md).
 - **Paquet source** (Node.js 24 requis) : voir [INSTALL.md](INSTALL.md).
 
 **La séquence la plus simple pour essayer sur une télé et des téléphones**
@@ -184,7 +184,7 @@ Vos données (parties, phrases, modifications, phrases masquées, historique) so
 
 ## Sauvegarde et restauration pour tous
 
-- **Application Mac** : appuyez sur **Plus…** puis **Créer une sauvegarde** ; **Gérer les données…** montre les copies. **Windows et Linux** : le panneau de contrôle a une section de sauvegarde (créer, vérifier, restaurer). **Docker et paquet source** : commandes dans [OPERATIONS.md](OPERATIONS.md).
+- **Application Mac** : appuyez sur **Plus…** puis **Créer une sauvegarde** ; **Gérer les données…** montre les copies. **Windows et Linux** : le panneau de contrôle a une section de sauvegarde (créer, vérifier, restaurer). **Docker** : commandes dans [DOCKER.md](DOCKER.md). **Paquet source** : commandes dans [OPERATIONS.md](OPERATIONS.md).
 - Copiez toujours une sauvegarde **avec son fichier `.sha256`**, sur une clé USB ou un autre ordinateur.
 - On restaure jeu arrêté. Une restauration enregistre d’abord l’état actuel dans une copie de sécurité.
 - L’éditeur de **Contenus** garde en plus des sauvegardes automatiques des seules phrases et roues.

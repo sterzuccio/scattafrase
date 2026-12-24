@@ -4,7 +4,7 @@
 
 [Présentation](README.md) · [Installation](INSTALL.md) · [Jouer](USER_GUIDE.md)
 
-Lancez les commandes depuis le dossier de l’application installée. Utilisez `npm.cmd` dans PowerShell. Pour un emplacement personnalisé, définissez `SCATTAFRASE_DATA_DIR` ou ajoutez `--data-dir` avec le chemin absolu à chaque commande. Avec npm, placez les options après `--`, par exemple `npm run backup -- --data-dir "/srv/scattafrase-data"`.
+Lancez les commandes depuis le dossier de l’application installée. Utilisez `npm.cmd` dans PowerShell. Pour un emplacement personnalisé, définissez `SCATTAFRASE_DATA_DIR` ou ajoutez `--data-dir` avec le chemin absolu à chaque commande. Avec npm, placez les options après `--`, par exemple `npm run backup -- --data-dir "/srv/scattafrase-data"`. Avec Docker, démarrage, sauvegarde, restauration, mise à jour et retour arrière utilisent les commandes de [DOCKER.md](DOCKER.md) ; le format et les règles des sauvegardes sont ceux décrits ici.
 
 ## 1. Démarrage, état et arrêt
 

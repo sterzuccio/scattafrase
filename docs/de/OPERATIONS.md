@@ -4,7 +4,7 @@
 
 [Überblick](README.md) · [Installation](INSTALL.md) · [Spielanleitung](USER_GUIDE.md)
 
-Führe die Befehle im Installationsordner aus. Nutze in PowerShell `npm.cmd`. Für einen eigenen Datenordner setze `SCATTAFRASE_DATA_DIR` oder ergänze jeden Befehl um `--data-dir` mit dem absoluten Pfad. Bei npm folgen die Optionen nach `--`, etwa `npm run backup -- --data-dir "/srv/scattafrase-data"`.
+Führe die Befehle im Installationsordner aus. Nutze in PowerShell `npm.cmd`. Für einen eigenen Datenordner setze `SCATTAFRASE_DATA_DIR` oder ergänze jeden Befehl um `--data-dir` mit dem absoluten Pfad. Bei npm folgen die Optionen nach `--`, etwa `npm run backup -- --data-dir "/srv/scattafrase-data"`. Mit Docker nutzen Start, Sicherung, Wiederherstellung, Update und Rückkehr die Befehle aus [DOCKER.md](DOCKER.md); Format und Regeln der Sicherungen sind die hier beschriebenen.
 
 ## 1. Start, Status und Beenden
 

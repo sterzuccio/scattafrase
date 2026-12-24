@@ -4,7 +4,7 @@
 
 [Resumen](README.md) · [Instalación](INSTALL.md) · [Jugar](USER_GUIDE.md)
 
-Ejecuta los comandos en la carpeta de la aplicación instalada. Usa `npm.cmd` en PowerShell. Si cambias la carpeta de datos, define `SCATTAFRASE_DATA_DIR` o añade `--data-dir` con la ruta absoluta a cada comando. En npm coloca las opciones después de `--`, por ejemplo `npm run backup -- --data-dir "/srv/scattafrase-data"`.
+Ejecuta los comandos en la carpeta de la aplicación instalada. Usa `npm.cmd` en PowerShell. Si cambias la carpeta de datos, define `SCATTAFRASE_DATA_DIR` o añade `--data-dir` con la ruta absoluta a cada comando. En npm coloca las opciones después de `--`, por ejemplo `npm run backup -- --data-dir "/srv/scattafrase-data"`. Con Docker, arranque, copias, restauración, actualización y vuelta atrás usan los comandos de [DOCKER.md](DOCKER.md); el formato y las reglas de las copias son los descritos aquí.
 
 ## 1. Inicio, estado y parada
 
