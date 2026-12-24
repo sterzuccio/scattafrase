@@ -3,7 +3,7 @@
 // and a clean start of each extracted copy.
 //
 //   node desktop/macos/qa-package.mjs --dir <build output dir with the DMG, ZIP and SHA256SUMS> --out <dir> [--keep <dir>]
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
@@ -18,6 +18,12 @@ const ROOT = values.keep ? resolve(values.keep) : mkdtempSync(join(tmpdir(), 'sc
 mkdirSync(ROOT, { recursive: true })
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 const sh = (file, args) => execFileSync(file, args, { maxBuffer: 1 << 28 }).toString()
+// grep without a shell: exit 1 means no match; anything else is an error. At most five files are reported.
+const grepFiles = (args) => {
+  const result = spawnSync('grep', args, { maxBuffer: 1 << 28, encoding: 'utf8' })
+  if (result.status !== 0 && result.status !== 1) throw new Error(`grep failed (${result.status}): ${result.stderr}`)
+  return result.stdout.split('\n').filter(Boolean).slice(0, 5)
+}
 const rows = []
 const record = (id, scenario, ok, detail = '') => {
   rows.push({ id, scenario, result: ok ? 'PASS' : 'FAIL', detail: String(detail).replace(/[\n,"]+/g, ' ; ') })
@@ -84,9 +90,9 @@ const audit = (app) => {
   const forbidden = [/\/\.git(\/|$)/, /\.env($|\.)/, /\/[a-z]+-memory\//, /\/Resources\/app\/(?!(?:NOTICE|CHANGELOG)\.md$)[A-Z_]+\.md$/, /\/Resources\/app\/(tests?|development|export|[a-z]+-memory|docs\/development-log)\//, /\/(playwright|@playwright)(-core)?\//, /\/\.DS_Store$/, /\.sqlite(-wal|-shm)?$/, /\/config\.env$/, /\.log$/, /\.swift$/, /\/node_modules\/(vitest|typescript|@playwright|vue-tsc)\//]
   for (const file of all) for (const pattern of forbidden) if (pattern.test(file)) problems.push(file.replace(app, '').slice(0, 80))
   const home = homedir()
-  const personal = sh('sh', ['-c', `grep -rIl --exclude='*.node' -e "${home}" "${app}" 2>/dev/null | head -5`]).split('\n').filter(Boolean)
+  const personal = grepFiles(['-rIl', '--exclude=*.node', '-F', '-e', home, app])
   if (personal.length) problems.push(`percorsi personali in: ${personal.map((f) => f.replace(app, '')).join(', ')}`)
-  const secrets = sh('sh', ['-c', `grep -rIlE --exclude='*.node' "(NUXT_SESSION_SECRET=[A-Za-z0-9_-]{20,}|BEGIN (RSA |EC )?PRIVATE KEY)" "${app}" 2>/dev/null | head -5`]).split('\n').filter(Boolean)
+  const secrets = grepFiles(['-rIlE', '--exclude=*.node', '-e', '(NUXT_SESSION_SECRET=[A-Za-z0-9_-]{20,}|BEGIN (RSA |EC )?PRIVATE KEY)', app])
   if (secrets.length) problems.push(`possibili segreti in: ${secrets.join(', ')}`)
   return problems
 }
