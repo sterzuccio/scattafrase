@@ -1,0 +1,304 @@
+name: Publish container images (GHCR)
+
+# Promotes the Docker image archives of a PUBLISHED release to ghcr.io/sterzuccio/scattafrase without rebuilding them:
+# the per-architecture manifests, configurations and layers keep the exact bytes (and digests) of the release archives;
+# only a multi-architecture index (linux/amd64 + linux/arm64) is added. The archives stay attached to the release for
+# offline installs.
+#
+# Tags: the version tag (write-once: an existing tag with the same digest is accepted, a different digest stops the
+# run) and, for a release candidate and only after both architectures pass the container test on native runners, the
+# moving `rc` channel (forward only). No other tag is ever created: no `latest`, `stable` or partial version.
+#
+# Runs from main only, in this repository only. Publishing jobs need the `release` environment (human approval);
+# packages: write exists only in those two jobs. No personal token: GITHUB_TOKEN only.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Published version without "v": X.Y.Z or X.Y.Z-rc.N'
+        required: true
+        type: string
+      promote-rc:
+        description: 'After qualification, point the rc channel to this release candidate (needs a public package)'
+        required: false
+        type: boolean
+        default: false
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: ghcr-publish
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/sterzuccio/scattafrase
+  CRANE_VERSION: v0.22.1
+  CRANE_SHA256_AMD64: 0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0
+  NPM_CONFIG_FUND: 'false'
+  NPM_CONFIG_AUDIT: 'false'
+
+jobs:
+  # A published release runs this workflow again from main (the release event itself runs on the tag ref, which the
+  # release environment does not accept). For a release candidate the rc channel is requested; it still moves only
+  # after qualification and only forward.
+  hand-over:
+    if: github.event_name == 'release' && github.repository_id == 1503548906
+    name: Hand over to main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name }}
+      PRERELEASE: ${{ github.event.release.prerelease }}
+    steps:
+      - run: |
+          [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || { echo "::error::Unexpected tag."; exit 1; }
+          gh workflow run ghcr-publish.yml --repo "${GITHUB_REPOSITORY}" --ref main -f version="${TAG#v}" -f promote-rc="${PRERELEASE}"
+
+  plan:
+    if: github.event_name == 'workflow_dispatch'
+    name: Verify the release and build the index
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      index: ${{ steps.layout.outputs.index }}
+      revision: ${{ steps.release.outputs.revision }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
+      config-amd64: ${{ steps.layout.outputs.config-amd64 }}
+      config-arm64: ${{ steps.layout.outputs.config-arm64 }}
+      push: ${{ steps.existing.outputs.push }}
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Repository, branch and version
+        run: |
+          [ "${GITHUB_REPOSITORY}" = sterzuccio/scattafrase ] && [ "${GITHUB_REPOSITORY_ID}" = 1503548906 ] || { echo "::error::Wrong repository."; exit 1; }
+          [ "${GITHUB_REF}" = refs/heads/main ] || { echo "::error::Run from main only."; exit 1; }
+          [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || { echo "::error::The version must be X.Y.Z or X.Y.Z-rc.N."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/release
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Published release, tag and commit
+        id: release
+        run: bash scripts/release/ghcr-verify-release.sh
+      - name: Build the multi-architecture index
+        id: layout
+        env:
+          REVISION: ${{ steps.release.outputs.revision }}
+        run: |
+          node scripts/release/ghcr.mjs layout --dir "${RUNNER_TEMP}/dl" --version "${VERSION}" --revision "${REVISION}" --out "${RUNNER_TEMP}/layout" | tee "${RUNNER_TEMP}/layout.json"
+          field() { node scripts/release/ghcr.mjs field --file "${RUNNER_TEMP}/layout.json" --path "$1"; }
+          { echo "index=$(field index)"; echo "config-amd64=$(field manifests/amd64/config)"; echo "config-arm64=$(field manifests/arm64/config)"; } >> "$GITHUB_OUTPUT"
+      - name: Existing version tag (read without credentials)
+        id: existing
+        env:
+          INDEX: ${{ steps.layout.outputs.index }}
+        run: |
+          bash scripts/release/ghcr-crane.sh
+          export DOCKER_CONFIG="${RUNNER_TEMP}/anon"; mkdir -p "${DOCKER_CONFIG}"
+          if current=$("${RUNNER_TEMP}/bin/crane" digest "${IMAGE}:${VERSION}" 2>"${RUNNER_TEMP}/err"); then
+            [ "${current}" = "${INDEX}" ] || { echo "::error::${IMAGE}:${VERSION} already exists with ${current}, not ${INDEX}. Write-once: nothing is overwritten."; exit 1; }
+            echo "push=false" >> "$GITHUB_OUTPUT"; echo "Already published with the same digest: nothing to push."
+          else
+            echo "push=true" >> "$GITHUB_OUTPUT"; echo "Not readable without credentials (absent or private): the publish job decides."
+          fi
+          {
+            echo "### ${IMAGE}:${VERSION}"
+            echo "- commit: \`${{ steps.release.outputs.revision }}\`"
+            echo "- index: \`${INDEX}\`"
+            echo "- amd64 config: \`${{ steps.layout.outputs.config-amd64 }}\`; arm64 config: \`${{ steps.layout.outputs.config-arm64 }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: plan
+    if: needs.plan.outputs.push == 'true'
+    name: Push the version tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ inputs.version }}
+      INDEX: ${{ needs.plan.outputs.index }}
+      REVISION: ${{ needs.plan.outputs.revision }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/release
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the release again and rebuild the same index
+        run: |
+          bash scripts/release/ghcr-verify-release.sh > /dev/null
+          node scripts/release/ghcr.mjs layout --dir "${RUNNER_TEMP}/dl" --version "${VERSION}" --revision "${REVISION}" --out "${RUNNER_TEMP}/layout" > "${RUNNER_TEMP}/layout.json"
+          built=$(node scripts/release/ghcr.mjs field --file "${RUNNER_TEMP}/layout.json" --path index)
+          [ "${built}" = "${INDEX}" ] || { echo "::error::Index ${built} differs from the planned ${INDEX}."; exit 1; }
+      - name: Push (write-once)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/release/ghcr-crane.sh
+          crane="${RUNNER_TEMP}/bin/crane"
+          export DOCKER_CONFIG="${RUNNER_TEMP}/auth"; mkdir -p "${DOCKER_CONFIG}"
+          trap 'rm -rf "${DOCKER_CONFIG}"' EXIT
+          printf '%s' "${TOKEN}" | "${crane}" auth login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+          if current=$("${crane}" digest "${IMAGE}:${VERSION}" 2>"${RUNNER_TEMP}/err"); then
+            [ "${current}" = "${INDEX}" ] || { echo "::error::${IMAGE}:${VERSION} already exists with ${current}, not ${INDEX}. Nothing is overwritten."; exit 1; }
+            echo "Already published with the same digest."
+          else
+            state=$(node scripts/release/ghcr.mjs classify-digest-error --file "${RUNNER_TEMP}/err")
+            [ "${state}" != error ] || { echo "::error::Cannot read ${IMAGE}:${VERSION}:"; cat "${RUNNER_TEMP}/err"; exit 1; }
+            "${crane}" push --index "${RUNNER_TEMP}/layout" "${IMAGE}:${VERSION}"
+          fi
+          [ "$("${crane}" digest "${IMAGE}:${VERSION}")" = "${INDEX}" ] || { echo "::error::Pushed digest differs."; exit 1; }
+          for arch in amd64 arm64; do
+            expected=$(node scripts/release/ghcr.mjs field --file "${RUNNER_TEMP}/layout.json" --path "manifests/${arch}/manifest")
+            [ "$("${crane}" digest --platform "linux/${arch}" "${IMAGE}:${VERSION}")" = "${expected}" ] || { echo "::error::linux/${arch} manifest differs."; exit 1; }
+          done
+          bash scripts/release/ghcr-tags.sh "${crane}"
+      - name: Provenance attestation
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ needs.plan.outputs.index }}
+          push-to-registry: true
+      - name: SBOM attestation
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ needs.plan.outputs.index }}
+          sbom-path: ${{ runner.temp }}/dl/scattafrase-${{ inputs.version }}.cdx.json
+          push-to-registry: true
+
+  qualify:
+    needs: [plan, publish]
+    if: always() && needs.plan.result == 'success' && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
+    name: container test ${{ matrix.arch }} (native)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, os: ubuntu-latest }
+          - { arch: arm64, os: ubuntu-24.04-arm }
+    permissions:
+      contents: read
+      packages: read
+    env:
+      VERSION: ${{ inputs.version }}
+      INDEX: ${{ needs.plan.outputs.index }}
+      ARCH: ${{ matrix.arch }}
+      EXPECTED_CONFIG: ${{ matrix.arch == 'amd64' && needs.plan.outputs.config-amd64 || needs.plan.outputs.config-arm64 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - name: Pull the index (platform chosen by Docker)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          export DOCKER_CONFIG="${RUNNER_TEMP}/auth"; mkdir -p "${DOCKER_CONFIG}"
+          printf '%s' "${TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+          docker pull "${IMAGE}@${INDEX}"
+          docker logout ghcr.io; rm -rf "${DOCKER_CONFIG}"
+          [ "$(docker image inspect "${IMAGE}@${INDEX}" --format '{{.Architecture}}')" = "${ARCH}" ] || { echo "::error::Docker did not select linux/${ARCH}."; exit 1; }
+          [ "$(docker image inspect "${IMAGE}@${INDEX}" --format '{{.Id}}')" = "${EXPECTED_CONFIG}" ] || { echo "::error::The pulled image is not the image of the release archive."; exit 1; }
+      - name: Container test (compose, game, persistence, backup and restore, lock, offline)
+        run: node docker/qa-docker.mjs --arch "${ARCH}" --image "${IMAGE}@${INDEX}" --out "${RUNNER_TEMP}/qa"
+      - name: Official compose file
+        run: |
+          mkdir -p "${RUNNER_TEMP}/user" && cp docker/compose.ghcr.yaml "${RUNNER_TEMP}/user/compose.yaml" && cd "${RUNNER_TEMP}/user"
+          ip=$(hostname -I | awk '{print $1}')
+          printf 'SCATTAFRASE_PUBLIC_URL=http://%s:8080\nSCATTAFRASE_IMAGE=%s@%s\n' "${ip}" "${IMAGE}" "${INDEX}" > .env
+          docker compose config -q
+          docker compose up -d
+          for _ in $(seq 1 90); do [ "$(docker inspect --format '{{.State.Health.Status}}' scattafrase-scattafrase-1)" = healthy ] && break; sleep 2; done
+          [ "$(docker inspect --format '{{.State.Health.Status}}' scattafrase-scattafrase-1)" = healthy ] || { docker compose logs --tail 40; exit 1; }
+          curl -fsS "http://${ip}:8080/api/health"; echo
+          docker compose down
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: container-test-${{ matrix.arch }}
+          path: ${{ runner.temp }}/qa/qa-*.*
+          if-no-files-found: ignore
+
+  rc:
+    needs: [plan, qualify]
+    if: always() && inputs.promote-rc && needs.plan.outputs.prerelease == 'true' && needs.qualify.result == 'success'
+    name: Move the rc channel
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ inputs.version }}
+      INDEX: ${{ needs.plan.outputs.index }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/release
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Move rc forward only
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/release/ghcr-crane.sh
+          crane="${RUNNER_TEMP}/bin/crane"
+          export DOCKER_CONFIG="${RUNNER_TEMP}/anon"; mkdir -p "${DOCKER_CONFIG}"
+          [ "$("${crane}" digest "${IMAGE}:${VERSION}")" = "${INDEX}" ] || { echo "::error::${IMAGE}:${VERSION} is not readable without credentials or differs: make the package public first."; exit 1; }
+          if "${crane}" manifest "${IMAGE}:rc" > "${RUNNER_TEMP}/rc.json" 2>"${RUNNER_TEMP}/err"; then
+            current=$(node scripts/release/ghcr.mjs field --file "${RUNNER_TEMP}/rc.json" --path annotations/org.opencontainers.image.version 2>/dev/null) || { echo "::error::The current rc has no version annotation."; exit 1; }
+          else
+            [ "$(node scripts/release/ghcr.mjs classify-digest-error --file "${RUNNER_TEMP}/err")" = absent ] || { echo "::error::Cannot read the rc channel:"; cat "${RUNNER_TEMP}/err"; exit 1; }
+            current=none
+          fi
+          decision=$(node scripts/release/ghcr.mjs newer --candidate "${VERSION}" --current "${current}")
+          echo "rc now: ${current}; candidate: ${VERSION}; decision: ${decision}"
+          [ "${decision}" != refuse ] || { echo "::error::rc points to ${current}; ${VERSION} is not newer. The channel never moves back."; exit 1; }
+          if [ "${decision}" = move ]; then
+            export DOCKER_CONFIG="${RUNNER_TEMP}/auth"; mkdir -p "${DOCKER_CONFIG}"
+            trap 'rm -rf "${DOCKER_CONFIG}"' EXIT
+            printf '%s' "${TOKEN}" | "${crane}" auth login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+            "${crane}" tag "${IMAGE}@${INDEX}" rc
+          fi
+          export DOCKER_CONFIG="${RUNNER_TEMP}/anon"
+          [ "$("${crane}" digest "${IMAGE}:rc")" = "${INDEX}" ] || { echo "::error::rc does not point to ${INDEX}."; exit 1; }
+          bash scripts/release/ghcr-tags.sh "${crane}"
+          echo "- rc → \`${INDEX}\` (${VERSION})" >> "$GITHUB_STEP_SUMMARY"

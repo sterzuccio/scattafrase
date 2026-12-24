@@ -104,6 +104,25 @@ The workflow keeps the same separation: build (read-only) → verify → owner a
 - `qualify-standalone.yml` qualifies the **standalone assets** of a published release (macOS app, Windows and Linux portable packages, Docker archives): it downloads each file from the release page, checks it against `SHA256SUMS` (and against `pins[version].assets` in `qualify-pins.json` when present) and runs the native test of the repository. The two workflows are separate on purpose.
 - After publishing, add the digests of the published files to `scripts/release/qualify-pins.json` (`archive` and `sbom`, and optionally `assets` with one digest per file) and point the README links to the real files.
 
+## Container images on GHCR
+
+`ghcr-publish.yml` publishes the Docker images of a **published** release to `ghcr.io/sterzuccio/scattafrase` without rebuilding them.
+
+- **What is pushed.** The workflow takes the `docker-amd64` and `docker-arm64` archives attached to the release and verifies them three ways: against `SHA256SUMS`, against the pins when present, and against the provenance attestations of `release.yml` for the tag commit. It then pushes their manifests, configurations and layers byte for byte, so the per-architecture digests stay the digests in the archives. It adds one deterministic multi-architecture index (`scripts/release/ghcr.mjs layout`), and the same release always gives the same index digest.
+- **Tags.**
+  - The version tag (`X.Y.Z` or `X.Y.Z-rc.N`) is write-once. If it already exists with the same digest, the run accepts it. If it exists with a different digest, the run stops and nothing is overwritten.
+  - `rc` is the channel for release candidates. It moves only after the container test passes on native amd64 and arm64 runners, and only forward (`ghcr.mjs newer`).
+  - No other tag is created: no `latest`, `stable`, `2` or `2.3`. `ghcr-tags.sh` fails the run if one appears. Attestations live in `sha256-<digest>` tags.
+- **When it runs.** Publishing a release starts it from `main` (job `hand-over`). It can also be run by hand with `version` and `promote-rc`. The `publish` and `rc` jobs need approval of the `release` environment; they are the only jobs with `packages: write`. Credentials: `GITHUB_TOKEN` only.
+- **Steps.**
+  1. Approve `publish`. It pushes the version tag and the provenance and SBOM attestations.
+  2. `qualify` runs `docker/qa-docker.mjs` and the official Compose file on `ubuntu-latest` (amd64) and `ubuntu-24.04-arm` (arm64).
+  3. First publication only: GitHub creates the package as **private**. The owner makes it public once, under *Package settings → Danger Zone → Change visibility → Public*. This cannot be undone.
+  4. Run the workflow again with `promote-rc: true`. The anonymous read proves the package is public. `publish` is skipped because the digest is already there. Approve `rc`.
+- **After publishing**, update the image reference in `docker/compose.ghcr.yaml` and the digests in the Docker guides.
+
+The release archives stay attached for offline installs (`docker load`). They do not depend on the registry.
+
 ## Local checks
 
 ```sh
