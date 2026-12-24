@@ -150,6 +150,15 @@ describe('GHCR workflow and official Compose file', () => {
     expect(jobs.qualify).toContain('docker/qa-docker.mjs')
   })
 
+  it('logs in to the registry only for the attestation upload and always logs out', () => {
+    const publish = jobs.publish ?? ''
+    const login = publish.indexOf('docker login ghcr.io')
+    expect(login).toBeGreaterThan(publish.indexOf('Push (write-once)'))
+    expect(login).toBeLessThan(publish.indexOf('attest-build-provenance'))
+    expect(publish).toMatch(/- name: Log out\n\s+if: always\(\)\n\s+run: docker logout ghcr\.io/)
+    expect(publish.lastIndexOf('docker logout ghcr.io')).toBeGreaterThan(publish.indexOf('attest-sbom'))
+  })
+
   it('pins crane by checksum', () => {
     const install = readFileSync(join(root, 'scripts/release/ghcr-crane.sh'), 'utf8')
     expect(install).toContain('sha256sum --check --strict')
