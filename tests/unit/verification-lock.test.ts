@@ -4,7 +4,7 @@ import { hostname, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { VERIFICATION_LOCK_MESSAGE, settleVerificationLock } from '../../bootstrap/scripts/operator-launch.mjs'
-import { SERVER_LOCK_FILE, inspectServerLock } from '../../server/lib/ops/server-lock'
+import { SERVER_LOCK_FILE, currentBootId, inspectServerLock } from '../../server/lib/ops/server-lock'
 
 /**
  * The installer health check after a Windows verification server was killed: real lock files, real live and dead
@@ -18,9 +18,14 @@ afterAll(() => {
 })
 
 const lockPath = (dir: string) => join(dir, SERVER_LOCK_FILE)
+// What a server of this boot and PID namespace records (Linux: boot and PID 1 id; elsewhere nothing more).
+const here = (): { bootId?: string } => {
+  const bootId = currentBootId()
+  return bootId ? { bootId } : {}
+}
 const dirWith = (pid: number): string => {
   const dir = mkdtempSync(join(temp, 'd-'))
-  writeFileSync(lockPath(dir), JSON.stringify({ pid, hostname: hostname(), startedAt: new Date().toISOString(), appVersion: '2.0.0-test' }))
+  writeFileSync(lockPath(dir), JSON.stringify({ pid, hostname: hostname(), startedAt: new Date().toISOString(), appVersion: '2.0.0-test', ...here() }))
   return dir
 }
 const deadPid = (): number => {
@@ -89,7 +94,7 @@ describe('install health check: what happens to the data directory lock', () => 
       childPid: child,
       inspect: () => {
         calls += 1
-        if (calls === 2) writeFileSync(lockPath(dir), JSON.stringify({ pid: successor, hostname: hostname(), startedAt: new Date().toISOString(), appVersion: 'x' }))
+        if (calls === 2) writeFileSync(lockPath(dir), JSON.stringify({ pid: successor, hostname: hostname(), startedAt: new Date().toISOString(), appVersion: 'x', ...here() }))
         return inspectServerLock(dir)
       },
       remove: () => rmSync(lockPath(dir), { force: true })

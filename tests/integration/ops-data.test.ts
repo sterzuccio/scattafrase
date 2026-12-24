@@ -12,7 +12,7 @@ import { closeDatabase, openDatabase } from '../../server/lib/db/connection'
 import { applyMigrations, parseMigrations, readMigrationDirectory } from '../../server/lib/db/migrations'
 import { createDataBackup, DATA_BACKUPS_DIR, DataBackupError, listDataBackups, RESTORE_MARKER_FILE, RestoreInProgressError, restoreDataBackup, verifyDataBackup } from '../../server/lib/ops/data-backup'
 import { migrateWithBackup } from '../../server/lib/ops/migrate'
-import { SERVER_LOCK_FILE, inspectServerLock } from '../../server/lib/ops/server-lock'
+import { SERVER_LOCK_FILE, currentBootId, inspectServerLock } from '../../server/lib/ops/server-lock'
 import { createTarGz, readTarGz } from '../../server/lib/ops/tar'
 import { StartupError, startServerRuntime, type ServerRuntime } from '../../server/lib/startup'
 import { useTempDirs } from '../support/temp-dir'
@@ -73,7 +73,10 @@ describe('data-directory lock', () => {
     stop(first)
     expect(existsSync(join(dataDir, SERVER_LOCK_FILE))).toBe(false)
 
-    writeFileSync(join(dataDir, SERVER_LOCK_FILE), JSON.stringify({ pid: 999_999, hostname: hostname(), startedAt: 'x', appVersion: 'old' }))
+    // A server of this boot and PID namespace that died: on Linux every server records its boot (and PID 1) id, and
+    // a record without it is never judged by its pid (another namespace could have written it).
+    const bootId = currentBootId()
+    writeFileSync(join(dataDir, SERVER_LOCK_FILE), JSON.stringify({ pid: 999_999, hostname: hostname(), startedAt: 'x', appVersion: 'old', ...(bootId ? { bootId } : {}) }))
     expect(inspectServerLock(dataDir).state).toBe('stale')
     const second = start(dataDir)
     expect(inspectServerLock(dataDir).state).toBe('active')

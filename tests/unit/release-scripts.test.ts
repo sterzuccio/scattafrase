@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -298,7 +298,9 @@ describe('standalone asset verification (qualification of a published release)',
 })
 
 describe('release and standalone workflows', () => {
-  const dir = join(root0, 'export/overlay/.github/workflows')
+  // Development tree: the public workflows live in the export overlay; public tree: in .github/workflows.
+  const overlay = join(root0, 'export/overlay/.github/workflows')
+  const dir = existsSync(join(overlay, 'release.yml')) ? overlay : join(root0, '.github/workflows')
   const release = readFileSync(join(dir, 'release.yml'), 'utf8')
   const standalone = readFileSync(join(dir, 'qualify-standalone.yml'), 'utf8')
   it('pin every action to a commit, use standard runners and never push or log in to a registry', () => {

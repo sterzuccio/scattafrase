@@ -11,7 +11,8 @@ const temp = useTempDirs()
 // Where listening on a local socket is refused (some sandboxes), the lock runs on its file alone: the expected
 // directory content differs, the exclusion properties do not (see ops-server-lock-nosocket.test.ts).
 const sockets = await probeLocalSockets()
-const ownFiles = sockets.available ? [SERVER_LOCK_FILE, '.server.sock'].sort() : [SERVER_LOCK_FILE]
+// On Windows the endpoint is a named pipe, which leaves no file in the data directory.
+const ownFiles = sockets.available && process.platform !== 'win32' ? [SERVER_LOCK_FILE, '.server.sock'].sort() : [SERVER_LOCK_FILE]
 /** The boot record of this very PID namespace (Linux), so a lock below is provably from here; nothing elsewhere. */
 const here = (): { bootId?: string } => {
   const bootId = currentBootId()

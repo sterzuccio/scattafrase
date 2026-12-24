@@ -77,7 +77,8 @@ await check('static-page-and-headers', async () => {
   const csp = String(page.headers['content-security-policy'] ?? '')
   expect(csp.includes("default-src 'none'") && csp.includes("script-src 'self'") && !csp.includes('unsafe'), `CSP ${csp}`)
   expect(page.headers['x-frame-options'] === 'DENY' && page.headers['referrer-policy'] === 'no-referrer', 'security headers')
-  expect(!/<script>/.test(page.text), 'inline script')
+  // any script element without a src attribute, whatever the case of the tag
+  expect(!/<script\b(?![^>]*\ssrc\s*=)[^>]*>/i.test(page.text), 'inline script')
   return 'index, CSP, headers'
 })
 

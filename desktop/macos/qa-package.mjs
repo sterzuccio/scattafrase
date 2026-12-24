@@ -7,7 +7,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 const { values } = parseArgs({ options: { dir: { type: 'string' }, out: { type: 'string' }, keep: { type: 'string' } } })
@@ -27,7 +27,13 @@ const names = readdirSync(DIR)
 const dmg = join(DIR, names.find((n) => n.endsWith('.dmg')))
 const zip = join(DIR, names.find((n) => n.endsWith('.zip')))
 const builtApp = join(DIR, 'ScattaFrase.app')
-const fileList = (app) => sh('sh', ['-c', `cd "${app}" && find . -type f -print0 | sort -z | xargs -0 shasum -a 256`])
+// Regular files only (as find -type f), sorted by relative path, each with its SHA-256: no shell involved.
+const fileList = (app) => readdirSync(app, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile())
+  .map((entry) => relative(app, join(entry.parentPath, entry.name)))
+  .sort()
+  .map((path) => `${sha(join(app, path))}  ./${path}`)
+  .join('\n')
 const sha = (path) => createHash('sha256').update(readFileSync(path)).digest('hex')
 
 // 1. checksums

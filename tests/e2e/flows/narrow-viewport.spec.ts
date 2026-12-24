@@ -21,9 +21,16 @@ async function expectNoHorizontalOverflow(page: Page, label: string): Promise<vo
       const box = mark.getBoundingClientRect()
       return { right: Math.round(box.right * 10) / 10, left: Math.round(box.left * 10) / 10 }
     })
-    return { width, scroll: document.documentElement.scrollWidth, marks }
+    // Diagnostics only: the elements that stick out, so a failure names its cause.
+    const outside = [...document.querySelectorAll('body *')].flatMap((element) => {
+      const box = element.getBoundingClientRect()
+      if (box.width === 0 || box.right <= width + 0.5) return []
+      const testid = element.getAttribute('data-testid')
+      return [`${element.tagName.toLowerCase()}${testid ? `[${testid}]` : ''}.${String(element.getAttribute('class') ?? '').split(/\s+/).slice(0, 4).join('.')} right=${Math.round(box.right * 10) / 10} "${(element.textContent ?? '').trim().slice(0, 30)}"`]
+    })
+    return { width, scroll: document.documentElement.scrollWidth, marks, outside: outside.slice(0, 8) }
   })
-  expect(result.scroll, `${label}: page scrollWidth ${result.scroll} vs viewport ${result.width}`).toBeLessThanOrEqual(result.width)
+  expect(result.scroll, `${label}: page scrollWidth ${result.scroll} vs viewport ${result.width}; outside: ${result.outside.join(' | ') || 'none'}`).toBeLessThanOrEqual(result.width)
   for (const mark of result.marks) {
     expect(mark.left, `${label}: wordmark left edge`).toBeGreaterThanOrEqual(0)
     expect(mark.right, `${label}: wordmark right edge ${mark.right} vs viewport ${result.width}`).toBeLessThanOrEqual(result.width)
