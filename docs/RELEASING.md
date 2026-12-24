@@ -47,7 +47,7 @@ The `changes` job classifies the changed paths (`scripts/release/ci-changes.mjs`
 
    | Input | Group | Files | Built and tested on |
    | --- | --- | --- | --- |
-   | `include-macos` | `macos` | `scattafrase-<version>-macos-arm64.dmg` and `.zip` | macos-14 (build and test) |
+   | `include-macos` | `macos` | `scattafrase-<version>-macos-arm64.dmg` and `.zip` | macos-15 (build and test) |
    | `include-windows` | `windows` | `scattafrase-<version>-windows-x64.zip` | build on ubuntu-latest, native test on windows-latest |
    | `include-linux` | `linux` | `scattafrase-<version>-linux-x64.tar.gz` | ubuntu-latest |
    | `include-docker-arm64` | `docker-arm64` | `scattafrase-<version>-docker-arm64.tar.gz` | ubuntu-24.04-arm |

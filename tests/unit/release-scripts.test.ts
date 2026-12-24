@@ -307,7 +307,7 @@ describe('release and standalone workflows', () => {
     for (const text of [release, standalone]) {
       for (const match of text.matchAll(/uses: ([^\s]+)/g)) expect(match[1], match[1]).toMatch(/@[0-9a-f]{40}$/)
       expect(text).not.toMatch(/docker (push|login)|buildx build[^\n]*--push|ghcr\.io|self-hosted|docker\.io\/library/)
-      for (const match of text.matchAll(/runs-on: ([^\n]+)/g)) expect(match[1], match[1]).toMatch(/^(ubuntu-latest|ubuntu-24\.04-arm|macos-14|windows-latest|\$\{\{ matrix\.os \}\})$/)
+      for (const match of text.matchAll(/runs-on: ([^\n]+)/g)) expect(match[1], match[1]).toMatch(/^(ubuntu-latest|ubuntu-24\.04-arm|macos-15|windows-latest|\$\{\{ matrix\.os \}\})$/)
     }
   })
   it('attests only inside the approved release job and builds optional groups with read-only tokens', () => {
