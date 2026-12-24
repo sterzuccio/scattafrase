@@ -9,6 +9,18 @@
     "2.0.0-rc.2": {
       "archive": "0a898fb766845d83a82a4937f6d01beb2bb6ab6c144979050af44728a28efa0f",
       "sbom": "ba325c081a310d705f4ad1d205969c3fbe14836d25c67efbe20199a6c4794f64"
+    },
+    "2.3.0-rc.1": {
+      "archive": "93f3dd7c72dc791d19073017f7637311bd26dc04a265051f55cc5d98dc157451",
+      "sbom": "cd85ebc33275ce5a5d7f5e82817a318b51fce5e76d7c92486d247cc696e32d38",
+      "assets": {
+        "scattafrase-2.3.0-rc.1-docker-amd64.tar.gz": "259d55003fb1ccf7bf5f3af80c20e05d5c9771e4c86542d01ad9fc6e46f92f40",
+        "scattafrase-2.3.0-rc.1-docker-arm64.tar.gz": "405f68aca1bc9297b3363d8cdb7c2fa204bb0530033821c5461561739e3ba656",
+        "scattafrase-2.3.0-rc.1-linux-x64.tar.gz": "7dad22cd657b948bbe87e6f49e25d54f4b05f321ecfd97e200f5d3136d5f541b",
+        "scattafrase-2.3.0-rc.1-macos-arm64.dmg": "eee91dc62b791a41a857df898ef8c126ef06c3618bb93ac3330a5955f8c693cc",
+        "scattafrase-2.3.0-rc.1-macos-arm64.zip": "9dfe994ef977e96e6c94132d4844049fd49de544d4c0d5d4db253835dba06bf9",
+        "scattafrase-2.3.0-rc.1-windows-x64.zip": "6b3932023246865669ec4f590f7ac565ba1750169e377f392507ed565ccbda5b"
+      }
     }
   }
 }

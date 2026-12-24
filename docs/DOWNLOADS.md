@@ -10,12 +10,12 @@ TV e telefoni usano solo il browser: la scelta riguarda il computer che fa da se
 
 | Hai… | Scarica | Serve Node.js? |
 |---|---|---|
-| Un Mac con chip Apple (M1 o successivo), macOS 14 o successivo | `scattafrase-2.3.0-rc.1-macos-arm64.dmg` (oppure `.zip`) | No |
-| Un PC Windows a 64 bit | `scattafrase-2.3.0-rc.1-windows-x64.zip` | No |
-| Un PC Linux a 64 bit | `scattafrase-2.3.0-rc.1-linux-x64.tar.gz` | No |
-| Un NAS, un mini PC o un computer con Docker (Intel/AMD) | `scattafrase-2.3.0-rc.1-docker-amd64.tar.gz` | No (serve Docker) |
-| Un Raspberry Pi 4/5 a 64 bit, un NAS ARM o un Mac con Docker | `scattafrase-2.3.0-rc.1-docker-arm64.tar.gz` | No (serve Docker) |
-| Familiarità con il terminale, o un sistema non elencato sopra | `scattafrase-2.3.0-rc.1.tar.gz` (pacchetto sorgente) | Sì, Node.js 24 LTS |
+| Un Mac con chip Apple (M1 o successivo), macOS 14 o successivo | [`scattafrase-2.3.0-rc.1-macos-arm64.dmg`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-macos-arm64.dmg) (oppure `.zip`) | No |
+| Un PC Windows a 64 bit | [`scattafrase-2.3.0-rc.1-windows-x64.zip`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-windows-x64.zip) | No |
+| Un PC Linux a 64 bit | [`scattafrase-2.3.0-rc.1-linux-x64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-linux-x64.tar.gz) | No |
+| Un NAS, un mini PC o un computer con Docker (Intel/AMD) | [`scattafrase-2.3.0-rc.1-docker-amd64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-amd64.tar.gz) | No (serve Docker) |
+| Un Raspberry Pi 4/5 a 64 bit, un NAS ARM o un Mac con Docker | [`scattafrase-2.3.0-rc.1-docker-arm64.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1-docker-arm64.tar.gz) | No (serve Docker) |
+| Familiarità con il terminale, o un sistema non elencato sopra | [`scattafrase-2.3.0-rc.1.tar.gz`](https://github.com/sterzuccio/scattafrase/releases/download/v2.3.0-rc.1/scattafrase-2.3.0-rc.1.tar.gz) (pacchetto sorgente) | Sì, Node.js 24 LTS |
 
 Ogni release elenca nella sua pagina i file **realmente allegati**: se un file non compare nell'elenco, non è disponibile per quella release. I download automatici «Source code» di GitHub non sono pacchetti ufficiali.
 
