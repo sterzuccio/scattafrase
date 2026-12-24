@@ -390,7 +390,8 @@ function runToEnd(label, flow, app, action, args, { env, powershell, bash, timeo
 }
 
 function killTree(pid, signal = 'SIGTERM') {
-  if (!pid) return
+  // Never 0, 1 or a negative id: process.kill(0) or kill(-1) would signal this harness's own group or every process.
+  if (!Number.isInteger(pid) || pid <= 1) return
   try {
     if (WINDOWS) spawnSync(join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe'), ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' })
     else process.kill(signal === 'SIGKILL' ? -pid : pid, signal)
@@ -892,13 +893,21 @@ async function cmdLinuxLock(values) {
   const flow = 'sh'
   const bootId = read('/proc/sys/kernel/random/boot_id').trim()
   info('boot-id', `present (${bootId.slice(0, 8)}...)`)
+  // The server records `<kernel boot id>/<start time of PID 1 of its PID namespace>`: the namespace record.
+  let namespaceId = ''
   let serverPid = 0
+  const killServer = (pid) => {
+    if (!Number.isInteger(pid) || pid <= 1) throw new Error(`no server pid to stop (${pid})`)
+    process.kill(pid, 'SIGKILL')
+  }
   await step('lock-written-with-boot-id', async () => {
     await startAndWait(flow, app, data, port, version, 'lock1')
     const lock = readLock(data)
-    if (!lock || lock.bootId !== bootId || lock.hostname !== hostname() || lock.port !== port) throw new Error(`unexpected lock ${JSON.stringify(lock)}`)
+    const [kernel, init] = String(lock?.bootId ?? '').split('/')
+    if (!lock || kernel !== bootId || !/^\d+$/.test(init ?? '') || lock.hostname !== hostname() || lock.port !== port) throw new Error(`unexpected lock ${JSON.stringify(lock)}`)
     serverPid = lock.pid
-    return `pid ${lock.pid}, bootId matches /proc, port ${lock.port}`
+    namespaceId = lock.bootId
+    return `pid ${lock.pid}, boot id matches /proc with the PID 1 record, port ${lock.port}`
   })
   await step('second-server-refused', async () => {
     const result = await runToEnd('lock-second', flow, app, 'start', ['--data-dir', data], { env: { PORT: String(port + 1) }, timeoutMs: 60_000 })
@@ -908,7 +917,7 @@ async function cmdLinuxLock(values) {
   })
   await step('kill-9-stale-lock-recovered', async () => {
     const launcher = Number(read(pidFile()))
-    process.kill(serverPid, 'SIGKILL')
+    killServer(serverPid)
     if (launcher !== serverPid) killTree(launcher, 'SIGKILL')
     if (!(await waitGone(serverPid, 15_000))) throw new Error('server survived SIGKILL')
     await waitPortFree(port)
@@ -920,7 +929,8 @@ async function cmdLinuxLock(values) {
     return `stale lock (dead pid) replaced; new pid ${lock.pid}`
   })
   await step('stop-after-recovery', () => stopServer(port, { dataDir: data, tag: 'lock2' }))
-  // A live Node process holding a lock that belongs to another boot is stale; the same boot id makes it active.
+  // A live Node process holding a lock of another kernel boot is stale (local filesystem); the namespace record of
+  // this boot makes it active, and so does a 2.0-style record of this kernel without the PID 1 part (not provable).
   const sleeper = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore', detached: true })
   sleeper.unref()
   const writeLock = (id) => writeFileSync(join(data, '.server.lock'), JSON.stringify({ pid: sleeper.pid, hostname: hostname(), startedAt: new Date().toISOString(), appVersion: version, bootId: id }))
@@ -932,10 +942,17 @@ async function cmdLinuxLock(values) {
     })
     await step('stop-after-boot-id', () => stopServer(port, { dataDir: data, tag: 'lock3' }))
     await step('same-boot-id-live-pid-is-active', async () => {
-      writeLock(bootId)
+      if (!namespaceId) throw new Error('the namespace record of this boot was not established')
+      writeLock(namespaceId)
       const result = await runToEnd('lock-active', flow, app, 'start', ['--data-dir', data], { env: { PORT: String(port) }, timeoutMs: 60_000 })
       if (result.code === 0 || !/Un server ScattaFrase sta usando questa directory dati/.test(result.tail)) throw new Error(`exit ${result.code}: ${result.tail.slice(-200)}`)
       return 'lock with this boot id and a live pid was respected (start refused)'
+    })
+    await step('kernel-only-boot-id-live-pid-is-active', async () => {
+      writeLock(bootId)
+      const result = await runToEnd('lock-legacy', flow, app, 'start', ['--data-dir', data], { env: { PORT: String(port) }, timeoutMs: 60_000 })
+      if (result.code === 0 || !/Un server ScattaFrase sta usando questa directory dati/.test(result.tail)) throw new Error(`exit ${result.code}: ${result.tail.slice(-200)}`)
+      return 'a 2.0-style lock of this kernel with a live pid was respected (start refused)'
     })
   } finally {
     try {
