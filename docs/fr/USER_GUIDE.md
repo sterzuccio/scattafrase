@@ -32,7 +32,7 @@ Fermer le navigateur n’arrête pas le jeu : pour l’arrêter, utilisez **Quit
 2. Sur votre appareil, ouvrez l’adresse **Animateur** indiquée au démarrage, par exemple `http://192.168.1.50:3000/host`. Créez la partie. Si plusieurs réseaux apparaissent, choisissez celui des téléphones. En cas de changement, rouvrez le tableau.
 3. Sur le téléviseur, ouvrez **Tableau** à l’adresse `/board` et saisissez le code à six caractères. Avec un ordinateur relié en HDMI, ouvrez le tableau directement depuis le panneau de l’animateur. Passez en plein écran. Sur le bureau du Pi, ouvrez `http://localhost:3000/board`, appuyez sur F11 et désactivez la veille. Gardez la solution hors de vue.
 4. Chaque joueur scanne le QR code ou ouvre **Rejoindre** à l’adresse `/join`, saisit le code et choisit un nom distinct de 2 à 20 caractères. Changer les majuscules ne suffit pas. Vérifiez qu’au moins un joueur actif est connecté. Les flèches du salon permettent de fixer l’ordre.
-5. Pour essayer, choisissez une manche **Classique** avec les exemples italiens. Le premier joueur actif lance la roue. Si elle s’arrête sur 500 € et que la consonne choisie apparaît deux fois, il gagne 1 000 € et garde la main. Il peut acheter une voyelle, relancer la roue ou demander à répondre.
+5. Pour essayer, choisissez une manche **Classique** avec le catalogue italien officiel. Le premier joueur actif lance la roue. Si elle s’arrête sur 500 € et que la consonne choisie apparaît deux fois, il gagne 1 000 € et garde la main. Il peut acheter une voyelle, relancer la roue ou demander à répondre.
 6. Le joueur donne sa réponse à voix haute. L’animateur la compare à la solution et la valide ou la refuse. Une bonne réponse ajoute les gains de la manche au total du gagnant. Entre deux manches, lancez la suivante ou confirmez le classement final.
 
 ## Régler les langues séparément
@@ -180,7 +180,7 @@ Dans l'éditeur, chaque phrase indique si elle est **officielle**, **modifiée**
 
 ## Mettre à jour depuis une version précédente
 
-Vos données (parties, phrases, modifications, phrases masquées, historique) sont dans un dossier séparé du jeu : remplacer le jeu n’y touche pas. Faites une sauvegarde avant de mettre à jour (voir ci-dessous). Quand la nouvelle version ouvre les mêmes données, même venant de la 2.0.0-rc.2, le jeu crée lui-même une copie de sécurité, adapte les données et conserve phrases, phrases masquées, historique et personnalisations. Si l’adaptation échoue, les données restent comme avant. Une version plus ancienne n’ouvre pas des données plus récentes : le jeu s’arrête avec un message et ne modifie rien.
+Vos données (parties, phrases, modifications, phrases masquées, historique) sont dans un dossier séparé du jeu : remplacer le jeu n’y touche pas. **Faites toujours une sauvegarde avant de mettre à jour** (voir ci-dessous) : de la 2.0.0-rc.2 à la 2.3.0-rc.1, le format de la base ne change pas, donc le jeu ne crée **pas** de copie automatique. Une copie automatique n’est créée que lorsqu’une nouvelle version doit adapter la base ; si l’adaptation échoue, les données restent comme avant. Dans tous les cas, phrases, phrases masquées, historique et personnalisations sont conservés. Une version plus ancienne n’ouvre pas des données plus récentes : le jeu s’arrête avec un message et ne modifie rien.
 
 ## Sauvegarde et restauration pour tous
 
@@ -192,8 +192,9 @@ Vos données (parties, phrases, modifications, phrases masquées, historique) so
 ## Ce qui a été vérifié et ce qui ne l’a pas été
 
 - **Testé automatiquement** : les catalogues officiels (5 800 solutions Classique et 1 500 Junior, dont 1 301 Famille) dans les six modes, avec l’écran dans les cinq langues ; l’import tout ou rien ; la sauvegarde et la restauration ; la mise à jour depuis des données 2.0.0-rc.2.
-- **Testé en émulation ou en conteneur** : Windows (avec Wine), Linux et Docker.
+- **Testé automatiquement sur des ordinateurs hébergés par GitHub, pas sur des appareils physiques** : les paquets pour macOS (Apple Silicon), Windows (Windows Server) et Linux, et les images Docker amd64 et arm64.
 - **Pas encore testé sur de vrais appareils** : Windows et Linux sur PC physiques, Docker sur NAS et Raspberry Pi, l’application sur d’autres Mac, VoiceOver et autres lecteurs d’écran, Safari sur iPhone et iPad. D’ici là, considérez ces combinaisons comme expérimentales.
+- **Pas encore relu par des personnes** : les phrases et les indices en anglais, espagnol, français et allemand n’ont pas encore été relus par des locuteurs natifs ; les fiches Junior et Famille n’ont fait l’objet d’aucune évaluation pédagogique ni d’essais avec des enfants. Si vous trouvez un texte à corriger, signalez-le.
 - Les applications n’ont pas de signature payante : le système peut demander une autorisation au premier lancement (voir plus haut).
 
 ## En cas de problème à l’installation

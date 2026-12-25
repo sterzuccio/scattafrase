@@ -8,7 +8,7 @@ Le modifiche al catalogo seguono un ciclo di revisione dei manutentori: una revi
 | --- | --- | --- |
 | it | facile.json, media.json, difficile.json | distribuito |
 
-Il server ricava la lingua dalla cartella e il livello dal nome del file senza estensione. Ogni lingua può avere chiavi differenti. I tag canonici restano identici fra lingue. La selezione mista pesa le frasi rimaste dopo filtri ed esclusioni. Una nuova lingua si aggiunge creando la cartella solo quando esiste un catalogo reale e revisionato.
+Il server ricava la lingua dalla cartella e il livello dal nome del file senza estensione. Ogni lingua può avere chiavi differenti. I tag canonici restano identici fra lingue. La selezione mista pesa le frasi rimaste dopo filtri ed esclusioni. Questa cartella contiene solo il catalogo italiano: i cataloghi ufficiali inglese, spagnolo, francese, tedesco e Junior sono in `catalogs/` (vedi [README](README.md)).
 
 ## Ciclo di modifica
 

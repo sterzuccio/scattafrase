@@ -45,5 +45,5 @@ Each script checks the toolchain (`verify-env.mjs`), runs `npm run setup` only w
 ## Notes
 
 - Linux: `npx playwright install chromium` may require system libraries; install them with your distribution tools (`npx playwright install-deps chromium` needs administrator rights) or use `npm run setup -- --no-browsers` on machines that only run the game.
-- Windows scripts are validated statically; the CI-equivalent gate has been executed on macOS.
+- Windows scripts run in CI on a hosted Windows Server runner; they have not been tried on a physical Windows 10/11 PC.
 - The release package excludes the development-only `startup.*`, `scripts/setup.mjs` and `scripts/test-gate.mjs` (`packaging/release-manifest.json`).

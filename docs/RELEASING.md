@@ -7,7 +7,7 @@ This guide is for maintainers. Releases are manual, protected and separate from 
 - Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 - Release candidates use `X.Y.Z-rc.N` (`N` starts at 1). They are marked as pre-releases and never become the "Latest" release.
 - Accepted input: `X.Y.Z` and `X.Y.Z-rc.N` only. These are rejected: `2.0.0rc1`, a `v` prefix, leading zeros (`02.0.0`, `rc.01`), `rc.0`, build metadata (`+build`) and any other suffix.
-- The first public-distribution candidate is `2.0.0-rc.1`, the first stable public release is `2.0.0`, and the next development line is `2.1.0`. Older versions belong to the private history and are not republished.
+- The first public-distribution candidate is `2.0.0-rc.1` and the current line is `2.3` (`2.3.0-rc.1`). There is no stable public release yet. Older versions belong to the private history and are not republished.
 - Tags are `v<version>` (for example `v2.0.0` or `v2.0.0-rc.1`), annotated, and created only by the release workflow on the approved commit.
 - The version has one source, `package.json`. It must match `package-lock.json`, the top entry of `CHANGELOG.md`, the SBOM (`docs/sbom/scattafrase.cdx.json`) and the version the server reports at `/api/health`.
 - A change of environment variables, data directory or archive name is a breaking change and needs a new MAJOR version (or a documented migration while the major version is 0 or in a release candidate).

@@ -384,7 +384,7 @@ Kein Root-Benutzer (uid/gid 1000); schreibgeschütztes Dateisystem mit `/tmp` im
 **Raspberry Pi 4 (4 GB)** — notiere für jeden Punkt Ergebnis, Datum, Image-Version und Bemerkungen:
 
 1. `uname -m` = `aarch64`; `cat /etc/os-release`; `docker version`, `docker compose version`; Modell und Datenträger von `/data` (SD oder SSD).
-2. Download aus der Registry (`docker compose pull --policy always`) oder `docker load` des arm64-Archivs mit `sha256sum -c`; `docker image ls`.
+2. Download aus der Registry (`docker compose pull --policy always`) oder `docker load` des arm64-Archivs mit `sha256sum --check --ignore-missing SHA256SUMS`; `docker image ls`.
 3. `docker compose up -d`; Zeit bis *healthy* (auch nach einem Neustart des Raspberry Pi).
 4. Vom Handy: QR-Code und Beitritt; Board auf Fernseher oder PC; Spielleitung auf einem Handy.
 5. Spiel mit 6 und dann 10 Handys: kein `RATE_LIMITED`, keine Verbindungsabbrüche, gefühlte Verzögerung der Züge.

@@ -123,10 +123,10 @@ Installez le jeu **uniquement sur l'ordinateur qui fera office de serveur** : la
 
 ### À partir d'une archive de version
 
-Avec l'archive et `SHA256SUMS` dans le même dossier (Linux ; sous macOS utilisez `shasum -a 256 -c SHA256SUMS`) :
+Avec l'archive et `SHA256SUMS` dans le même dossier (Linux ; sous macOS utilisez `shasum -a 256 --check --ignore-missing SHA256SUMS`) :
 
 ```bash
-sha256sum -c SHA256SUMS &&
+sha256sum --check --ignore-missing SHA256SUMS &&
   mkdir -p "$HOME/scattafrase" &&
   tar -xzf scattafrase-<version>.tar.gz -C "$HOME/scattafrase" &&
   cd "$HOME/scattafrase/scattafrase-<version>" &&
@@ -193,7 +193,6 @@ Autres documents : [Quel téléchargement choisir](DOWNLOADS.md) · [Docker](DOC
 | Linux x64 | tar.gz portable, ou paquet source | testé sur un runner Ubuntu hébergé ; pas sur un PC Linux physique |
 | Docker amd64 et arm64 | image depuis GitHub Container Registry, ou archive chargée en local | tests en conteneur (voir [Téléchargement](#téléchargement)) ; pas sur de vrais NAS |
 | Raspberry Pi 4 et 5 (64 bits) | Docker (arm64, choisi automatiquement), ou paquet source | **non testé sur du matériel physique** |
-
 | macOS sur Intel | paquet source | **pas encore validé** sur un Mac physique |
 | Raspberry Pi OS 32 bits, armv7, Pi 3 ou antérieurs | — | non pris en charge |
 

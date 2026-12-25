@@ -21,8 +21,8 @@ Obiettivo: un'app da aprire con un doppio clic, senza Node.js, npm, Homebrew, Do
 | Licenze | Node.js (MIT), software già in uso | n/d | MIT, ma Chromium e dipendenze in più da elencare |
 | Costi | 0 | 0 | 0 |
 
-Tauri non è stato valutato in pratica: non c'è una toolchain Rust (`cargo` assente) e D3 chiede di evitare toolchain invasive.
-Motivo della scelta A: soddisfa D2 (launcher leggero + browser di sistema), D4 (runtime incorporato) e D5 (offline) con il minimo di codice nuovo (circa 800 righe Swift, stringhe comprese, e 600 di supervisore e logica pura), riusa il server esistente e lascia a Windows e Linux lo stesso contratto.
+Tauri non è stato valutato in pratica: non c'è una toolchain Rust (`cargo` assente) e il progetto evita toolchain invasive.
+Motivo della scelta A: offre un launcher leggero con il browser di sistema, il runtime incorporato e il funzionamento offline con il minimo di codice nuovo (circa 800 righe Swift, stringhe comprese, e 600 di supervisore e logica pura), riusa il server esistente e lascia a Windows e Linux lo stesso contratto.
 
 ## Caratteristiche
 
@@ -83,8 +83,6 @@ git checkout v2.3.0-rc.1                 # oppure il commit desiderato (albero p
 npm ci
 node desktop/macos/build-app.mjs --out <cartella fuori dal repository>   # app, DMG, ZIP, SHA256SUMS, PACKAGE_MANIFEST.json
 node desktop/macos/qa-package.mjs  --dir <cartella di output> --out <cartella prove>        # archivi finiti: checksum, DMG, ZIP, contenuto, avvio
-node --experimental-strip-types desktop/macos/qa-app.mjs      --app <…/ScattaFrase.app> --out <cartella prove>   # ciclo di vita e dati (24 scenari)
-node desktop/macos/qa-launcher.mjs --app <…/ScattaFrase.app> --out <cartella prove>        # launcher: stringhe, accessibilità, rete
 ```
 
 `--label <nome>` serve solo per build di prova: aggiunge il nome ai file e alla descrizione. L'identificativo dell'app è `io.scattafrase.desktop`: lega solo le preferenze dell'interfaccia (lingua scelta e la risposta «non importare» all'offerta di importazione). I dati di gioco stanno in `~/Library/Application Support/ScattaFrase Desktop/`, indipendenti dall'identificativo. Chi proviene da una build di prova con un altro identificativo ritrova i dati e deve solo scegliere di nuovo la lingua.
@@ -94,7 +92,7 @@ Il runtime (Node.js 24.21.0 darwin-arm64) viene scaricato da nodejs.org, confron
 ## Firma, Gatekeeper e limiti
 
 - Firma **ad hoc** (nessun certificato a pagamento). Non è una firma Developer ID, non c'è notarizzazione. `spctl --assess` rifiuta l'app (atteso).
-- Su un Mac che riceve l'app da download (quarantena) macOS la bloccherà finché l'utente non la autorizza da *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque*. La prova su un download reale **non è stata eseguita** (NOT_RUN): vedi `GATEKEEPER_STATUS` nel rapporto.
+- Su un Mac che riceve l'app da download (quarantena) macOS la bloccherà finché l'utente non la autorizza da *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque*. La prova su un download reale **non è ancora stata eseguita**, su nessun Mac.
 - macOS può chiedere di consentire le connessioni in arrivo al Node.js incorporato (necessario perché i telefoni entrino).
 - macOS: solo Apple Silicon (arm64), macOS 14 o successivo. Windows e Linux: sezione seguente; Docker: [`docs/DOCKER.md`](DOCKER.md).
 
@@ -138,6 +136,6 @@ pwsh -File desktop/qa/windows-package-smoke.ps1 -Zip <scattafrase-<versione>-win
 desktop/qa/linux-package-smoke.sh <scattafrase-<versione>-linux-x64.tar.gz>
 ```
 
-Verificano: estrazione in un percorso con spazi e accenti, runtime incluso, `PATH` privo di `node`, porta, `/api/health` con la versione attesa, pagine, cataloghi, creazione di una stanza e una partita con Tabellone, Presentatore e giocatori, backup, verifica e ripristino dal pannello, arresto ordinato, secondo avvio sugli stessi dati (partita e sessioni intatte); su Windows anche l'avvio di `ScattaFrase.exe` e la fine dell'intero albero di processi alla sua chiusura. Su Linux, `desktop/linux/qa-linux.sh <tar.gz> <immagine> <prove> [offline|lan]` ripete la prova in un contenitore pulito (Ubuntu 22.04/24.04, Debian 12).
+Verificano: estrazione in un percorso con spazi e accenti, runtime incluso, `PATH` privo di `node`, porta, `/api/health` con la versione attesa, pagine, cataloghi, creazione di una stanza e una partita con Tabellone, Presentatore e giocatori, backup, verifica e ripristino dal pannello, arresto ordinato, secondo avvio sugli stessi dati (partita e sessioni intatte); su Windows anche l'avvio di `ScattaFrase.exe` e la fine dell'intero albero di processi alla sua chiusura. Su Linux la prova è stata ripetuta anche in contenitori puliti (Ubuntu 22.04/24.04, Debian 12).
 
 **Limiti noti.** Nessuna firma Authenticode: SmartScreen mostra «PC protetto da Windows» (*Ulteriori informazioni → Esegui comunque*); lo ZIP scaricato porta il Mark‑of‑the‑Web. Il firewall di Windows chiede il consenso per `node.exe` quando i telefoni si collegano: un account standard può non poterlo concedere (il gioco sul PC funziona comunque). Linux: alcuni file manager (GNOME Files) non eseguono script con doppio clic finché l'utente non lo consente; serve glibc ≥ 2.28; nessuna AppImage (richiede FUSE o `--appimage-extract-and-run`, e un runtime AppImage di terze parti: rinviata). Qualifiche: Windows e Linux **non** sono stati provati su un PC fisico. Linux x64 è provato in contenitori Ubuntu 22.04 (glibc 2.35), Ubuntu 24.04 (glibc 2.39) e Debian 12 (glibc 2.36) come utente senza privilegi, senza rete e senza interfaccia grafica (server headless, non desktop grafico), e sul runner GitHub standard; Windows sul runner GitHub standard Windows Server (prova nativa automatizzata, distinta da Windows 10/11 fisico).

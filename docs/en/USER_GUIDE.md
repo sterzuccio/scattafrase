@@ -32,7 +32,7 @@ Closing the browser does not stop the game: to stop it use **Quit ScattaFrase** 
 2. On the host's device, open the printed **Host** address, for example `http://192.168.1.50:3000/host`. Create a game. Select the network the phones are on if several are listed. Reopen the board if you change networks.
 3. On the TV, open **Board** at `/board` and enter the six-character code. Alternatively, open the board directly from the host panel on an HDMI-connected computer. Use the browser’s full-screen mode. On a Pi, open `http://localhost:3000/board` on its desktop, press F11 and disable screen sleep. Keep the host's solution screen private.
 4. Players scan the QR code or open **Join** at `/join`, enter the game code and choose different names of 2–20 characters. Case alone does not distinguish names. Check that at least one active player is connected. Use the arrows in the lobby to set the order before starting.
-5. For a first test, choose Classic, the Italian sample phrases and one round. The first active player spins. If the wheel stops on €500 and the chosen consonant occurs twice, the player earns €1,000 and keeps the turn. Buy a vowel, spin again or request a chance to solve.
+5. For a first test, choose Classic, the official Italian catalog and one round. The first active player spins. If the wheel stops on €500 and the chosen consonant occurs twice, the player earns €1,000 and keeps the turn. Buy a vowel, spin again or request a chance to solve.
 6. In a hosted game, say the answer aloud. The host checks the solution and accepts or rejects it. A correct answer transfers the solver's round balance to their total. Between rounds, start another round or confirm the final standings.
 
 ## Choose screen and phrase languages separately
@@ -180,7 +180,7 @@ In the editor each phrase shows whether it is **official**, **modified** or **pe
 
 ## Update from an earlier version
 
-Your data (games, phrases, edits, hidden phrases, history) lives in a folder separate from the game: replacing the game does not touch it. Make a backup before updating (see below). When the new version opens the same data, even data coming from 2.0.0-rc.2, the game makes a safety copy by itself, adapts the data and keeps phrases, hidden phrases, history and customisations. If the adaptation fails, the data stays as it was. An older version does not open newer data: the game stops with a message and changes nothing.
+Your data (games, phrases, edits, hidden phrases, history) lives in a folder separate from the game: replacing the game does not touch it. **Always make a backup before updating** (see below): from 2.0.0-rc.2 to 2.3.0-rc.1 the database format does not change, so the game does **not** make an automatic copy. An automatic copy is made only when a new version has to adapt the database; if the adaptation fails, the data stays as it was. In every case phrases, hidden phrases, history and customisations are kept. An older version does not open newer data: the game stops with a message and changes nothing.
 
 ## Backup and restore for everyone
 
@@ -192,8 +192,9 @@ Your data (games, phrases, edits, hidden phrases, history) lives in a folder sep
 ## What has been checked and what has not
 
 - **Tested automatically**: the official catalogs (5,800 Classic solutions and 1,500 Junior, 1,301 of them Family) in all six modes, with the screen in the five languages; all-or-nothing import; backup and restore; updating from 2.0.0-rc.2 data.
-- **Tested in emulation or in a container**: Windows (with Wine), Linux and Docker.
+- **Tested automatically on computers hosted by GitHub, not on physical devices**: the packages for macOS (Apple Silicon), Windows (Windows Server) and Linux, and the Docker images for amd64 and arm64.
 - **Not yet tested on real devices**: Windows and Linux on physical PCs, Docker on a NAS and Raspberry Pi, the app on other Macs, VoiceOver and other screen readers, Safari on iPhone and iPad. Until then treat these combinations as experimental.
+- **Not yet reviewed by people**: the English, Spanish, French and German phrases and hints have not had a native-speaker review yet; the Junior and Family cards have had no educational assessment and no trials with children. If you find a text to correct, please report it.
 - The apps have no paid signature: the operating system may ask for consent on first launch (see above).
 
 ## If installation goes wrong

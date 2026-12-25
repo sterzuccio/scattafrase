@@ -32,7 +32,7 @@ Den Browser zu schließen beendet das Spiel nicht: Zum Beenden **ScattaFrase bee
 2. Öffne auf dem Gerät der **Spielleitung** die im Terminal angezeigte Adresse, zum Beispiel `http://192.168.1.50:3000/host`. Erstelle ein Spiel. Wähle bei mehreren Netzwerken das der Smartphones. Öffne die Tafel nach einem Netzwerkwechsel erneut.
 3. Öffne am Fernseher die **Tafel** unter `/board` und gib den sechsstelligen Spielcode ein. An einem per HDMI angeschlossenen Rechner kannst du die Tafel direkt aus der Spielleitung öffnen. Schalte auf Vollbild. Öffne auf dem Desktop des Pi `http://localhost:3000/board`, drücke F11 und schalte den Ruhezustand aus. Halte die Lösung auf dem Gerät der Spielleitung geheim.
 4. Zum **Mitspielen** den QR-Code scannen oder `/join` öffnen und den Spielcode eingeben. Alle brauchen unterschiedliche Namen mit 2 bis 20 Zeichen. Groß- und Kleinschreibung allein reicht nicht. Prüfe, ob mindestens eine aktive Person verbunden ist. Lege in der Lobby mit den Pfeilen die Reihenfolge fest.
-5. Wähle zum Ausprobieren eine Runde **Klassisch** mit den italienischen Beispielen. Die erste aktive Person dreht das Rad. Bei 500 € und zwei Treffern mit dem gewählten Konsonanten gewinnt sie 1.000 € und bleibt am Zug. Jetzt kann sie einen Vokal kaufen, erneut drehen oder sich zum Lösen melden.
+5. Wähle zum Ausprobieren eine Runde **Klassisch** mit dem offiziellen italienischen Katalog. Die erste aktive Person dreht das Rad. Bei 500 € und zwei Treffern mit dem gewählten Konsonanten gewinnt sie 1.000 € und bleibt am Zug. Jetzt kann sie einen Vokal kaufen, erneut drehen oder sich zum Lösen melden.
 6. Wer sich meldet, sagt die Lösung laut. Die Spielleitung vergleicht sie mit der angezeigten Lösung und entscheidet. Bei richtiger Antwort geht das Rundenguthaben der erfolgreichen Person auf ihr Gesamtkonto. Starte zwischen den Runden die nächste Runde oder bestätige die Abschlusstabelle.
 
 ## Menü- und Rätselsprache getrennt wählen
@@ -180,7 +180,7 @@ Im Editor zeigt jedes Rätsel, ob es **offiziell**, **geändert** oder **eigen**
 
 ## Von einer früheren Version aktualisieren
 
-Deine Daten (Spiele, Rätsel, Änderungen, ausgeblendete Rätsel, Verlauf) liegen in einem eigenen Ordner außerhalb des Spiels: Das Spiel zu ersetzen berührt sie nicht. Mache vor dem Aktualisieren eine Sicherung (siehe unten). Öffnet die neue Version dieselben Daten, auch solche aus 2.0.0-rc.2, legt das Spiel selbst eine Sicherheitskopie an, passt die Daten an und behält Rätsel, ausgeblendete Rätsel, Verlauf und Anpassungen. Schlägt die Anpassung fehl, bleiben die Daten, wie sie waren. Eine ältere Version öffnet keine neueren Daten: Das Spiel stoppt mit einer Meldung und ändert nichts.
+Deine Daten (Spiele, Rätsel, Änderungen, ausgeblendete Rätsel, Verlauf) liegen in einem eigenen Ordner außerhalb des Spiels: Das Spiel zu ersetzen berührt sie nicht. **Mache vor dem Aktualisieren immer eine Sicherung** (siehe unten): Von 2.0.0-rc.2 auf 2.3.0-rc.1 ändert sich das Datenbankformat nicht, deshalb legt das Spiel **keine** automatische Kopie an. Eine automatische Kopie entsteht nur, wenn eine neue Version die Datenbank anpassen muss; schlägt die Anpassung fehl, bleiben die Daten, wie sie waren. In jedem Fall bleiben Rätsel, ausgeblendete Rätsel, Verlauf und Anpassungen erhalten. Eine ältere Version öffnet keine neueren Daten: Das Spiel stoppt mit einer Meldung und ändert nichts.
 
 ## Sicherung und Wiederherstellung für alle
 
@@ -192,8 +192,9 @@ Deine Daten (Spiele, Rätsel, Änderungen, ausgeblendete Rätsel, Verlauf) liege
 ## Was geprüft wurde und was nicht
 
 - **Automatisch getestet**: die offiziellen Kataloge (5.800 Klassik-Lösungen und 1.500 Junior, davon 1.301 Familie) in allen sechs Modi, mit der Oberfläche in den fünf Sprachen; der Alles-oder-nichts-Import; Sicherung und Wiederherstellung; die Aktualisierung von Daten aus 2.0.0-rc.2.
-- **In Emulation oder im Container getestet**: Windows (mit Wine), Linux und Docker.
+- **Automatisch auf von GitHub gehosteten Rechnern getestet, nicht auf physischen Geräten**: die Pakete für macOS (Apple Silicon), Windows (Windows Server) und Linux sowie die Docker-Images für amd64 und arm64.
 - **Noch nicht auf echten Geräten getestet**: Windows und Linux auf physischen PCs, Docker auf einem NAS und Raspberry Pi, die App auf anderen Macs, VoiceOver und andere Screenreader, Safari auf iPhone und iPad. Bis dahin gelten diese Kombinationen als experimentell.
+- **Noch nicht von Menschen geprüft**: Die Rätsel und Hinweise auf Englisch, Spanisch, Französisch und Deutsch wurden noch nicht von Muttersprachlern geprüft; für die Junior- und Familienkarten gab es weder eine pädagogische Bewertung noch Tests mit Kindern. Wenn du einen Text findest, der korrigiert werden sollte, melde ihn bitte.
 - Die Apps haben keine kostenpflichtige Signatur: Das Betriebssystem kann beim ersten Start nach Erlaubnis fragen (siehe oben).
 
 ## Wenn bei der Installation etwas schiefgeht

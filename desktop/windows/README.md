@@ -40,8 +40,8 @@ Il pacchetto `apt` del compilatore non e bloccato per versione: l'immagine `scat
 
 ## Test
 
-`desktop/windows/test/wine-smoke.sh <exe> <cartella evidenze>`: test di comportamento sotto Wine (amd64 emulato in Docker,
-Xvfb) con un finto `node.exe` (`stub-node.c`). E **emulazione Wine, non qualifica Windows**. Copre avvio con percorso
+Test di comportamento sotto Wine, con strumenti non inclusi nel repository di distribuzione (amd64 emulato in Docker,
+Xvfb) con un finto `node.exe`. E **emulazione Wine, non qualifica Windows**. Copre avvio con percorso
 con spazi e accenti, riga di comando, apertura del pannello via ShellExecute (browser finto), rifiuto di URL esterni,
 istanza singola, conferma di chiusura, quit via stdin, uccisione dell'albero con il Job Object, file mancanti, handoff,
 fatal, uscita imprevista con "Riprova".

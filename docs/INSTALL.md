@@ -24,7 +24,7 @@ Le operazioni quotidiane (avvio e arresto, backup, ripristino, aggiornamento, ro
 | macOS (Apple Silicon e Intel) | supportato | eseguita su un Mac Apple Silicon e su runner macOS ospitati (arm64 e Intel nativo); non su un Mac Intel fisico |
 | Linux x64 | supportato | eseguita su un runner Ubuntu x64 ospitato (non in container) e in un container Debian 12 emulato (QEMU) |
 | Linux arm64 | supportato | eseguita in un container Debian 12 pulito e su un runner Ubuntu arm64 ospitato |
-| Raspberry Pi 4 e Pi 5 con Raspberry Pi OS **64 bit** | supportato | **non provata su un Raspberry Pi fisico** (`NOT_RUNTIME_TESTED`) |
+| Raspberry Pi 4 e Pi 5 con Raspberry Pi OS **64 bit** | previsto, non ancora provato | **non provata su un Raspberry Pi fisico**; il pacchetto Linux arm64 è provato su un runner ospitato |
 | Windows 10/11 | provato su runner ospitato | script `.cmd` e PowerShell eseguiti su un runner Windows Server di GitHub (installazione, avvio, partita, riavvio, backup e ripristino); non provato su Windows 10/11 desktop né in una rete locale fisica. La 2.0.0-rc.1 terminava `install` con un errore al controllo finale su Windows (si usava `--no-check`); corretto dalla 2.0.0-rc.2 |
 | Raspberry Pi OS 32 bit, armv7, Pi 3 o precedenti | **non supportato** | — |
 
@@ -37,8 +37,8 @@ Il database usa il modulo nativo `better-sqlite3`, che arriva già compilato per
 Tenere il pacchetto e il file `SHA256SUMS` nella stessa cartella e controllare l'impronta:
 
 ```bash
-shasum -a 256 -c SHA256SUMS      # macOS
-sha256sum -c SHA256SUMS          # Linux, Raspberry Pi OS
+shasum -a 256 --check --ignore-missing SHA256SUMS      # macOS
+sha256sum --check --ignore-missing SHA256SUMS          # Linux, Raspberry Pi OS
 ```
 
 Su Windows (PowerShell) confrontare a vista il valore con la riga di `SHA256SUMS`:
@@ -70,8 +70,8 @@ La cartella dell'applicazione è **sostituibile**: non contiene mai i dati del g
 ```
 
 ```powershell
-bootstrap\install.cmd                      # Windows prompt dei comandi (non provato)
-powershell -ExecutionPolicy Bypass -File .\bootstrap\install.ps1   # Windows PowerShell (non provato)
+bootstrap\install.cmd                      # Windows prompt dei comandi (provato solo su Windows Server ospitato)
+powershell -ExecutionPolicy Bypass -File .\bootstrap\install.ps1   # Windows PowerShell (provato solo su Windows Server ospitato)
 ```
 
 Su Windows la politica di esecuzione predefinita di PowerShell blocca gli script non firmati: usare il file `.cmd`, oppure l'opzione `-ExecutionPolicy Bypass` solo per questo comando.
@@ -137,8 +137,8 @@ Formato: una riga `NOME=valore` per variabile, senza virgolette, senza spazi, se
 ```
 
 ```powershell
-bootstrap\start.cmd                        # Windows prompt dei comandi (non provato)
-powershell -ExecutionPolicy Bypass -File .\bootstrap\start.ps1     # Windows PowerShell (non provato)
+bootstrap\start.cmd                        # Windows prompt dei comandi (provato solo su Windows Server ospitato)
+powershell -ExecutionPolicy Bypass -File .\bootstrap\start.ps1     # Windows PowerShell (provato solo su Windows Server ospitato)
 ```
 
 Il server resta in primo piano e stampa gli indirizzi:
