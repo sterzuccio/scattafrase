@@ -18,7 +18,7 @@ Se la directory dati non è quella predefinita, aggiungere `--data-dir <percorso
 
 L'arresto con Ctrl+C o SIGTERM è ordinato: il server chiude il database (il file `-wal` viene riassorbito) e libera la directory dati.
 
-Un solo server per directory dati. Il server in esecuzione tiene aperto anche `.server.sock`, che il sistema operativo chiude solo quando il processo termina: un server rallentato, sospeso o bloccato da un lavoro lungo non viene mai sostituito, mentre dopo un arresto improvviso il lock viene recuperato subito al successivo avvio. Le cartelle dati su file system di rete (NFS, SMB) non sono supportate; un lock di un altro computer o di un formato precedente resta in attesa di verifica manuale. In sintesi: mentre il server gira, la directory contiene il file `.server.lock` e un secondo avvio, un'installazione o un ripristino sulla stessa directory vengono rifiutati. Dopo un arresto improvviso (crash, mancanza di corrente) il file resta, ma viene riconosciuto e sostituito al successivo avvio. Se il rifiuto persiste e si è sicuri che nessun server ScattaFrase sia in esecuzione (per esempio perché il nome del computer è cambiato), verificare anche che non siano attivi installazione, migrazione o ripristino prima di rimuovere manualmente il lock. Il ramo post-1.0 usa una directory temporanea `.server.lock.reclaim` per serializzare il recupero. Se un arresto la lascia sul disco, solo dopo questi controlli a server fermo rimuoverla con `rmdir .server.lock.reclaim` dalla directory dati. Se non è vuota, fermarsi e verificare il contenuto.
+Un solo server per directory dati. Il server in esecuzione tiene aperto anche `.server.sock`, che il sistema operativo chiude solo quando il processo termina: un server rallentato, sospeso o bloccato da un lavoro lungo non viene mai sostituito, mentre dopo un arresto improvviso il lock viene recuperato subito al successivo avvio. Le cartelle dati su file system di rete (NFS, SMB) non sono supportate; un lock di un altro computer o di un formato precedente resta in attesa di verifica manuale. In sintesi: mentre il server gira, la directory contiene il file `.server.lock` e un secondo avvio, un'installazione o un ripristino sulla stessa directory vengono rifiutati. Dopo un arresto improvviso (crash, mancanza di corrente) il file resta, ma viene riconosciuto e sostituito al successivo avvio. Se il rifiuto persiste e si è sicuri che nessun server ScattaFrase sia in esecuzione (per esempio perché il nome del computer è cambiato), verificare anche che non siano attivi installazione, migrazione o ripristino prima di rimuovere manualmente il lock. Il gioco usa una directory temporanea `.server.lock.reclaim` per serializzare il recupero. Se un arresto la lascia sul disco, solo dopo questi controlli a server fermo rimuoverla con `rmdir .server.lock.reclaim` dalla directory dati. Se non è vuota, fermarsi e verificare il contenuto.
 
 **Quando il blocco resta attivo e va rimosso a mano.** ScattaFrase sostituisce un blocco solo quando può dimostrare che il server precedente è terminato; nel dubbio rifiuta l'avvio. Non bastano il tempo trascorso, l'ora registrata nel blocco o un riavvio non verificabile. Il rifiuto può quindi restare anche quando nessun server è in esecuzione, in particolare:
 
@@ -109,7 +109,7 @@ Il ripristino non è un'unica operazione atomica: sposta più file uno dopo l'al
 
 La directory dati resta; si sostituisce solo l'applicazione.
 
-1. (Consigliato) `npm run backup` dalla versione in uso, e copia dell'archivio fuori dal computer. Dopo l'installazione conviene copiare fuori dal computer anche il nuovo backup `pre-migration`.
+1. `npm run backup` dalla versione in uso, **sempre**, e copia dell'archivio fuori dal computer. Se l'aggiornamento migra il database, dopo l'installazione conviene copiare fuori anche il nuovo backup `pre-migration`.
 2. Fermare il server (Ctrl+C, oppure `sudo systemctl stop scattafrase`).
 3. Estrarre la nuova versione **accanto** alla precedente, senza cancellarla:
 
@@ -126,7 +126,7 @@ La directory dati resta; si sostituisce solo l'applicazione.
 
 ### Da 2.0.0-rc.2 a 2.3.0-rc.1
 
-Prima di tutto fai un backup completo e copialo, con il suo file `.sha256`, fuori dal computer. Lo schema del database resta il 12: l'aggiornamento non applica migrazioni e quindi non crea un backup `pre-migration`. I cataloghi ufficiali Classico (5.800 frasi), Junior (1.500 frasi italiane) e Famiglia (1.301 frasi italiane idonee) compaiono al primo avvio senza modificare le tue frasi, le modifiche, le esclusioni, la cronologia o le preferenze; se non li vuoi, disattivali da Contenuti → Cataloghi. Per tornare indietro riavvia la cartella della versione precedente sugli stessi dati (lo schema è lo stesso) oppure ripristina il backup fatto prima dell'aggiornamento. Con i pacchetti per computer e con Docker l'aggiornamento è la sostituzione del pacchetto o dell'immagine: vedi [DOWNLOADS.md](DOWNLOADS.md).
+Prima di tutto fai un backup completo e copialo, con il suo file `.sha256`, fuori dal computer. Lo schema del database resta il 12: l'aggiornamento non applica migrazioni e quindi non crea un backup `pre-migration`. I cataloghi ufficiali Classico (5.800 frasi), Junior (1.500 frasi italiane) e Famiglia (1.301 frasi italiane idonee) compaiono al primo avvio senza modificare le tue frasi, le modifiche, le esclusioni, la cronologia o le preferenze; se non li vuoi, disattivali da Contenuti → Cataloghi. Per tornare indietro reinstalla la versione precedente e ripristina il backup fatto prima dell'aggiornamento: se con la nuova versione hai salvato o importato frasi, sugli stessi dati la versione precedente mostrerebbe solo quelle. Con i pacchetti per computer e con Docker l'aggiornamento è la sostituzione del pacchetto o dell'immagine: vedi [DOWNLOADS.md](DOWNLOADS.md).
 
 **Importazioni grandi e memoria.** Un'importazione fino a 20.000 soluzioni è qualificata con 768 MiB di memoria disponibili al server. Con meno di circa 700 MiB l'importazione di file molto grandi non è garantita: il gioco la rifiuta prima di iniziare il lavoro, senza modificare i dati.
 
@@ -137,7 +137,7 @@ Lo schema del database non cambia (12): l'aggiornamento non applica migrazioni e
 ## 5. Rollback a una versione precedente
 
 1. Fermare il server della nuova versione.
-2. Dalla cartella della **nuova** versione, trovare il backup `pre-migration` di questo aggiornamento, quello con lo **schema della versione precedente** (colonna `schema`; se l'avvio è fallito più volte possono essercene due, uno per schema):
+2. Dalla cartella della **nuova** versione, trovare il backup giusto. **Se l'aggiornamento non ha migrato il database (per esempio da 2.0.0-rc.2 a 2.3.0-rc.1) non esiste un backup `pre-migration` di questo aggiornamento: usare il backup manuale fatto subito prima di aggiornare**, non un `pre-migration` più vecchio. Se invece il database è stato migrato, usare il backup `pre-migration` di questo aggiornamento, quello con lo **schema della versione precedente** (colonna `schema`; se l'avvio è fallito più volte possono essercene due, uno per schema):
 
    ```bash
    npm run backup:list
@@ -146,13 +146,13 @@ Lo schema del database non cambia (12): l'aggiornamento non applica migrazioni e
 3. Ripristinarlo, sempre dalla cartella della **nuova** versione (conosce sia il formato vecchio sia quello nuovo):
 
    ```bash
-   npm run restore -- <id del backup pre-migration> --yes
+   npm run restore -- <id del backup scelto> --yes
    ```
 
 4. Avviare la versione **precedente** dalla sua cartella, con la stessa directory dati: `./bootstrap/start.sh`, poi `npm run check`.
 5. Con il servizio systemd: rigenerare l'unità dalla cartella della versione precedente.
 
-Le modifiche fatte con la nuova versione dopo l'aggiornamento non sono nel backup `pre-migration`: restano nel backup `pre-restore` creato al punto 3, che però si può ripristinare solo con la versione nuova.
+Le modifiche fatte con la nuova versione dopo l'aggiornamento non sono nel backup ripristinato: restano nel backup `pre-restore` creato al punto 3, da ripristinare con la versione nuova (obbligatorio se l'aggiornamento ha migrato il database).
 
 ## 6. Avvio automatico con systemd (opzionale, Linux e Raspberry Pi OS)
 
@@ -220,9 +220,9 @@ Se il sistema operativo impedisce di elencare le interfacce di rete, l’avvio p
 
 ## Catalogo italiano V4
 
-La 2.3.0-rc.1 distribuisce tre file di esempio in `examples/phrases/it`. L’archivio personale in data ha precedenza. Anche un archivio gestito e svuotato intenzionalmente può restare vuoto. Aggiornare i sorgenti non aggiorna automaticamente le frasi personali. Dopo il backup puoi anche importare i singoli file JSON per livello. Controlla ogni anteprima e mantieni le frasi personalizzate. Dalla 2.3.0-rc.1 i cataloghi ufficiali (cinque lingue Classico e Junior) sono sempre disponibili sopra l'archivio personale, anche quando questo contiene file propri: un catalogo ufficiale si può disattivare dall'editor (Contenuti → Cataloghi), le frasi personali e le modifiche restano invariate.
+Il catalogo Classico italiano (3.000 frasi, in `examples/phrases/it`) è già attivo e **non va importato**. Aggiornare il gioco non cambia le frasi personali. Dalla 2.3.0-rc.1 i cataloghi ufficiali (cinque lingue Classico e Junior) sono sempre disponibili sopra l'archivio personale, anche quando questo contiene file propri: un catalogo ufficiale si può disattivare dall'editor (Contenuti → Cataloghi), le frasi personali e le modifiche restano invariate.
 
-A server fermo conserva una copia completa dei dati e prova su una copia separata. Esporta da Contenuti. Dal checkout di sviluppo con dipendenze installate esegui `npm run content:bundle` e porta `dist/content/scattafrase-content.it.json` in Import/Export. Usa l’anteprima: su un'installazione vuota il catalogo italiano integra 3.000 frasi, su un archivio con frasi proprie compaiono i conflitti con gli ID del catalogo. Mantieni i record esistenti in presenza di modifiche locali. Sostituisci solo se tutti i conflitti sono stati verificati. Non forzare gli ID ritirati. Dopo il riavvio confronta export, ruote, note e ordine degli indizi. Il bundle contiene solo frasi. Un file di import può pesare al massimo **4 MB** (il catalogo completo, circa 2,6 MB, rientra): oltre, l'editor risponde «File troppo grande: il limite per un import è 4 MB» (HTTP 413, codice `IMPORT_TOO_LARGE`); le altre richieste dell'editor hanno un limite di 64 KB (`PAYLOAD_TOO_LARGE`). Dopo 5 password sbagliate l'editor concede un nuovo tentativo ogni 30 secondi per indirizzo e indica l'attesa reale («riprova tra N secondi», intestazione `Retry-After`).
+Per importare un tuo archivio fai prima un backup completo dei dati ed esporta da Contenuti. Usa l'anteprima di Import/Export: se compaiono conflitti con frasi esistenti, mantieni i record esistenti quando contengono modifiche locali e sostituisci solo dopo averli verificati tutti. Un file di import può contenere fino a **20.000 soluzioni** e pesare fino a circa **40 MB**; con meno memoria il limite scende (circa 22 MB con Docker e i 768 MB dei file Compose ufficiali). Un file troppo pesante viene rifiutato con il limite indicato (HTTP 413, codice `IMPORT_TOO_LARGE`). Dopo 5 password sbagliate l'editor concede un nuovo tentativo ogni 30 secondi per indirizzo e indica l'attesa reale («riprova tra N secondi», intestazione `Retry-After`).
 
 ### Da 2.0.0-rc.2 a 2.3.0-rc.1: cataloghi ufficiali
 

@@ -32,7 +32,7 @@ Cerrar el navegador no detiene el juego: para detenerlo usa **Salir de ScattaFra
 2. En el dispositivo del presentador, abre la dirección de **Presentador** que muestra el terminal, por ejemplo `http://192.168.1.50:3000/host`. Crea la partida. Si aparecen varias redes, elige la de los móviles. Si cambias de red, vuelve a abrir el tablero.
 3. En el televisor abre **Tablero** en `/board` e introduce el código de seis caracteres. Con un ordenador conectado por HDMI también puedes abrirlo desde el panel del presentador. Activa la pantalla completa. En el escritorio de la Pi, abre `http://localhost:3000/board`, pulsa F11 y desactiva la suspensión. Mantén la solución fuera de la vista del público.
 4. Cada jugador escanea el QR o abre **Entrar** en `/join`, introduce el código y elige un nombre distinto de 2 a 20 caracteres. Cambiar solo las mayúsculas no sirve. Comprueba que haya al menos un jugador activo conectado. Ordena los turnos con las flechas de la sala.
-5. Para probar, elige una ronda en modo **Clásico** con las frases italianas de ejemplo. El primer jugador activo gira la rueda. Si sale 500 € y la consonante elegida aparece dos veces, gana 1.000 € y conserva el turno. Puede comprar una vocal, volver a girar o pedir la palabra para resolver.
+5. Para probar, elige una ronda en modo **Clásico** con el catálogo italiano oficial. El primer jugador activo gira la rueda. Si sale 500 € y la consonante elegida aparece dos veces, gana 1.000 € y conserva el turno. Puede comprar una vocal, volver a girar o pedir la palabra para resolver.
 6. El jugador dice la respuesta en voz alta. El presentador la compara con la solución y la acepta o rechaza. Si acierta, suma el saldo de la ronda a su total. Entre rondas puedes empezar otra o confirmar la clasificación final.
 
 ## Idioma de la pantalla e idiomas de juego
@@ -180,7 +180,7 @@ En el editor cada frase indica si es **oficial**, **modificada** o **personal**.
 
 ## Actualizar desde una versión anterior
 
-Tus datos (partidas, frases, cambios, frases ocultas, historial) están en una carpeta distinta de la del juego: sustituir el juego no los toca. Haz una copia de seguridad antes de actualizar (véase abajo). Cuando la nueva versión abre los mismos datos, incluso los de la 2.0.0-rc.2, el juego crea por sí solo una copia de seguridad, adapta los datos y conserva frases, frases ocultas, historial y personalizaciones. Si la adaptación falla, los datos quedan como estaban. Una versión más antigua no abre datos más nuevos: el juego se detiene con un mensaje y no cambia nada.
+Tus datos (partidas, frases, cambios, frases ocultas, historial) están en una carpeta distinta de la del juego: sustituir el juego no los toca. **Haz siempre una copia de seguridad antes de actualizar** (véase abajo): de la 2.0.0-rc.2 a la 2.3.0-rc.1 el formato de la base de datos no cambia, así que el juego **no** crea una copia automática. La copia automática se crea solo cuando una nueva versión tiene que adaptar la base de datos; si la adaptación falla, los datos quedan como estaban. En todos los casos se conservan frases, frases ocultas, historial y personalizaciones. Una versión más antigua no abre datos más nuevos: el juego se detiene con un mensaje y no cambia nada.
 
 ## Copia de seguridad y restauración para todos
 
@@ -192,8 +192,9 @@ Tus datos (partidas, frases, cambios, frases ocultas, historial) están en una c
 ## Qué se ha comprobado y qué no
 
 - **Probado automáticamente**: los catálogos oficiales (5.800 soluciones Clásico y 1.500 Junior, 1.301 de ellas Familia) en los seis modos, con la pantalla en los cinco idiomas; la importación todo o nada; la copia y la restauración; la actualización desde datos de la 2.0.0-rc.2.
-- **Probado en emulación o en contenedor**: Windows (con Wine), Linux y Docker.
+- **Probado automáticamente en ordenadores alojados por GitHub, no en dispositivos físicos**: los paquetes para macOS (Apple Silicon), Windows (Windows Server) y Linux, y las imágenes Docker amd64 y arm64.
 - **Aún sin probar en dispositivos reales**: Windows y Linux en PC físicos, Docker en un NAS y una Raspberry Pi, la aplicación en otros Mac, VoiceOver y otros lectores de pantalla, Safari en iPhone y iPad. Hasta entonces considera estas combinaciones experimentales.
+- **Aún sin revisar por personas**: las frases y las pistas en inglés, español, francés y alemán todavía no han tenido una revisión de hablantes nativos; las fichas Junior y Familia no han tenido una valoración pedagógica ni pruebas con niños. Si encuentras un texto que corregir, avísanos.
 - Las aplicaciones no tienen firma de pago: el sistema puede pedir permiso en el primer inicio (véase arriba).
 
 ## Si algo falla en la instalación

@@ -71,7 +71,7 @@ Board, Host e giocatori usano solo il **browser** (Chrome, Safari, Firefox, Edge
 
 | Ruolo | Dispositivo | Cosa fa |
 |---|---|---|
-| **Server** | un computer (macOS, Linux) o un Raspberry Pi 4/5 con ScattaFrase installato | esegue il gioco e conserva partite, punteggi e contenuti |
+| **Server** | un computer (macOS, Windows, Linux), un Raspberry Pi 4/5 o un NAS con Docker, con ScattaFrase installato | esegue il gioco e conserva partite, punteggi e contenuti |
 | **Board** | una TV o un monitor con un browser, oppure collegato via HDMI a un computer o al Raspberry Pi | mostra il tabellone: frase, ruota, turni, punteggi |
 | **Host** | un telefono, un tablet o un computer | conduce la partita e vede la soluzione |
 | **Giocatori** | uno smartphone o tablet a testa | entrano nella partita e giocano |
@@ -589,7 +589,7 @@ Essere Host non dà accesso all'editor: sono due cose separate.
 
 L'editor ha quattro schede: **Frasi**, **Ruote**, **Import/Export**, **Backup**.
 
-All'inizio l'editor mostra i contenuti di esempio inclusi nel gioco: la prima modifica li copia nella directory dati e da lì in poi si lavora sulla propria copia. Nella versione di sviluppo 2.1 la copia non avviene più: le frasi ufficiali restano incluse nel gioco e la cartella dati conserva solo le tue modifiche e i tuoi contenuti (vedi «Pubblico, cataloghi e contenuti personali»).
+L'editor mostra le frasi ufficiali incluse nel gioco insieme alle tue. Le frasi ufficiali non vengono copiate: la cartella dati conserva solo le tue modifiche e i tuoi contenuti (vedi «Pubblico, cataloghi e contenuti personali»).
 
 ### Frasi e suggerimenti
 
@@ -735,7 +735,7 @@ Comandi e procedure: [OPERATIONS.md](OPERATIONS.md#2-backup-completo-dei-dati) (
 
 ScattaFrase è pensato anche per un **Raspberry Pi 4 o Pi 5** con **Raspberry Pi OS a 64 bit** (arm64), collegato alla TV con un cavo HDMI: il Pi fa da server e, nel browser del suo desktop a schermo intero, mostra il Board. Host e giocatori usano i telefoni.
 
-- È una piattaforma supportata: la versione per Linux arm64 è stata provata in container. **Su un Raspberry Pi fisico la 2.3.0-rc.1 non è ancora stata provata.**
+- È una piattaforma prevista: la versione per Linux arm64 è stata provata su un computer ospitato e in contenitore. **Su un Raspberry Pi fisico la 2.3.0-rc.1 non è ancora stata provata.**
 - Non sono supportati Raspberry Pi OS a 32 bit, i Pi 3 e i modelli precedenti.
 - Installazione sul Pi: [INSTALL.md](INSTALL.md#7-raspberry-pi-pi-4-pi-5).
 - Avvio automatico del server all'accensione (systemd, facoltativo): [OPERATIONS.md](OPERATIONS.md#6-avvio-automatico-con-systemd-opzionale-linux-e-raspberry-pi-os). Il servizio avvia solo il server, non il browser.
@@ -749,7 +749,7 @@ ScattaFrase è pensato anche per un **Raspberry Pi 4 o Pi 5** con **Raspberry Pi
 - Le **Manche previste** sono solo un'indicazione sul Board.
 - Imposta separatamente le [lingue dello schermo e delle frasi](#lingue-dello-schermo-e-delle-frasi).
 - Un solo server alla volta può usare la stessa directory dati.
-- Raspberry Pi fisico non ancora provato; Windows solo con script controllati ma mai eseguiti; macOS su Intel non provato ([INSTALL.md](INSTALL.md#piattaforme)).
+- Raspberry Pi fisico non ancora provato; Windows provato su un computer ospitato con Windows Server, non su un PC Windows 10/11; macOS su Intel provato solo su un computer ospitato, non su un Mac fisico ([INSTALL.md](INSTALL.md#piattaforme)).
 
 ## 29. Glossario
 
@@ -807,7 +807,7 @@ Nell'editor ogni frase indica se è **ufficiale**, **modificata** o **personale*
 
 ## Aggiornare da una versione precedente
 
-I dati (partite, frasi, modifiche, esclusioni, storico) stanno in una cartella separata dal gioco: sostituire il gioco non li tocca. Prima di aggiornare fai un backup (vedi sotto). Aprendo la nuova versione sugli stessi dati, anche se arrivano dalla 2.0.0-rc.2, il gioco crea da solo una copia di sicurezza, adatta i dati e conserva frasi, esclusioni, storico e personalizzazioni. Se l'adattamento non riesce, i dati restano com'erano. Una versione più vecchia non apre dati più nuovi: in quel caso il gioco si ferma con un messaggio e non modifica nulla.
+I dati (partite, frasi, modifiche, esclusioni, storico) stanno in una cartella separata dal gioco: sostituire il gioco non li tocca. **Prima di aggiornare fai sempre un backup** (vedi sotto): passando dalla 2.0.0-rc.2 alla 2.3.0-rc.1 il database non cambia formato, quindi il gioco **non** crea una copia automatica. La copia automatica si crea solo quando una nuova versione deve adattare il database; se l'adattamento non riesce, i dati restano com'erano. In ogni caso frasi, esclusioni, storico e personalizzazioni sono conservati. Una versione più vecchia non apre dati più nuovi: in quel caso il gioco si ferma con un messaggio e non modifica nulla.
 
 ## Backup e ripristino per tutti
 
@@ -819,8 +819,9 @@ I dati (partite, frasi, modifiche, esclusioni, storico) stanno in una cartella s
 ## Cosa è stato verificato e cosa no
 
 - **Provato in automatico**: i cataloghi ufficiali (5.800 soluzioni Classico e 1.500 Junior, 1.301 delle quali Famiglia) in tutte le sei modalità, nelle cinque lingue dello schermo; l'importazione tutto-o-niente; backup e ripristino; l'aggiornamento da dati della 2.0.0-rc.2.
-- **Provato in emulazione o in contenitore**: Windows (con Wine), Linux e Docker.
+- **Provato in automatico su computer ospitati da GitHub, non su dispositivi fisici**: i pacchetti per macOS (Apple Silicon), Windows (Windows Server) e Linux, e le immagini Docker amd64 e arm64.
 - **Non ancora provato su dispositivi reali**: Windows e Linux su PC fisici, Docker su NAS e Raspberry Pi, l'app su altri Mac, VoiceOver e altri lettori di schermo, Safari su iPhone e iPad. Fino ad allora considera queste combinazioni sperimentali.
+- **Non ancora rivisto da persone**: le frasi e gli indizi in inglese, spagnolo, francese e tedesco non hanno ancora avuto una revisione madrelingua; le schede Junior e Famiglia non hanno avuto una valutazione pedagogica né prove con bambini. Se trovi un testo da correggere, segnalalo.
 - Le app non hanno firma a pagamento: il sistema operativo può chiedere un consenso al primo avvio (vedi sopra).
 
 ## Se qualcosa non va con l'installazione

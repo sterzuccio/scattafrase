@@ -123,10 +123,10 @@ Installiere das Spiel **nur auf dem Computer, der als Server dient**: Fernseher 
 
 ### Aus einem Release-Archiv
 
-Mit Archiv und `SHA256SUMS` im selben Ordner (Linux; unter macOS `shasum -a 256 -c SHA256SUMS`):
+Mit Archiv und `SHA256SUMS` im selben Ordner (Linux; unter macOS `shasum -a 256 --check --ignore-missing SHA256SUMS`):
 
 ```bash
-sha256sum -c SHA256SUMS &&
+sha256sum --check --ignore-missing SHA256SUMS &&
   mkdir -p "$HOME/scattafrase" &&
   tar -xzf scattafrase-<Version>.tar.gz -C "$HOME/scattafrase" &&
   cd "$HOME/scattafrase/scattafrase-<Version>" &&
@@ -193,7 +193,6 @@ Weitere Dokumente: [Welchen Download wählen](DOWNLOADS.md) · [Docker](DOCKER.m
 | Linux x64 | portables tar.gz oder Quellpaket | auf einem gehosteten Ubuntu-Runner getestet; nicht auf einem physischen Linux-PC |
 | Docker amd64 und arm64 | Image aus der GitHub Container Registry oder lokal geladenes Archiv | Container-Tests (siehe [Download](#download)); nicht auf echten NAS |
 | Raspberry Pi 4 und 5 (64 Bit) | Docker (arm64, automatisch gewählt) oder Quellpaket | **nicht auf physischer Hardware getestet** |
-
 | macOS auf Intel | Quellpaket | **noch nicht validiert** auf einem physischen Mac |
 | 32-Bit-Raspberry-Pi-OS, armv7, Pi 3 oder älter | — | nicht unterstützt |
 

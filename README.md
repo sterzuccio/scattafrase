@@ -137,10 +137,10 @@ Installa il gioco **solo sul computer che farà da server**: su TV e telefoni ba
 
 ### Da un archivio di release
 
-Con l'archivio e `SHA256SUMS` nella stessa cartella (Linux; su macOS usa `shasum -a 256 -c SHA256SUMS`):
+Con l'archivio e `SHA256SUMS` nella stessa cartella (Linux; su macOS usa `shasum -a 256 --check --ignore-missing SHA256SUMS`):
 
 ```bash
-sha256sum -c SHA256SUMS &&
+sha256sum --check --ignore-missing SHA256SUMS &&
   mkdir -p "$HOME/scattafrase" &&
   tar -xzf scattafrase-<versione>.tar.gz -C "$HOME/scattafrase" &&
   cd "$HOME/scattafrase/scattafrase-<versione>" &&
@@ -207,7 +207,6 @@ Altri documenti: [Quale download scegliere](docs/DOWNLOADS.md) · [Docker](docs/
 | Linux x64 | tar.gz portatile, oppure pacchetto sorgente | prova su runner Ubuntu ospitato; non su un PC Linux fisico |
 | Docker amd64 e arm64 | immagine dal GitHub Container Registry, oppure archivio caricato in locale | prove in contenitore (vedi [Download](#download)); non su NAS reali |
 | Raspberry Pi 4 e 5 (64 bit) | Docker (arm64, scelto da solo), oppure pacchetto sorgente | **non provato su hardware fisico** |
-
 | macOS su Intel | pacchetto sorgente | **non ancora validato** su un Mac fisico |
 | Raspberry Pi OS a 32 bit, armv7, Pi 3 o precedenti | — | non supportati |
 

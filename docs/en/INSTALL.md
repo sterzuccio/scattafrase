@@ -15,14 +15,14 @@ node -v
 npm -v
 ```
 
-Use `npm.cmd` in PowerShell. Earlier runtime tests covered Apple Silicon and Linux arm64 containers, including x64 emulation. The installer ran on isolated Linux x64. Intel Macs and physical Pi systems await runtime checks. The Windows scripts (cmd and PowerShell) ran on a GitHub-hosted Windows Server runner; they have not been tried on a physical Windows 10/11 PC.
+Use `npm.cmd` in PowerShell. Earlier runtime tests covered Apple Silicon and Linux arm64 containers, including x64 emulation. The installer ran on isolated Linux x64. Intel Macs were tested only on a GitHub-hosted runner, not on a physical Mac; physical Pi systems have not been tested yet. The Windows scripts (cmd and PowerShell) ran on a GitHub-hosted Windows Server runner; they have not been tried on a physical Windows 10/11 PC.
 
 ## 2. Verify the download
 
 Open the folder containing `scattafrase-2.3.0-rc.1.tar.gz` and `SHA256SUMS` from the same release. Run the command for your platform. On Windows compare the printed hash with the file by hand. **Stop on any mismatch.**
 
-- Linux / Raspberry Pi OS — `sha256sum -c SHA256SUMS`
-- macOS — `shasum -a 256 -c SHA256SUMS`
+- Linux / Raspberry Pi OS — `sha256sum --check --ignore-missing SHA256SUMS`
+- macOS — `shasum -a 256 --check --ignore-missing SHA256SUMS`
 - PowerShell — `Get-FileHash .\scattafrase-2.3.0-rc.1.tar.gz -Algorithm SHA256`
 
 ## 3. Extract and install

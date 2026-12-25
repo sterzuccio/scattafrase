@@ -14,7 +14,7 @@ body:
     attributes:
       label: Version / Versione
       description: "The `version` field of `http://localhost:3000/api/health` on the server computer. / Il campo `version` di `/api/health` sul computer del server."
-      placeholder: "2.0.0-rc.1"
+      placeholder: "2.3.0-rc.1"
     validations:
       required: true
   - type: dropdown

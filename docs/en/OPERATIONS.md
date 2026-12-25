@@ -67,7 +67,7 @@ Back up first and copy the archive and hash off the machine. Stop the server. Ex
 
 ### From 2.0.0-rc.2 to 2.3.0-rc.1
 
-First make a full backup and copy it, with its `.sha256` file, off the computer. The database schema stays at 12: the upgrade applies no migration and therefore creates no `pre-migration` backup. The official catalogs, Classic (5,800 phrases), Junior (1,500 Italian phrases) and Family (1,301 suitable Italian phrases), appear at the first start without changing your phrases, edits, exclusions, history or preferences; if you do not want them, switch them off in Content → Catalogs. To go back, start the folder of the previous version on the same data (the schema is the same) or restore the backup made before the upgrade. With the desktop packages and with Docker, upgrading means replacing the package or the image: see [DOWNLOADS.md](DOWNLOADS.md).
+First make a full backup and copy it, with its `.sha256` file, off the computer. The database schema stays at 12: the upgrade applies no migration and therefore creates no `pre-migration` backup. The official catalogs, Classic (5,800 phrases), Junior (1,500 Italian phrases) and Family (1,301 suitable Italian phrases), appear at the first start without changing your phrases, edits, exclusions, history or preferences; if you do not want them, switch them off in Content → Catalogs. To go back, reinstall the previous version and restore the backup made before the upgrade: if you saved or imported phrases with the new version, the previous version would show only those on the same data. With the desktop packages and with Docker, upgrading means replacing the package or the image: see [DOWNLOADS.md](DOWNLOADS.md).
 
 **Large imports and memory.** An import of up to 20,000 solutions is qualified with 768 MiB of memory available to the server. With less than about 700 MiB, importing very large files is not guaranteed: the game refuses it before starting any work and changes no data.
 
@@ -77,7 +77,7 @@ The database schema does not change (12): the upgrade applies no migration and t
 
 ## 5. Rollback
 
-Stop the new server. From its folder run `npm run backup:list` and restore the matching `pre-migration` backup using section 3. **Switch to the old application folder before starting or running `npm run check`**. Regenerate the old service if needed. Later changes survive only in the `pre-restore` backup, which requires the newer version.
+Stop the new server. From its folder run `npm run backup:list`. If the update migrated the database, restore the `pre-migration` backup of that update using section 3. **If it did not (for example from 2.0.0-rc.2 to 2.3.0-rc.1) that backup does not exist: restore the manual backup made just before updating**, not an older `pre-migration` one. **Switch to the old application folder before starting or running `npm run check`**. Regenerate the old service if needed. Later changes survive only in the `pre-restore` backup: restore it with the newer version (required if the update migrated the database).
 
 ## 6. Optional Linux and Pi startup
 
@@ -115,8 +115,8 @@ Stop the server and move the entire folder including `config.env` and `backups/`
 
 ## Updating with a personal catalogue
 
-Back up and export before updating a personal catalog. Import the level files from `examples/phrases/it` separately. Preview conflicts and keep existing records to preserve local edits. An import file may be at most 4 MB (the full catalogue, about 2.6 MB, fits); larger files are refused with HTTP 413 `IMPORT_TOO_LARGE`, other editor requests are limited to 64 KB. After five wrong passwords the editor allows one attempt every 30 seconds per address and reports the real wait (`Retry-After`).
+Back up and export before updating a personal catalog. The official catalogues are already active and must not be imported. When you import your own files, preview conflicts and keep existing records to preserve local edits. An import file may hold up to 20,000 solutions and be about 40 MB in size, less when the server has little memory (about 22 MB with Docker and the 768 MB of the official Compose files); larger files are refused with HTTP 413 `IMPORT_TOO_LARGE`. After five wrong passwords the editor allows one attempt every 30 seconds per address and reports the real wait (`Retry-After`).
 
-### Moving to 2.1: official catalogues
+### Moving to 2.3.0-rc.1: official catalogues
 
-On the first 2.1 start the five official Classic catalogues (Italian, English, Spanish, French, German) are switched on even when the data directory already holds your own phrases, written by hand or with the editor. The update changes or deletes nothing: personal phrases, customizations, disabled or deleted phrases, ids, game history and preferences stay as they are, and a second start gives the same result. Your unclassified phrases stay in the Classic audience. Junior and Family are used only when you choose them explicitly in the game setup. If you do not want an official catalogue, switch it off under Content → Catalogs: it stays off in later updates too.
+On the first 2.3.0-rc.1 start the five official Classic catalogues (Italian, English, Spanish, French, German) are switched on even when the data directory already holds your own phrases, written by hand or with the editor. The update changes or deletes nothing: personal phrases, customizations, disabled or deleted phrases, ids, game history and preferences stay as they are, and a second start gives the same result. Your unclassified phrases stay in the Classic audience. Junior and Family are used only when you choose them explicitly in the game setup. If you do not want an official catalogue, switch it off under Content → Catalogs: it stays off in later updates too.

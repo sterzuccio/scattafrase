@@ -384,7 +384,7 @@ Non-root user (uid/gid 1000); read-only file system with `/tmp` in memory; `cap_
 **Raspberry Pi 4 (4 GB)** — for each item record result, date, image version and notes:
 
 1. `uname -m` = `aarch64`; `cat /etc/os-release`; `docker version`, `docker compose version`; model and medium of `/data` (SD or SSD).
-2. Download from the registry (`docker compose pull --policy always`) or `docker load` of the arm64 archive with `sha256sum -c`; `docker image ls`.
+2. Download from the registry (`docker compose pull --policy always`) or `docker load` of the arm64 archive with `sha256sum --check --ignore-missing SHA256SUMS`; `docker image ls`.
 3. `docker compose up -d`; time to *healthy* (also after restarting the Raspberry Pi).
 4. From a phone: QR code and joining; Board on a TV or PC; Host on a phone.
 5. A game with 6 and then 10 phones: no `RATE_LIMITED`, no disconnection, perceived latency of the turns.

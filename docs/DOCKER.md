@@ -384,7 +384,7 @@ Utente non root (uid/gid 1000); file system in sola lettura con `/tmp` in memori
 **Raspberry Pi 4 (4 GB)** — annotare per ogni voce esito, data, versione dell'immagine e note:
 
 1. `uname -m` = `aarch64`; `cat /etc/os-release`; `docker version`, `docker compose version`; modello e supporto di `/data` (SD o SSD).
-2. Download dal registro (`docker compose pull --policy always`) oppure `docker load` dell'archivio arm64 con `sha256sum -c`; `docker image ls`.
+2. Download dal registro (`docker compose pull --policy always`) oppure `docker load` dell'archivio arm64 con `sha256sum --check --ignore-missing SHA256SUMS`; `docker image ls`.
 3. `docker compose up -d`; tempo fino a *healthy* (anche dopo il riavvio del Raspberry Pi).
 4. Da un telefono: QR e ingresso; Tabellone su TV o PC; Presentatore su telefono.
 5. Partita con 6 e poi 10 telefoni: nessun `RATE_LIMITED`, nessuna disconnessione, latenza percepita dei giri.
